@@ -19,10 +19,9 @@
   --merah-muda: #fef2f2;
   --amber: #b45309;
   --amber-muda: #fffbeb;
-  --bayang: 0 1px 3px rgba(0,0,0,.05), 0 4px 12px rgba(0,0,0,.03);
 
   --r1: 4px; --r2: 8px; --r3: 12px; --r4: 16px; --r5: 24px; --r6: 32px;
-  --jejari-s: 10px; --jejari-m: 12px; --jejari-l: 16px;
+  --jejari-s: 8px; --jejari-m: 12px; --jejari-l: 16px;
   --sentuh: 44px;
   --gutter: 16px;
   --header-h: calc(60px + env(safe-area-inset-top));

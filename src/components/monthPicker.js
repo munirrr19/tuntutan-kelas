@@ -27,6 +27,7 @@ export function initMonthPickers(onBulanTukar) {
 
   document.querySelectorAll('.pilihBulan').forEach(input => {
     input.onchange = () => { if (input.value) onBulanTukar(input.value); };
+    input.onclick = () => { try { input.showPicker(); } catch {} };
   });
 }
 

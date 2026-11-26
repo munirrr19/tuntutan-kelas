@@ -18,6 +18,9 @@ export function initTetapanPage({ onRender }) {
       kp: $('tKp').value.trim(),
       telefon: $('tTel').value.trim(),
     };
+    const btn = $('fTetapan').querySelector('[type=submit]');
+    btn.disabled = true;
+    btn.textContent = 'Menyimpan...';
     try {
       await api({ action: 'profil', profil });
       Object.assign(state.guru, profil);
@@ -28,6 +31,9 @@ export function initTetapanPage({ onRender }) {
       onRender();
     } catch (err) {
       mesej(err.message, true);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Simpan tetapan';
     }
   };
 }

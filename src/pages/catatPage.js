@@ -81,7 +81,7 @@ export function resetCatat() {
   $('tarikh').value = new Date().toLocaleDateString('en-CA');
   $('tingkatan').value = localStorage.getItem('tingkatanAkhir') || '';
   if (!$('tingkatan').value) $('tingkatan').value = '';
-  $('mula').value = localStorage.getItem('mulaAkhir') || '08:00';
+  $('mula').value = localStorage.getItem('mulaAkhir') || '20:00';
   $('catatan').value = '';
   $('btnSimpan').textContent = 'Simpan';
   $('btnBatal').style.display = 'none';

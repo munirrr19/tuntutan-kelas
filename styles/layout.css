@@ -10,7 +10,6 @@ header {
   position: sticky;
   top: 0;
   z-index: 10;
-  box-shadow: 0 2px 8px rgba(0,0,0,.1);
 }
 header img { height: 32px; width: auto; flex: none; }
 .header-teks { flex: 1; min-width: 0; }
@@ -18,7 +17,7 @@ header h1 { font-size: .9375rem; letter-spacing: -.01em; margin: 0; line-height:
 .header-sub { font-size: var(--fs-xs); line-height: 1.3; color: rgba(255,255,255,.9); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
 .sync-pill {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  min-height: 28px; min-width: var(--sentuh); padding: 4px 10px; border-radius: 999px; border: 0;
+  min-height: var(--sentuh); min-width: var(--sentuh); padding: 4px 10px; border-radius: var(--jejari-m); border: 0;
   background: rgba(255,255,255,.16); color: #fff;
   font: inherit; font-size: .72rem; font-weight: 600; cursor: pointer; flex: none; white-space: nowrap;
   transition: background .15s, border-color .15s, box-shadow .15s, color .15s, transform .1s;
@@ -42,8 +41,7 @@ header h1 { font-size: .9375rem; letter-spacing: -.01em; margin: 0; line-height:
 /* ---------- Navigasi: bawah (mobile), tab atas (tablet/desktop) ---------- */
 nav {
   display: flex;
-  background: rgba(255,255,255,.96);
-  backdrop-filter: blur(8px);
+  background: #fff;
   border-bottom: 1px solid var(--garis);
   position: sticky;
   top: var(--header-h);
@@ -89,7 +87,6 @@ nav button[hidden] { display: none; }
     border-top: 1px solid var(--garis);
     padding: 6px var(--r2) calc(8px + env(safe-area-inset-bottom));
     z-index: 20;
-    box-shadow: 0 -4px 16px rgba(0,0,0,.06);
     gap: var(--r1);
   }
   nav button {
@@ -99,7 +96,7 @@ nav button[hidden] { display: none; }
     padding: var(--r2) var(--r1);
     min-height: 56px;
     border-bottom: 0;
-    border-radius: var(--r3);
+    border-radius: var(--jejari-m);
     font-size: var(--fs-xs);
   }
   nav button svg { width: 24px; height: 24px; }

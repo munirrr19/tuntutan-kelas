@@ -58,6 +58,7 @@
 
 <main>
   <section id="tab-catat" class="aktif">
+    <h2 class="sr-only">Catat</h2>
     <div id="bannerToken" class="kad tiada-token" hidden>
       <h2>Buka pautan peribadi anda dahulu</h2>
       <p>Setiap guru mempunyai pautan sendiri supaya rekod tidak bercampur dengan guru lain.</p>
@@ -126,18 +127,21 @@
   </section>
 
   <section id="tab-senarai">
+    <h2 class="sr-only">Senarai</h2>
     <div class="bulan" data-month-picker></div>
     <div id="kpiSenarai"></div>
     <div class="kad" id="senarai"></div>
   </section>
 
   <section id="tab-borang">
+    <h2 class="sr-only">Borang</h2>
     <div class="bulan tiada-cetak" data-month-picker data-cetak-label="Cetak / PDF" data-cetak-action="borang"></div>
     <div class="kad tiada-cetak" id="kotakSelesai"></div>
     <div class="pratonton" id="borang"></div>
   </section>
 
   <section id="tab-tetapan">
+    <h2 class="sr-only">Tetapan</h2>
     <form id="fTetapan" class="kad">
       <label for="tNama">Nama</label><input id="tNama">
       <label for="tKp">No. Kad Pengenalan</label><input id="tKp" inputmode="numeric" class="tabular">
@@ -147,6 +151,7 @@
   </section>
 
   <section id="tab-admin">
+    <h2 class="sr-only">Admin</h2>
     <div class="bulan tiada-cetak" data-month-picker data-cetak-label="Cetak semua" data-cetak-action="admin"></div>
     <div class="pantas tiada-cetak" style="margin:0 0 12px">
       <button type="button" class="btn" id="btnCetakRingkasan">Senarai penerima imbuhan</button>
@@ -177,7 +182,7 @@
 
 <dialog class="modal-latar" id="jadualLatar" aria-labelledby="jadualTajuk">
   <div class="modal-kotak">
-    <div class="label-baris" style="margin-top:0"><h3 id="jadualTajuk" style="margin:0">Jadual kelas</h3><a class="label-petunjuk" id="jadualPenuh" target="_blank" rel="noopener">Buka penuh ↗</a></div>
+    <div class="label-baris" style="margin-top:0"><h3 id="jadualTajuk" style="margin:0">Jadual kelas</h3><a class="label-petunjuk" id="jadualPenuh" target="_blank" rel="noopener">Buka penuh</a></div>
     <iframe id="jadualBingkai" title="Jadual kelas"></iframe>
     <button type="button" class="btn" id="btnTutupJadual" style="width:100%;margin-top:10px">Tutup</button>
   </div>

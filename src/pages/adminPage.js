@@ -18,8 +18,9 @@ import {
 export function kemasJadual() {
   $('btnJadual').hidden = !state.jadual;
   $('statusJadual').textContent =
-    (state.jadual ? 'Jadual semasa dimuat naik ' + tarikhTeks(state.jadual.masa) : 'Belum ada jadual') +
-    '. Muat naik PDF atau gambar baharu untuk menggantikannya.';
+    state.jadual
+      ? `Jadual semasa dimuat naik ${tarikhTeks(state.jadual.masa)}. Muat naik PDF atau gambar baharu untuk menggantikannya.`
+      : 'Belum ada jadual. Muat naik PDF atau gambar.';
 }
 
 export function lukisAdmin() {
@@ -43,17 +44,17 @@ export function lukisAdmin() {
          <b class="tabular">${siap}/${semua.length} guru selesai</b>
          <b class="tabular" style="color:var(--hijau)">${jamTeks(jam)} jam · RM${rm(jam * state.kadarSejam)}</b>
        </div>
-       <div class="progress-wrap"><div class="progress-bar" style="width:${peratus}%"></div></div>
+       <div class="progress-wrap" role="progressbar" aria-label="Guru selesai" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${peratus}"><div class="progress-bar" style="width:${peratus}%"></div></div>
        <input type="search" id="adminCariInput" aria-label="Cari nama guru" placeholder="Cari nama guru..." value="${esc(state.adminCari)}" style="margin-bottom:8px">
        <div class="chips" style="margin-bottom:10px">
-         <button type="button" class="chip${state.adminTapis === 'semua' ? ' aktif' : ''}" data-tapis="semua">Semua (${semua.length})</button>
-         <button type="button" class="chip${state.adminTapis === 'belum' ? ' aktif' : ''}" data-tapis="belum">Belum (${semua.length - siap})</button>
-         <button type="button" class="chip${state.adminTapis === 'selesai' ? ' aktif' : ''}" data-tapis="selesai">Selesai (${siap})</button>
+         <button type="button" class="chip${state.adminTapis === 'semua' ? ' aktif' : ''}" data-tapis="semua" aria-pressed="${state.adminTapis === 'semua'}">Semua (${semua.length})</button>
+         <button type="button" class="chip${state.adminTapis === 'belum' ? ' aktif' : ''}" data-tapis="belum" aria-pressed="${state.adminTapis === 'belum'}">Belum (${semua.length - siap})</button>
+         <button type="button" class="chip${state.adminTapis === 'selesai' ? ' aktif' : ''}" data-tapis="selesai" aria-pressed="${state.adminTapis === 'selesai'}">Selesai (${siap})</button>
        </div>` +
       (tapis.length
         ? tapis.map(({ g, senarai, s }) => `<div class="item"><div class="item-isi">
             <div class="item-atas"><b>${esc(g.nama) || '(tiada nama)'}</b>
-            <span class="lencana ${s ? 'lencana-hijau' : 'lencana-merah'}">${s ? '✓ Selesai' : 'Belum'}</span></div>
+            <span class="lencana ${s ? 'lencana-hijau' : 'lencana-merah'}">${s ? 'Selesai' : 'Belum'}</span></div>
             <small class="tabular">${senarai.length ? `${senarai.length} kelas · ${jamTeks(jumlah(senarai))} jam · RM${rm(jumlah(senarai) * state.kadarSejam)}` : 'Tiada rekod'}</small></div>
             ${senarai.length ? `<button type="button" class="btn btn-cetak" data-cetak-guru="${esc(g.id)}">Cetak</button>` : ''}</div>`).join('')
         : '<div class="kosong">Tiada guru yang sepadan</div>')

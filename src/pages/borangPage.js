@@ -39,6 +39,9 @@ export function initBorangPage({ onRender }) {
     );
     if (!ok) return;
 
+    const label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Memproses...';
     mesej('Menghantar...');
     try {
       await hantar(onRender);
@@ -58,6 +61,8 @@ export function initBorangPage({ onRender }) {
       onRender();
       mesej(batal ? 'Dibuka semula' : 'Ditandakan SELESAI');
     } catch (err) {
+      btn.disabled = false;
+      btn.textContent = label;
       mesej(err.message, true);
     }
   };

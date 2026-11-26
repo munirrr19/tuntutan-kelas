@@ -17,10 +17,15 @@ export function initTokenDariHash() {
 
 export async function api(body) {
   if (!token()) throw new Error('Sila buka pautan peribadi yang diberikan oleh admin');
-  const res = body
-    ? await fetch(API, { method: 'POST', body: JSON.stringify({ ...body, token: token() }) })
-    : await fetch(`${API}?token=${encodeURIComponent(token())}&tahun=${state.tahunDimuat}`);
-  const data = await res.json();
+  let data;
+  try {
+    const res = body
+      ? await fetch(API, { method: 'POST', body: JSON.stringify({ ...body, token: token() }) })
+      : await fetch(`${API}?token=${encodeURIComponent(token())}&tahun=${state.tahunDimuat}`);
+    data = await res.json();
+  } catch {
+    throw new Error(navigator.onLine ? 'Pelayan tidak dapat dihubungi. Cuba lagi.' : 'Tiada sambungan internet. Cuba lagi.');
+  }
   if (!data.ok) throw Object.assign(new Error(data.ralat || 'Ralat pelayan'), { pelayan: true });
   return data;
 }

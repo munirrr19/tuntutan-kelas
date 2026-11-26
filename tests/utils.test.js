@@ -42,7 +42,7 @@ test('tarikhTeks, hariTeks, namaBulan, teksSelesai dan tarikhHijri', () => {
   assert.equal(hariTeks('2026-11-21'), 'Sabtu');
   assert.equal(hariTeks(''), '');
   assert.equal(namaBulan('2026-11'), 'November 2026');
-  assert.equal(teksSelesai({ masa: '2026-11-21 10:30' }), '✓ SELESAI · 21/11/2026 10:30');
+  assert.equal(teksSelesai({ masa: '2026-11-21 10:30' }), 'SELESAI · 21/11/2026 10:30');
   assert.equal(tarikhHijri(new Date(2026, 9, 5)), '23 Rabiulakhir 1448H');
 });
 

@@ -44,7 +44,7 @@ Nota:
 
 ## Tab Admin
 - Senarai semua guru dengan jumlah jam dan RM bagi bulan dipilih.
-- Status setiap guru: **✓ Selesai** atau **Belum**. Senarai disusun mengikut nama; gunakan penapis **Belum** untuk melihat guru yang belum selesai.
+- Status setiap guru: **Selesai** atau **Belum**. Senarai disusun mengikut nama; gunakan penapis **Belum** untuk melihat guru yang belum selesai.
 - Cetak borang setiap guru, atau semua sekali.
 
 ### Urusan tuntutan
@@ -53,6 +53,6 @@ Nota:
 
 ## Aliran hujung bulan
 1. Ingatkan guru menekan **SELESAI** di tab Borang.
-2. Di tab Admin, pastikan semua guru ✓ Selesai.
+2. Di tab Admin, pastikan semua guru berstatus Selesai.
 3. Cetak senarai penerima dan surat tuntutan.
 4. Jika ada pembetulan, guru menekan **Buka semula untuk ubah**, betulkan, kemudian SELESAI semula.

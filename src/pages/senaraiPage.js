@@ -15,7 +15,7 @@ export function lukisSenarai() {
   const bln = namaBulan(state.bulan);
 
   $('kpiSenarai').innerHTML = `<div class="kpi-kad tabular">
-    <div class="kpi-atas"><span>${bln}</span><span class="lencana ${s ? 'lencana-hijau' : 'lencana-draf'}">${s ? '✓ Selesai' : 'Draf'}</span></div>
+    <div class="kpi-atas"><span>${bln}</span><span class="lencana ${s ? 'lencana-hijau' : 'lencana-draf'}">${s ? 'Selesai' : 'Draf'}</span></div>
     <div class="kpi-grid">
       <div class="kpi-kotak"><small>Kelas</small><b>${senarai.length}</b></div>
       <div class="kpi-kotak"><small>Jumlah jam</small><b>${jamTeks(jumlahJam)}</b></div>
@@ -63,6 +63,8 @@ export function initSenaraiPage({ onUbah, onCatatBulan, onRender }) {
     );
     if (!sah) return;
 
+    btnPadam.disabled = true;
+    btnPadam.textContent = 'Memadam...';
     try {
       await api({ action: 'padam', entri: { id } });
       setGilir(gilir().filter(q => q.id !== id));
@@ -71,6 +73,8 @@ export function initSenaraiPage({ onUbah, onCatatBulan, onRender }) {
       onRender();
       mesej('Dipadam');
     } catch (err) {
+      btnPadam.disabled = false;
+      btnPadam.textContent = 'Padam';
       mesej(err.message, true);
     }
   };
