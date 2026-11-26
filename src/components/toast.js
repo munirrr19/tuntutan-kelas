@@ -24,6 +24,6 @@ export function kemasSync() {
     : (state.menghantar || q)
       ? `Menghantar (${q || 1})`
       : state.menyegar
-        ? 'Menyegar...'
-        : 'Disegerak';
+        ? 'Menyegerakkan...'
+        : 'Disegerakkan';
 }

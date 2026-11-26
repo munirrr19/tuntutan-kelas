@@ -20,7 +20,7 @@ Semua data dalam satu **Google Sheet** sekolah. `Code.gs` ialah skrip Apps Scrip
 
 | Lajur | Keterangan |
 |---|---|
-| `id` | ID pendek, dijana oleh *Jana token & link guru* |
+| `id` | ID pendek, dijana oleh *Jana token & pautan guru* |
 | `nama`, `kp`, `telefon` | Diisi admin; guru boleh mengemas kini di tab Tetapan app |
 | `token` | Kunci rahsia link peribadi. Kosongkan dan jana semula untuk membatalkan link lama |
 | `admin` | `ya` untuk admin |

@@ -1,6 +1,6 @@
 # e-Tuntutan Kelas Al-Quran
 
-Website untuk guru merekod kelas Al-Quran yang diajar setiap hari dan menjana Borang Tuntutan Mengajar (MTAQ Pulai Chondong) di hujung bulan. Semua data disimpan dalam satu Google Sheet sekolah.
+Laman web untuk guru merekod kelas Al-Quran yang diajar setiap hari dan menjana Borang Tuntutan Mengajar (MTAQ Pulai Chondong) pada hujung bulan. Semua data disimpan dalam satu Google Sheet sekolah.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Website untuk guru merekod kelas Al-Quran yang diajar setiap hari dan menjana Bo
 | **Pangkalan data** | Google Sheet sekolah |
 
 ## Ciri utama
-- **Link peribadi** untuk setiap guru, tanpa kata laluan. Link boleh dibatalkan dan dijana semula oleh admin.
+- **Pautan peribadi** untuk setiap guru, tanpa kata laluan. Pautan boleh dibatalkan dan dijana semula oleh admin.
 - **Catat** kelas selepas mengajar: tarikh, Tingkatan, masa mula dan tamat (setiap 15 minit). Amaran jika bertindih.
 - **Simpan serta-merta** dengan gilir di telefon: rekod tidak hilang walaupun tiada internet.
 - **Borang** bulanan dengan jumlah jam dan RM. Butang **SELESAI** mengunci bulan itu.
@@ -17,9 +17,9 @@ Website untuk guru merekod kelas Al-Quran yang diajar setiap hari dan menjana Bo
 - Kadar sejam dan kelas intensif ditetapkan dalam Sheet.
 - Boleh dipasang di skrin utama telefon (PWA).
 
-## Pemasangan & Pembangunan Setempat
+## Pemasangan & Pembangunan Tempatan
 
-Projek ini tidak memerlukan `npm install` atau langkah binaan (*build step*). Hanya Node.js (v20+) atau Python 3 diperlukan untuk menjalankan pelayan setempat dan ujian unit.
+Projek ini tidak memerlukan `npm install` atau langkah binaan (*build step*). Hanya Node.js (v20+) atau Python 3 diperlukan untuk menjalankan pelayan tempatan dan ujian unit.
 
 1. **Klon repositori:**
    ```bash
@@ -56,11 +56,11 @@ Projek ini tidak memerlukan `npm install` atau langkah binaan (*build step*). Ha
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Pembangun: struktur folder, aliran data & keputusan reka bentuk |
 | [docs/panduan-guru.md](docs/panduan-guru.md) | Guru: catat kelas, Borang, SELESAI |
-| [docs/panduan-admin.md](docs/panduan-admin.md) | Admin / Setiausaha: tambah guru, link, tetapan, tuntutan |
+| [docs/panduan-admin.md](docs/panduan-admin.md) | Admin / Setiausaha: tambah guru, pautan, tetapan, tuntutan |
 | [docs/panduan-serahan.md](docs/panduan-serahan.md) | Pengganti: akses, sandaran, pemulihan |
 | [docs/pembangunan.md](docs/pembangunan.md) | Pembangun: kemas kini laman dan `backend/Code.gs` |
 | [docs/data.md](docs/data.md) | Struktur Sheet dan API |
 | [CHANGELOG.md](CHANGELOG.md) | Sejarah perubahan |
 
 ## Privasi
-Repo ini **awam**. Jangan commit senarai guru, No KP, nombor telefon atau eksport Sheet. Fail seperti ini sudah dikecualikan dalam `.gitignore`.
+Repo ini **awam**. Jangan commit senarai guru, No. KP, nombor telefon atau eksport Sheet. Fail seperti ini sudah dikecualikan dalam `.gitignore`.

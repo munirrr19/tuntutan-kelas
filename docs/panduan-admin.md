@@ -7,17 +7,17 @@ Lihat juga: [panduan-guru.md](panduan-guru.md) · [panduan-serahan.md](panduan-s
 ## Tambah guru baharu
 1. Buka Google Sheet **Tuntutan Kelas**, tab **Guru**.
 2. Isi satu baris baharu dengan **nama**, **kp** dan **telefon** sahaja.
-3. Pilih menu **Tuntutan Kelas → Jana token & link guru**. Lajur `id`, `token` dan `link` terisi sendiri.
-4. Tekan **Hantar** di lajur `whatsapp` (lajur H). WhatsApp dibuka ke nombor guru itu bersama link dan cara guna. Semak mesej, kemudian tekan Send. **Jangan hantar ke group.**
+3. Pilih menu **Tuntutan Kelas → Jana token & pautan guru**. Lajur `id`, `token` dan `link` terisi sendiri.
+4. Tekan **Hantar** di lajur `whatsapp` (lajur H). WhatsApp dibuka ke nombor guru itu bersama pautan dan cara guna. Semak mesej, kemudian tekan Send. **Jangan hantar ke kumpulan.**
 
 ## Jadikan seseorang admin
 Taip `ya` dalam lajur **admin** untuk guru itu. Admin nampak tab **Admin**.
 
 Admin yang juga perlu menambah guru mesti diberi akses **Editor** kepada Google Sheet melalui butang Share.
 
-## Buang guru atau tukar link
+## Buang guru atau tukar pautan
 - **Buang guru:** padam baris guru itu. Rekod lamanya kekal dalam tab `Kehadiran`.
-- **Link terdedah atau telefon hilang:** kosongkan sel **token** guru itu dan jana semula. Link lama terus tidak berfungsi. Hantar link baharu.
+- **Pautan terdedah atau telefon hilang:** kosongkan sel **token** guru itu dan jana semula. Pautan lama terus tidak berfungsi. Hantar pautan baharu.
 
 ## Tetapan
 Dalam tab **Tetapan** di Sheet (lajur `kunci` dan `nilai`):
@@ -25,30 +25,30 @@ Dalam tab **Tetapan** di Sheet (lajur `kunci` dan `nilai`):
 | Kunci | Contoh | Maksud |
 |---|---|---|
 | `kadar` | `30` | Kadar RM sejam. Jika tiada, RM30 |
-| `jadual` | (diisi app) | ID fail jadual semasa dan tarikh muat naik. Jangan ubah manual |
+| `jadual` | (diisi aplikasi) | ID fail jadual semasa dan tarikh muat naik. Jangan ubah manual |
 | `intensif` | `7` | Bilangan kelas intensif (Kelas 1 hingga Kelas 7) untuk musim cuti. Kosongkan untuk menutup. Rekod lama tidak terjejas |
 
 ## Jadual guru bertugas (setiap bulan)
-Guru nampak butang **Jadual** (ikon kalendar) di header. Bila ditekan, jadual dipaparkan dalam tetingkap, dengan pautan **Buka penuh**.
+Guru nampak butang **Jadual** (ikon kalendar) di bahagian atas. Apabila ditekan, jadual dipaparkan dalam tetingkap, dengan pautan **Buka penuh**.
 
 **Untuk SU Quran (setiap bulan):**
-1. Buka link peribadi SU (SU mesti admin: lajur `admin` = `ya` dalam tab Guru).
+1. Buka pautan peribadi SU (SU mesti admin: lajur `admin` = `ya` dalam tab Guru).
 2. Tekan tab **Admin**.
-3. Dalam kad **Jadual kelas bulanan**, tekan **Muat naik jadual baru** dan pilih PDF atau gambar.
+3. Dalam kad **Jadual kelas bulanan**, tekan **Muat naik jadual baharu** dan pilih PDF atau gambar.
 4. Siap. Fail baru menggantikan yang lama serta-merta.
 
 Nota:
 - Satu jadual sahaja pada satu masa. Fail lama dihantar ke Trash Drive pemilik Sheet (boleh dipulihkan dalam 30 hari).
 - Gambar dari kamera dikecilkan automatik. Saiz maksimum 10MB.
-- Fail disimpan dalam folder Drive **Jadual Kelas (e-Tuntutan)** milik pemilik Sheet, dikongsi sebagai *sesiapa yang ada link boleh lihat* supaya guru boleh melihatnya tanpa log masuk Google.
+- Fail disimpan dalam folder Drive **Jadual Kelas (e-Tuntutan)** milik pemilik Sheet, dikongsi sebagai *sesiapa yang ada pautan boleh lihat* supaya guru boleh melihatnya tanpa log masuk Google.
 
 ## Tab Admin
 - Senarai semua guru dengan jumlah jam dan RM bagi bulan dipilih.
-- Status setiap guru: **✓ Selesai** atau **Belum selesai**. Yang belum selesai berada di atas.
+- Status setiap guru: **✓ Selesai** atau **Belum**. Senarai disusun mengikut nama; gunakan penapis **Belum** untuk melihat guru yang belum selesai.
 - Cetak borang setiap guru, atau semua sekali.
 
 ### Urusan tuntutan
-- **Senarai penerima imbuhan:** satu halaman senarai nama, No KP, jam dan RM semua guru.
+- **Senarai penerima imbuhan:** satu halaman senarai nama, No. KP, jam dan RM semua guru.
 - **Surat tuntutan (PDF):** surat permohonan kepada Pengetua bersama lampiran senarai penerima. Pilih **Save as PDF** dalam tetingkap cetak.
 
 ## Aliran hujung bulan

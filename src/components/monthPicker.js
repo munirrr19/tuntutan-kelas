@@ -11,7 +11,7 @@ export function initMonthPickers(onBulanTukar) {
     el.innerHTML = `
       <button type="button" class="bulan-nav" data-delta="-1" aria-label="Bulan sebelum">‹</button>
       <div class="bulan-kotak"><span class="bulan-papar"></span><input type="month" class="pilihBulan" aria-label="Bulan"></div>
-      <button type="button" class="bulan-nav" data-delta="1" aria-label="Bulan seterus">›</button>
+      <button type="button" class="bulan-nav" data-delta="1" aria-label="Bulan seterusnya">›</button>
       ${cetakLabel ? `<button type="button" class="btn btn-cetak" data-cetak="${cetakAction}">${cetakLabel}</button>` : ''}
     `;
   });

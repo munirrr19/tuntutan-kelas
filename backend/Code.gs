@@ -10,7 +10,7 @@ const LAJUR = ['id', 'tarikh', 'tingkatan', 'mula', 'tamat', 'jam', 'catatan', '
 const LAJUR_GURU = ['id', 'nama', 'kp', 'telefon', 'token', 'admin', 'link'];
 
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('Tuntutan Kelas').addItem('Jana token & link guru', 'janaLink').addToUi();
+  SpreadsheetApp.getUi().createMenu('Tuntutan Kelas').addItem('Jana token & pautan guru', 'janaLink').addToUi();
 }
 
 // Jalankan dari editor selepas tampal kod. Selamat dijalankan berulang kali.
@@ -85,7 +85,7 @@ const profil_ = g => ({ id: String(g[0]), nama: String(g[1]), kp: kp_(g[2]), tel
 function cariGuru_(token) {
   const semua = baris_(GURU);
   const i = token ? semua.findIndex(r => String(r[4]) === String(token)) : -1;
-  if (i < 0) throw new Error('Token tidak sah');
+  if (i < 0) throw new Error('Pautan tidak sah. Minta pautan baharu daripada admin.');
   return { baris: i + 2, ...profil_(semua[i]), admin: String(semua[i][5]).trim().toLowerCase() === 'ya' };
 }
 
@@ -150,7 +150,7 @@ function doPost(e) {
     const selesai = helaiSelesai_().getDataRange().getValues();
     const iSelesai = bulan => selesai.findIndex(r => String(r[0]) === guru.id && String(r[1]) === bulan);
     const semakBulanDikunci = tarikh => {
-      if (iSelesai(String(tarikh).slice(0, 7)) > 0) throw new Error('Bulan ini sudah ditanda SELESAI');
+      if (iSelesai(String(tarikh).slice(0, 7)) > 0) throw new Error('Bulan ini sudah ditandakan SELESAI');
     };
 
     if (b.action === 'simpan' || b.action === 'padam') {
@@ -184,7 +184,7 @@ function doPost(e) {
       else if (i < 0) sh.getRange(sh.getLastRow() + 1, 1, 1, 3).setNumberFormat('@')
         .setValues([[guru.id, b.bulan, Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd HH:mm')]]);
     } else if (b.action === 'jadual') {
-      if (!guru.admin) throw new Error('Admin sahaja');
+      if (!guru.admin) throw new Error('Untuk admin sahaja');
       if (!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(b.mime)) throw new Error('Hanya gambar atau PDF');
       const nama = 'Jadual ' + Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd');
       const fail = folderJadual_().createFile(Utilities.newBlob(Utilities.base64Decode(b.data), b.mime, nama));

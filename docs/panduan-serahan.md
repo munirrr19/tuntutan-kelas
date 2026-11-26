@@ -4,7 +4,7 @@ Untuk staf yang mengambil alih urusan Tuntutan Kelas. Tugasan harian tidak memer
 
 > Repo ini **awam**. Jangan tulis kata laluan, nama akaun, data guru atau ID Sheet dalam repo. Simpan maklumat akaun dalam dokumen persendirian sekolah.
 
-## 1. Sistem ini terdiri daripada apa
+## 1. Komponen sistem
 
 | Bahagian | Fungsi |
 |---|---|
@@ -26,8 +26,8 @@ Untuk staf yang mengambil alih urusan Tuntutan Kelas. Tugasan harian tidak memer
 ### Setiap bulan
 - Pastikan semua guru menekan SELESAI, kemudian cetak senarai penerima dan surat tuntutan ([panduan-admin.md](panduan-admin.md#aliran-hujung-bulan)).
 
-### Bila perlu
-- Guru baharu, guru berhenti, link terdedah, tukar kadar, musim intensif: lihat [panduan-admin.md](panduan-admin.md).
+### Apabila perlu
+- Guru baharu, guru berhenti, pautan terdedah, tukar kadar, musim intensif: lihat [panduan-admin.md](panduan-admin.md).
 
 ### Setiap tahun
 - **Sandaran:** Fail → Buat salinan pada Sheet, namakan "Tuntutan Kelas <tahun>". Simpan di Google Drive sekolah.
@@ -41,18 +41,18 @@ Untuk staf yang mengambil alih urusan Tuntutan Kelas. Tugasan harian tidak memer
 
 ## 5. Jika sesuatu tidak berfungsi
 
-| Gejala | Apa dibuat |
+| Gejala | Tindakan |
 |---|---|
-| Laman tak terbuka | Semak status GitHub Pages di Settings → Pages repo ini |
+| Laman tidak terbuka | Semak status GitHub Pages di Settings → Pages repo ini |
 | Semua guru dapat ralat | Apps Script: semak **Executions** dalam editor. Jika baru dikemas kini, semak deployment dan kebenaran ([pembangunan.md](pembangunan.md)) |
-| Seorang guru "Token tidak sah" | Token guru itu kosong atau ditukar. Jana semula dan hantar link baharu |
+| Seorang guru "Pautan tidak sah" | Token guru itu kosong atau ditukar. Jana semula dan hantar pautan baharu |
 | Data hilang dalam Sheet | Fail → Sejarah versi → pulihkan |
 
-## 6. Perkara yang jangan dibuat
+## 6. Perkara yang tidak boleh dilakukan
 - Jangan tukar nama tab atau tajuk lajur dalam Sheet.
 - Jangan cipta deployment Apps Script baharu.
-- Jangan kongsi link guru dalam group.
-- Jangan commit senarai guru, No KP, nombor telefon atau eksport Sheet ke repo ini.
+- Jangan kongsi pautan guru dalam kumpulan.
+- Jangan commit senarai guru, No. KP, nombor telefon atau eksport Sheet ke repo ini.
 
 ## 7. Senarai semak serahan
 
