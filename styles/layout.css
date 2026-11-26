@@ -17,11 +17,12 @@ header h1 { font-size: .9375rem; letter-spacing: -.01em; margin: 0; line-height:
 .header-sub { font-size: var(--fs-xs); line-height: 1.3; color: rgba(255,255,255,.9); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
 .sync-pill {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  min-height: var(--sentuh); min-width: var(--sentuh); padding: 4px 10px; border-radius: var(--jejari-m); border: 0;
+  position: relative; min-height: 32px; min-width: 36px; padding: 4px 10px; border-radius: var(--jejari-s); border: 0;
   background: rgba(255,255,255,.16); color: #fff;
   font: inherit; font-size: .72rem; font-weight: 600; cursor: pointer; flex: none; white-space: nowrap;
   transition: background .15s, border-color .15s, box-shadow .15s, color .15s, transform .1s;
 }
+.sync-pill::after { content: ""; position: absolute; inset: -6px -4px; } /* kawasan sentuh kekal 44px */
 .sync-pill:focus-visible { outline-color: #fff; }
 @media (hover: hover) { .sync-pill:hover { background: rgba(255,255,255,.26); } }
 .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #6ee7b7; flex: none; }
