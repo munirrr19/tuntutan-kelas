@@ -21,7 +21,7 @@ const JENIS = ['quran', 'tambahan'];
 const KATEGORI = ['STAM/STTQ', 'SPM', 'SMTQ', 'Men. Ren'];
 const STATUS = ['baru', 'sah', 'tangguh', 'sekat'];
 const HAD_DAFTAR = 20; // pendaftaran sehari; boleh diganti dengan kunci "had_daftar" dalam Tetapan
-const HAD_CUBAAN = 5; // PIN salah bagi satu nombor sebelum dikunci 15 minit (akaun admin: 6 jam)
+const HAD_CUBAAN = 5; // PIN salah bagi satu nombor sebelum dikunci 1 jam (akaun admin: 6 jam)
 const HAD_CUBAAN_SEMUA = 100; // PIN salah bagi semua nombor dalam 15 minit
 
 function onOpen() {
@@ -126,10 +126,14 @@ const teks_ = (v, had) => String(v == null ? '' : v).trim().replace(/^[=+\s]+/, 
 // Sheet menukar nombor seperti 0123456789 kepada 123456789 (cth bila tampal dari Excel); pulihkan sifar di depan
 // (nombor Malaysia sentiasa bermula dengan 0; KP tanpa sengkang sentiasa 12 digit)
 const telefon_ = v => /^[1-9][\d -]*$/.test(String(v)) ? '0' + v : String(v);
-const kp_ = v => /^\d{9,11}$/.test(String(v)) ? String(v).padStart(12, '0') : String(v);
+// Hanya 10-11 digit yang berbentuk tarikh lahir, supaya No. passport berangka (cth 8 atau 9 digit) tidak diubah
+const kp_ = v => {
+  const penuh = String(v).padStart(12, '0');
+  return /^\d{10,11}$/.test(String(v)) && /^\d\d(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])/.test(penuh) ? penuh : String(v);
+};
 // Digit sahaja; awalan 60 dianggap 0 dan sifar depan yang hilang dipulihkan
 const noTel_ = v => String(v).replace(/\D/g, '').replace(/^0?60/, '0').replace(/^(?=[1-9])/, '0');
-const noKp_ = v => kp_(v).replace(/\D/g, '');
+const noKp_ = v => kp_(v).replace(/[^0-9a-z]/gi, '').toUpperCase();
 const profil_ = g => ({ id: String(g[0]), nama: String(g[1]), kp: kp_(g[2]), telefon: telefon_(g[3]) });
 const perananSah_ = v => JENIS.filter(j => String(v || '').split(',').indexOf(j) >= 0);
 const status_ = g => STATUS.indexOf(String(g[8])) >= 0 ? String(g[8]) : 'sah';
@@ -181,7 +185,7 @@ function hashPin_(id, pin) {
 }
 
 function pinSah_(pin) {
-  if (!/^\d{6}$/.test(String(pin))) throw new Error('PIN mesti 6 digit');
+  if (!/^\d{4}$/.test(String(pin))) throw new Error('PIN mesti 4 digit');
   return String(pin);
 }
 
@@ -189,7 +193,12 @@ function pinSah_(pin) {
 function profilBaharu_(p, idSendiri) {
   const r = { nama: teks_(p.nama, 80), kp: teks_(p.kp, 20), telefon: teks_(p.telefon, 20) };
   if (!r.nama) throw new Error('Sila isi nama');
-  if (noKp_(r.kp).length !== 12) throw new Error('No. kad pengenalan mesti 12 digit');
+  if (p.passport) {
+    r.kp = noKp_(r.kp);
+    if (!/^(?=.*\d)[0-9A-Z]{6,15}$/.test(r.kp)) throw new Error('No. passport tidak sah');
+  } else if (!/^\d{12}$/.test(noKp_(r.kp))) {
+    throw new Error('No. kad pengenalan mesti 12 digit. Bukan warganegara? Tandakan pilihan passport.');
+  }
   if (!/^0\d{8,10}$/.test(noTel_(r.telefon))) throw new Error('No. telefon tidak sah');
   const pendua = baris_(GURU).some(g => g[0] && String(g[0]) !== idSendiri &&
     (noKp_(g[2]) === noKp_(r.kp) || noTel_(g[3]) === noTel_(r.telefon)));
@@ -227,9 +236,9 @@ function login_(b) {
   const g = akaun.find(r => r[9] && String(r[9]) === hashPin_(String(r[0]), String(b.pin)));
   // Mesej sama untuk semua kegagalan supaya nombor berdaftar tidak terdedah
   if (!g) {
-    // Akaun admin nampak data semua guru: kunci lebih lama supaya PIN 6 digit sukar diteka
+    // Akaun admin nampak data semua guru: kunci lebih lama supaya PIN 4 digit sukar diteka
     const admin = akaun.some(r => urus_(String(r[0]), superAdmin_(r)).length);
-    cache.put(kunci, String(cubaan + 1), admin ? 21600 : 900);
+    cache.put(kunci, String(cubaan + 1), admin ? 21600 : 3600);
     cache.put('pin_semua', String(semuaCubaan + 1), 900);
     throw new Error('No. telefon atau PIN tidak sah');
   }

@@ -3,11 +3,11 @@ import { $ } from '../utils/format.js';
 import { api, token } from '../services/api.js';
 import { kemasCacheDariState } from '../services/cache.js';
 import { mesej, salinPautan } from '../components/toast.js';
-import { bacaPeranan, bacaPin, isiPeranan } from './akaunPage.js';
+import { bacaPeranan, bacaPin, bacaProfil, isiKp, isiPeranan } from './akaunPage.js';
 
 export function isiTetapan() {
   $('tNama').value = state.guru.nama || '';
-  $('tKp').value = state.guru.kp || '';
+  isiKp('t', state.guru.kp);
   $('tTel').value = state.guru.telefon || '';
   isiPeranan('tetapanPeranan', state.guru.peranan);
 }
@@ -40,16 +40,12 @@ export function initTetapanPage({ onRender, onMuat }) {
 
   $('fTetapan').onsubmit = async e => {
     e.preventDefault();
-    const profil = {
-      nama: $('tNama').value.trim(),
-      kp: $('tKp').value.trim(),
-      telefon: $('tTel').value.trim(),
-    };
+    const { passport, ...profil } = bacaProfil('t');
     const btn = $('fTetapan').querySelector('[type=submit]');
     btn.disabled = true;
     btn.textContent = 'Menyimpan...';
     try {
-      await api({ action: 'profil', profil });
+      await api({ action: 'profil', profil: { ...profil, passport } });
       Object.assign(state.guru, profil);
       state.semuaGuru.filter(g => g.id === state.guru.id).forEach(g => Object.assign(g, profil));
       kemasCacheDariState();

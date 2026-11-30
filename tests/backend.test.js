@@ -9,7 +9,7 @@ function sediakan() {
   const s = muatBackend();
   const admin = s.tambahAdmin();
   const daftar = (n, peranan = ['quran', 'tambahan']) => s.post({
-    action: 'daftar', pin: '123456', peranan,
+    action: 'daftar', pin: '1234', peranan,
     profil: { nama: 'Cikgu ' + n, kp: `90010101000${n}`, telefon: `012000000${n}` },
   });
   const lihat = token => s.get({ token, tahun });
@@ -30,13 +30,26 @@ test('daftar: akaun baharu boleh terus guna, tanpa akses admin, pendua ditolak',
   assert.equal(d.semuaGuru, undefined);
   assert.equal(d.jadual, null);
   assert.match(daftar(1).ralat, /sudah berdaftar/);
-  const sama = s.post({ action: 'daftar', pin: '111111', peranan: ['quran'], profil: { nama: 'X', kp: '900101-01-0009', telefon: '+6012-000 0001' } });
+  const sama = s.post({ action: 'daftar', pin: '1111', peranan: ['quran'], profil: { nama: 'X', kp: '900101-01-0009', telefon: '+6012-000 0001' } });
   assert.match(sama.ralat, /sudah berdaftar/);
+});
+
+test('passport: diterima hanya jika ditanda; KP tidak cukup digit ditolak', () => {
+  const { s, lihat } = sediakan();
+  const daftar = (profil, telefon) => s.post({ action: 'daftar', pin: '1234', peranan: ['quran'], profil: { nama: 'X', telefon, ...profil } });
+  assert.match(daftar({ kp: '11919352' }, '0121111111').ralat, /12 digit/);
+  assert.match(daftar({ kp: '123456', pin: 1 }, '0121111111').ralat, /12 digit/);
+  const arab = daftar({ kp: '123456789', passport: true }, '0121111111');
+  assert.equal(lihat(arab.token).guru.kp, '123456789');
+  assert.equal(daftar({ kp: 'a 1234567', passport: true }, '0122222222').ok, true);
+  assert.match(daftar({ kp: 'A1234567', passport: true }, '0123333333').ralat, /sudah berdaftar/);
+  assert.match(daftar({ kp: 'ABCDEFG', passport: true }, '0124444444').ralat, /passport/);
+  assert.equal(s.post({ action: 'pin', token: arab.token, pin: '123456' }).ok, false);
 });
 
 test('daftar: input dibersihkan dan had harian dikuatkuasakan', () => {
   const { s, daftar } = sediakan();
-  s.post({ action: 'daftar', pin: '123456', peranan: ['quran'], profil: { nama: '=IMPORTXML("x")', kp: '900101010009', telefon: '0129999999' } });
+  s.post({ action: 'daftar', pin: '1234', peranan: ['quran'], profil: { nama: '=IMPORTXML("x")', kp: '900101010009', telefon: '0129999999' } });
   assert.equal(s.helaian.Guru.d.at(-1)[1], 'IMPORTXML("x")');
   s.helaian.Tetapan.appendRow(['had_daftar', '1']);
   assert.match(daftar(2).ralat, /Had pendaftaran/);
@@ -46,11 +59,11 @@ test('login: PIN betul dapat token; salah 5 kali dikunci; admin boleh guna PIN',
   const { s, admin, daftar } = sediakan();
   const { token } = daftar(1);
   const login = pin => s.post({ action: 'login', telefon: '012-000 0001', pin });
-  assert.equal(login('123456').token, token);
-  for (let i = 0; i < 5; i++) assert.equal(login('000000').ralat, 'No. telefon atau PIN tidak sah');
-  assert.match(login('123456').ralat, /Terlalu banyak/);
-  s.post({ action: 'pin', token: admin, pin: '654321' });
-  assert.equal(s.post({ action: 'login', telefon: '0110000001', pin: '654321' }).token, admin);
+  assert.equal(login('1234').token, token);
+  for (let i = 0; i < 5; i++) assert.equal(login('0000').ralat, 'No. telefon atau PIN tidak sah');
+  assert.match(login('1234').ralat, /Terlalu banyak/);
+  s.post({ action: 'pin', token: admin, pin: '4321' });
+  assert.equal(s.post({ action: 'login', telefon: '0110000001', pin: '4321' }).token, admin);
 });
 
 test('status: sekat dan tangguh menutup akses; hanya admin utama boleh mengubah', () => {
@@ -60,7 +73,7 @@ test('status: sekat dan tangguh menutup akses; hanya admin utama boleh mengubah'
   assert.equal(s.post({ action: 'status', token, id, status: 'sah' }).ok, false);
   assert.equal(s.post({ action: 'status', token: admin, id, status: 'sekat' }).ok, true);
   assert.equal(lihat(token).kod, 'akaun');
-  assert.equal(s.post({ action: 'login', telefon: '0120000001', pin: '123456' }).ok, false);
+  assert.equal(s.post({ action: 'login', telefon: '0120000001', pin: '1234' }).ok, false);
 });
 
 test('rekod: kelas tambahan disahkan, peranan dikuatkuasakan, SELESAI berasingan', () => {
@@ -105,7 +118,7 @@ test('lantikan: S/U hanya nampak bahagiannya, tanpa pautan dan token guru lain',
   assert.equal(d.lantikan, undefined);
   assert.equal(s.post({ action: 'ttd', token: su, jenis: 'quran', nama: 'a', jawatan: 'b' }).ok, false);
   // S/U yang dilantik masih boleh masuk dengan PIN
-  assert.equal(s.post({ action: 'login', telefon: '0120000002', pin: '123456' }).token, su);
+  assert.equal(s.post({ action: 'login', telefon: '0120000002', pin: '1234' }).token, su);
 });
 
 test('padam akaun hanya jika tiada rekod', () => {

@@ -13,12 +13,25 @@ export function isiPeranan(id, peranan = []) {
 }
 
 export function bacaPin(id, idUlang) {
-  if (!/^\d{6}$/.test($(id).value)) throw new Error('PIN mesti 6 digit');
+  if (!/^\d{4}$/.test($(id).value)) throw new Error('PIN mesti 4 digit');
   if ($(id).value !== $(idUlang).value) throw new Error('PIN tidak sepadan');
   return $(id).value;
 }
 
-const bacaProfil = p => ({
+// No. passport boleh mengandungi huruf, jadi tukar papan kekunci telefon
+function setPassport(kotak, aktif) {
+  kotak.checked = aktif;
+  $(kotak.dataset.passport).inputMode = aktif ? 'text' : 'numeric';
+}
+
+export function isiKp(prefix, kp = '') {
+  $(prefix + 'Kp').value = kp;
+  // KP tersimpan yang bukan 12 digit ialah No. passport
+  setPassport($(prefix + 'Passport'), !!kp && !/^\d{12}$/.test(kp.replace(/[\s-]/g, '')));
+}
+
+export const bacaProfil = p => ({
+  passport: $(p + 'Passport').checked,
   nama: $(p + 'Nama').value.trim(),
   kp: $(p + 'Kp').value.trim(),
   telefon: $(p + 'Tel').value.trim(),
@@ -33,7 +46,7 @@ export function isiLengkap() {
   if (!perluLengkap() || $('fLengkap').dataset.isi === state.guru.id) return;
   $('fLengkap').dataset.isi = state.guru.id;
   $('lengkapNama').value = state.guru.nama || '';
-  $('lengkapKp').value = state.guru.kp || '';
+  isiKp('lengkap', state.guru.kp);
   $('lengkapTel').value = state.guru.telefon || '';
   isiPeranan('lengkapPeranan', state.guru.peranan?.length ? state.guru.peranan : ['quran']);
   $('lengkapPinKotak').hidden = state.guru.adaPin;
@@ -79,6 +92,7 @@ async function logKeluar(onRender) {
 }
 
 export function initAkaunPage({ onRender, onMuat }) {
+  document.querySelectorAll('[data-passport]').forEach(k => { k.onchange = () => setPassport(k, k.checked); });
   const tukar = daftar => {
     $('fLogin').hidden = daftar;
     $('fDaftar').hidden = !daftar;
