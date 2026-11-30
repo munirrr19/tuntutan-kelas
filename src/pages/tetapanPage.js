@@ -10,8 +10,6 @@ export function isiTetapan() {
   $('tKp').value = state.guru.kp || '';
   $('tTel').value = state.guru.telefon || '';
   isiPeranan('tetapanPeranan', state.guru.peranan);
-  // Admin masuk melalui pautan peribadi sahaja
-  $('fPin').hidden = !!state.guru.admin;
 }
 
 export function initTetapanPage({ onRender, onMuat }) {

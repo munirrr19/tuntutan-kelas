@@ -121,7 +121,7 @@ export function initUrusGuru({ onMuat }) {
     const tahun = $('lantikTahun').value;
     const g = state.semuaGuru.find(x => x.id === id);
     if (!g) return mesej('Sila pilih guru', true);
-    if (!(await sahkan('Lantik S/U?', `${g.nama} akan mendapat akses admin ${NAMA_JENIS[jenis]} bagi tahun ${tahun}, dan selepas itu masuk melalui pautan peribadi sahaja.`, 'Lantik'))) return;
+    if (!(await sahkan('Lantik S/U?', `${g.nama} akan mendapat akses admin ${NAMA_JENIS[jenis]} bagi tahun ${tahun}.`, 'Lantik'))) return;
     jalankan({ action: 'lantik', id, jenis, tahun }, 'Lantikan disimpan');
   };
 }

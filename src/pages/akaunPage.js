@@ -24,9 +24,9 @@ const bacaProfil = p => ({
   telefon: $(p + 'Tel').value.trim(),
 });
 
-// Akaun sedia ada perlu memilih jenis kelas dan menetapkan PIN sekali (admin tidak menggunakan PIN)
+// Akaun sedia ada perlu memilih jenis kelas dan menetapkan PIN sekali
 export const perluLengkap = () =>
-  !!token() && !!state.guru.id && (!state.guru.peranan?.length || (!state.guru.adaPin && !state.guru.admin));
+  !!token() && !!state.guru.id && (!state.guru.peranan?.length || !state.guru.adaPin);
 
 export function isiLengkap() {
   // Isi sekali sahaja supaya muat semula tidak menimpa apa yang sedang ditaip
@@ -36,9 +36,8 @@ export function isiLengkap() {
   $('lengkapKp').value = state.guru.kp || '';
   $('lengkapTel').value = state.guru.telefon || '';
   isiPeranan('lengkapPeranan', state.guru.peranan?.length ? state.guru.peranan : ['quran']);
-  const tanpaPin = state.guru.admin || state.guru.adaPin;
-  $('lengkapPinKotak').hidden = tanpaPin;
-  $('lengkapPinKotak').querySelectorAll('input').forEach(i => { i.disabled = tanpaPin; });
+  $('lengkapPinKotak').hidden = state.guru.adaPin;
+  $('lengkapPinKotak').querySelectorAll('input').forEach(i => { i.disabled = state.guru.adaPin; });
 }
 
 // Elak hantaran berganda dan paparkan ralat

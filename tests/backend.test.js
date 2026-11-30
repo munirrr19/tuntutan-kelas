@@ -42,7 +42,7 @@ test('daftar: input dibersihkan dan had harian dikuatkuasakan', () => {
   assert.match(daftar(2).ralat, /Had pendaftaran/);
 });
 
-test('login: PIN betul dapat token; salah 5 kali dikunci; admin ditolak', () => {
+test('login: PIN betul dapat token; salah 5 kali dikunci; admin boleh guna PIN', () => {
   const { s, admin, daftar } = sediakan();
   const { token } = daftar(1);
   const login = pin => s.post({ action: 'login', telefon: '012-000 0001', pin });
@@ -50,7 +50,7 @@ test('login: PIN betul dapat token; salah 5 kali dikunci; admin ditolak', () => 
   for (let i = 0; i < 5; i++) assert.equal(login('000000').ralat, 'No. telefon atau PIN tidak sah');
   assert.match(login('123456').ralat, /Terlalu banyak/);
   s.post({ action: 'pin', token: admin, pin: '654321' });
-  assert.equal(s.post({ action: 'login', telefon: '0110000001', pin: '654321' }).ok, false);
+  assert.equal(s.post({ action: 'login', telefon: '0110000001', pin: '654321' }).token, admin);
 });
 
 test('status: sekat dan tangguh menutup akses; hanya admin utama boleh mengubah', () => {
@@ -104,8 +104,8 @@ test('lantikan: S/U hanya nampak bahagiannya, tanpa pautan dan token guru lain',
   assert.equal(d.semuaGuru.some(g => g.link), false);
   assert.equal(d.lantikan, undefined);
   assert.equal(s.post({ action: 'ttd', token: su, jenis: 'quran', nama: 'a', jawatan: 'b' }).ok, false);
-  // S/U yang dilantik tidak boleh lagi masuk dengan PIN
-  assert.equal(s.post({ action: 'login', telefon: '0120000002', pin: '123456' }).ok, false);
+  // S/U yang dilantik masih boleh masuk dengan PIN
+  assert.equal(s.post({ action: 'login', telefon: '0120000002', pin: '123456' }).token, su);
 });
 
 test('padam akaun hanya jika tiada rekod', () => {

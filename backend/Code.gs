@@ -21,7 +21,7 @@ const JENIS = ['quran', 'tambahan'];
 const KATEGORI = ['STAM/STTQ', 'SPM', 'SMTQ', 'Men. Ren'];
 const STATUS = ['baru', 'sah', 'tangguh', 'sekat'];
 const HAD_DAFTAR = 20; // pendaftaran sehari; boleh diganti dengan kunci "had_daftar" dalam Tetapan
-const HAD_CUBAAN = 5; // PIN salah bagi satu nombor sebelum dikunci 15 minit
+const HAD_CUBAAN = 5; // PIN salah bagi satu nombor sebelum dikunci 15 minit (akaun admin: 6 jam)
 const HAD_CUBAAN_SEMUA = 100; // PIN salah bagi semua nombor dalam 15 minit
 
 function onOpen() {
@@ -222,11 +222,14 @@ function login_(b) {
   const kunci = 'pin_' + telefon;
   const cubaan = Number(cache.get(kunci)) || 0;
   const semuaCubaan = Number(cache.get('pin_semua')) || 0;
-  if (cubaan >= HAD_CUBAAN || semuaCubaan >= HAD_CUBAAN_SEMUA) throw new Error('Terlalu banyak cubaan. Cuba lagi selepas 15 minit.');
-  const g = telefon && baris_(GURU).find(r => r[9] && noTel_(r[3]) === telefon && String(r[9]) === hashPin_(String(r[0]), String(b.pin)));
-  // Admin hanya masuk melalui pautan peribadi. Mesej sama untuk semua kegagalan supaya nombor berdaftar tidak terdedah
-  if (!g || urus_(String(g[0]), superAdmin_(g)).length) {
-    cache.put(kunci, String(cubaan + 1), 900);
+  if (cubaan >= HAD_CUBAAN || semuaCubaan >= HAD_CUBAAN_SEMUA) throw new Error('Terlalu banyak cubaan. Cuba lagi kemudian.');
+  const akaun = telefon ? baris_(GURU).filter(r => r[0] && noTel_(r[3]) === telefon) : [];
+  const g = akaun.find(r => r[9] && String(r[9]) === hashPin_(String(r[0]), String(b.pin)));
+  // Mesej sama untuk semua kegagalan supaya nombor berdaftar tidak terdedah
+  if (!g) {
+    // Akaun admin nampak data semua guru: kunci lebih lama supaya PIN 6 digit sukar diteka
+    const admin = akaun.some(r => urus_(String(r[0]), superAdmin_(r)).length);
+    cache.put(kunci, String(cubaan + 1), admin ? 21600 : 900);
     cache.put('pin_semua', String(semuaCubaan + 1), 900);
     throw new Error('No. telefon atau PIN tidak sah');
   }
