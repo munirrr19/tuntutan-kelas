@@ -128,6 +128,8 @@ function mula() {
   });
 
   initMonthPickers(tukarBulan);
+  // iOS: print() tidak berfungsi dalam app Skrin Utama; tunjuk panduan Kongsi → Cetak
+  if (/iPhone|iPad|iPod/.test(navigator.userAgent)) $('petunjukIos').hidden = false;
   document.querySelectorAll('[data-cetak="borang"]').forEach(btn => { btn.onclick = () => print(); });
   document.querySelectorAll('[data-cetak="admin"]').forEach(btn => { btn.onclick = () => cetakGuru(null); });
 
