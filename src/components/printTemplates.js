@@ -43,7 +43,7 @@ export function borangHTML(profil, senarai) {
         : `<tr><td>${bil}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
     }).join('')}</tbody></table>
     ${hi < halaman.length - 1 ? '<p style="text-align:right"><i>bersambung...</i></p>' : `
-    <p style="margin:5mm 0 0"><b>JUMLAH JAM MENGAJAR</b></p>
+    <p style="margin:3mm 0 0"><b>JUMLAH JAM MENGAJAR</b></p>
     <div class="kotak">JUMLAH KESELURUHAN JAM MENGAJAR <b>${jamTeks(jumlahJam)}</b> JAM X RM${kadar}<br>
       <b style="font-size:12pt">JUMLAH KESELURUHAN, RM : ${rm(jumlahJam * kadar)}</b></div>
     <div class="tt">

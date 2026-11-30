@@ -14,8 +14,8 @@
 .halaman td.catatan { text-align: left; }
 .halaman p { margin: 3mm 0; }
 .kotak { border: 1px solid #000; width: 125mm; padding: 2.5mm 4mm; margin-top: 1mm; line-height: 1.6; }
-.tt { margin-top: 6mm; display: flex; justify-content: space-between; align-items: flex-end; }
-.tt .ruang { height: 12mm; }
+.tt { margin-top: 3mm; display: flex; justify-content: space-between; align-items: flex-end; }
+.tt .ruang { height: 9mm; }
 .surat { font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1.3; padding: 22mm 20mm 20mm 23mm; }
 .surat p { margin: 0 0 5mm; }
 .surat hr { border: 0; border-top: 1px solid #000; margin: -1mm 0 6mm; }
