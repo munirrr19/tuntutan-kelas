@@ -1,4 +1,4 @@
-import { PILIHAN_MASA, TINGKATAN } from '../config/appConfig.js';
+import { KATEGORI, KELAS_TAMBAHAN, NAMA_JENIS, PILIHAN_MASA, TINGKATAN } from '../config/appConfig.js';
 import { state } from '../state/store.js';
 import { bertindih, hariTeks, hhmm, kiraJam, masaTeks, minit, tarikhTeks } from '../utils/dateTime.js';
 import { $, esc, jamTeks, rm } from '../utils/format.js';
@@ -38,6 +38,30 @@ export function lukisChipsTingkatan() {
     .join('');
 }
 
+// Pilihan kelas tambahan pada borang semasa
+let kategori = '';
+let kelas = [];
+
+const kelasDibenarkan = () => (kategori === 'Men. Ren' ? KELAS_TAMBAHAN.filter(k => k[0] <= '3') : KELAS_TAMBAHAN);
+const subjekKerap = () => JSON.parse(localStorage.getItem('subjekKerap') || '[]');
+const chip = (nilai, aktif, medan) =>
+  `<button type="button" class="chip${aktif ? ' aktif' : ''}" aria-pressed="${aktif}" data-${medan}="${esc(nilai)}">${esc(nilai)}</button>`;
+
+function lukisTambahan() {
+  kelas = kelas.filter(k => kelasDibenarkan().includes(k));
+  $('chipsKategori').innerHTML = KATEGORI.map(k => chip(k, k === kategori, 'kategori')).join('');
+  $('chipsKelas').innerHTML = kelasDibenarkan().map(k => chip(k, kelas.includes(k), 'kelas')).join('');
+  $('senaraiSubjek').innerHTML = subjekKerap().map(s => `<option value="${esc(s)}"></option>`).join('');
+}
+
+export function kemasMedanJenis() {
+  const tambahan = state.jenis === 'tambahan';
+  $('medanQuran').hidden = tambahan;
+  $('medanCatatan').hidden = tambahan;
+  $('medanTambahan').hidden = !tambahan;
+  lukisTambahan();
+}
+
 export function kemasBannerKunci() {
   const t = $('tarikh').value;
   $('bannerKunci').style.display = t && state.guru.id && statusSelesai(state.guru.id, t.slice(0, 7)) ? 'flex' : 'none';
@@ -71,9 +95,20 @@ export function kemasRingkas() {
     el.className = 'ringkas ralat';
     el.textContent = 'Masa tamat mesti selepas masa mula';
   }
-  const adaTingkatan = !!$('tingkatan').value;
-  $('btnSimpan').disabled = !(j > 0 && adaTingkatan);
-  $('petunjukSimpan').hidden = adaTingkatan;
+  const kurang = apaKurang();
+  $('btnSimpan').disabled = !(j > 0 && !kurang);
+  $('petunjukSimpan').hidden = !kurang;
+  $('petunjukSimpan').textContent = kurang;
+}
+
+// Sebab borang belum boleh disimpan, atau '' jika lengkap
+function apaKurang() {
+  const peranan = state.guru.peranan?.length ? state.guru.peranan : ['quran'];
+  if (state.guru.id && !state.idUbah && !peranan.includes(state.jenis)) {
+    return `${NAMA_JENIS[state.jenis]} tiada dalam jenis kelas anda. Ubah di Tetapan.`;
+  }
+  if (state.jenis === 'quran') return $('tingkatan').value ? '' : 'Sila pilih tingkatan dahulu untuk menyimpan.';
+  return kategori && kelas.length && $('subjek').value.trim() ? '' : 'Pilih kategori dan tingkatan, serta isi mata pelajaran.';
 }
 
 export function resetCatat() {
@@ -83,6 +118,10 @@ export function resetCatat() {
   if (!$('tingkatan').value) $('tingkatan').value = '';
   $('mula').value = localStorage.getItem('mulaAkhir') || '20:00';
   $('catatan').value = '';
+  kategori = '';
+  kelas = [];
+  $('subjek').value = '';
+  lukisTambahan();
   $('btnSimpan').textContent = 'Simpan';
   $('btnBatal').style.display = 'none';
   paparTarikh();
@@ -94,16 +133,23 @@ export function mulaUbah(id) {
   const x = state.entri.find(e => e.id === id);
   if (!x) return;
   state.idUbah = id;
-  if (![...$('tingkatan').options].some(o => o.value === x.tingkatan)) {
+  state.jenis = x.jenis || 'quran';
+  const tambahan = state.jenis === 'tambahan';
+  if (!tambahan && ![...$('tingkatan').options].some(o => o.value === x.tingkatan)) {
     $('tingkatan').add(new Option(x.tingkatan));
   }
-  for (const k of ['tarikh', 'tingkatan', 'mula', 'tamat', 'catatan']) $(k).value = x[k];
+  for (const k of ['tarikh', 'mula', 'tamat', 'catatan']) $(k).value = x[k];
+  if (!tambahan) $('tingkatan').value = x.tingkatan;
+  kategori = tambahan ? x.kategori : '';
+  kelas = tambahan ? x.tingkatan.split(' + ') : [];
+  $('subjek').value = tambahan ? x.subjek : '';
+  kemasMedanJenis();
   $('btnSimpan').textContent = 'Kemas kini';
   $('btnBatal').style.display = 'block';
   paparTarikh();
   lukisChipsTingkatan();
-  kemasRingkas();
   callbacks.onTukartab('catat');
+  kemasRingkas();
 }
 
 export function catatBulanIni() {
@@ -134,6 +180,24 @@ export function initCatatPage(opts) {
     kemasRingkas();
   };
 
+  $('chipsKategori').onclick = e => {
+    const btn = e.target.closest('[data-kategori]');
+    if (!btn) return;
+    kategori = btn.dataset.kategori;
+    lukisTambahan();
+    kemasRingkas();
+  };
+  $('chipsKelas').onclick = e => {
+    const btn = e.target.closest('[data-kelas]');
+    if (!btn) return;
+    const k = btn.dataset.kelas;
+    kelas = kelas.includes(k) ? kelas.filter(x => x !== k) : [...kelas, k].sort();
+    lukisTambahan();
+    $('chipsKelas').querySelector(`[data-kelas="${k}"]`)?.focus();
+    kemasRingkas();
+  };
+  $('subjek').oninput = kemasRingkas;
+
   $('tarikh').onchange = paparTarikh;
   $('tarikh').onclick = () => { try { $('tarikh').showPicker(); } catch {} };
 
@@ -152,18 +216,23 @@ export function initCatatPage(opts) {
 
   $('fCatat').onsubmit = async e => {
     e.preventDefault();
-    if (!$('tingkatan').value) return mesej('Sila pilih tingkatan dahulu', true);
+    const kurang = apaKurang();
+    if (kurang) return mesej(kurang, true);
+    const tambahan = state.jenis === 'tambahan';
     const r = {
       id: state.idUbah || crypto.randomUUID(),
       tarikh: $('tarikh').value,
-      tingkatan: $('tingkatan').value,
+      tingkatan: tambahan ? kelas.join(' + ') : $('tingkatan').value,
       mula: $('mula').value,
       tamat: $('tamat').value,
-      catatan: $('catatan').value.trim(),
+      catatan: tambahan ? '' : $('catatan').value.trim(),
       guru: state.guru.id,
+      jenis: state.jenis,
+      kategori: tambahan ? kategori : '',
+      subjek: tambahan ? $('subjek').value.trim() : '',
     };
     r.jam = kiraJam(r.mula, r.tamat);
-    if (statusSelesai(state.guru.id, r.tarikh.slice(0, 7))) {
+    if (statusSelesai(state.guru.id, r.tarikh.slice(0, 7), r.jenis)) {
       return mesej('Bulan ini telah ditandakan SELESAI. Buka semula di tab Borang.', true);
     }
     const tindih = state.entri.find(
@@ -173,7 +242,7 @@ export function initCatatPage(opts) {
       tindih &&
       !(await sahkan(
         'Masa bertindih',
-        `Bertindih dengan rekod ${tindih.tingkatan} (${masaTeks(tindih.mula)} – ${masaTeks(tindih.tamat)}). Simpan juga?`,
+        `Bertindih dengan rekod ${NAMA_JENIS[tindih.jenis || 'quran']} ${tindih.tingkatan} (${masaTeks(tindih.mula)} – ${masaTeks(tindih.tamat)}). Simpan juga?`,
         'Simpan juga'
       ))
     ) {
@@ -184,13 +253,17 @@ export function initCatatPage(opts) {
     state.entri = state.entri.filter(x => x.id !== r.id).concat(r);
     kemasCacheDariState();
 
-    localStorage.setItem('tingkatanAkhir', r.tingkatan);
     localStorage.setItem('mulaAkhir', r.mula);
-    const kerap = [
-      r.tingkatan,
-      ...JSON.parse(localStorage.getItem('tingkatanKerap') || '[]').filter(x => x !== r.tingkatan),
-    ].slice(0, 4);
-    localStorage.setItem('tingkatanKerap', JSON.stringify(kerap));
+    if (tambahan) {
+      localStorage.setItem('subjekKerap', JSON.stringify([r.subjek, ...subjekKerap().filter(s => s !== r.subjek)].slice(0, 8)));
+    } else {
+      localStorage.setItem('tingkatanAkhir', r.tingkatan);
+      const kerap = [
+        r.tingkatan,
+        ...JSON.parse(localStorage.getItem('tingkatanKerap') || '[]').filter(x => x !== r.tingkatan),
+      ].slice(0, 4);
+      localStorage.setItem('tingkatanKerap', JSON.stringify(kerap));
+    }
 
     mesej(state.idUbah ? 'Dikemas kini' : 'Disimpan');
     resetCatat();

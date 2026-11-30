@@ -21,14 +21,17 @@ export function tulisCache(tahun, d) {
  */
 export function kemasCacheDariState() {
   if (!token() || !state.guru.id) return;
+  const { guru, intensif, entri, semuaGuru, selesai, jadual, lain, ttd, lantikan } = state;
   tulisCache(state.tahunDimuat, {
-    ok: true,
-    guru: state.guru,
-    kadar: state.kadarSejam,
-    intensif: state.intensif,
-    entri: state.entri,
-    semuaGuru: state.semuaGuru,
-    selesai: state.selesai,
-    jadual: state.jadual,
+    ok: true, guru, kadar: state.kadarSejam, intensif, entri, semuaGuru, selesai, jadual, lain, ttd, lantikan,
   });
+}
+
+/**
+ * Buang semua data akaun pada peranti ini (log keluar).
+ */
+export function padamDataAkaun() {
+  Object.keys(localStorage)
+    .filter(k => k.startsWith('cache_') || ['token', 'gilir', 'tingkatanAkhir', 'tingkatanKerap', 'mulaAkhir', 'jenisAkhir', 'subjekKerap'].includes(k))
+    .forEach(k => localStorage.removeItem(k));
 }

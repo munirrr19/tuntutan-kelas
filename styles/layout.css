@@ -71,7 +71,7 @@ nav button {
 @media (hover: hover) { nav button:not(.aktif):hover { color: var(--hijau-teks); background: var(--hijau-muda); } }
 nav button svg { width: 20px; height: 20px; flex: none; }
 nav button.aktif { color: var(--hijau); border-bottom-color: var(--hijau); font-weight: 600; }
-nav button[hidden] { display: none; }
+nav button[hidden], nav[hidden] { display: none; }
 
 @media (min-width: 768px) {
   nav { justify-content: center; gap: 4px; padding: 0 16px; }

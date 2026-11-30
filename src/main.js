@@ -1,6 +1,8 @@
+import { NAMA_JENIS, UJIAN } from './config/appConfig.js';
 import { state } from './state/store.js';
 import { $ } from './utils/format.js';
 import { api, initTokenDariHash, token } from './services/api.js';
+import { initAkaunPage, perluLengkap, isiLengkap } from './pages/akaunPage.js';
 import { bacaCache, tulisCache } from './services/cache.js';
 import { gilir, hantar } from './services/syncQueue.js';
 import { initToast, kemasSync, mesej } from './components/toast.js';
@@ -17,11 +19,39 @@ import {
   lukisChipsTingkatan,
   mulaUbah,
   resetCatat,
+  kemasMedanJenis,
 } from './pages/catatPage.js';
 import { initSenaraiPage, lukisSenarai } from './pages/senaraiPage.js';
 import { initBorangPage, lukisBorang } from './pages/borangPage.js';
 import { initTetapanPage, isiTetapan } from './pages/tetapanPage.js';
 import { cetakGuru, initAdminPage, kemasJadual, lukisAdmin } from './pages/adminPage.js';
+
+// Jenis kelas yang dipaparkan: peranan guru, ditambah jenis yang ada rekod lama (selepas peranan dibuang)
+function jenisGuru() {
+  const peranan = state.guru.peranan?.length ? state.guru.peranan : ['quran'];
+  return Object.keys(NAMA_JENIS).filter(
+    j => peranan.includes(j) || state.entri.some(x => x.guru === state.guru.id && (x.jenis || 'quran') === j)
+  );
+}
+
+function lukisPilihJenis() {
+  const senarai = jenisGuru();
+  // Sebelum profil dimuat, kekalkan pilihan terakhir
+  if (state.guru.id && !senarai.includes(state.jenis)) state.jenis = senarai[0];
+  const aktif = document.querySelector('section.aktif')?.id;
+  $('pilihJenis').hidden = !token() || senarai.length < 2 || perluLengkap() || ['tab-admin', 'tab-tetapan'].includes(aktif);
+  $('pilihJenis').innerHTML = senarai
+    .map(j => `<button type="button" class="chip${j === state.jenis ? ' aktif' : ''}" aria-pressed="${j === state.jenis}" data-jenis="${j}">${NAMA_JENIS[j]}</button>`)
+    .join('');
+}
+
+function tukarJenis(j) {
+  if (j === state.jenis) return;
+  state.jenis = j;
+  localStorage.setItem('jenisAkhir', j);
+  if (state.idUbah) resetCatat();
+  lukis();
+}
 
 function tukarTab(nama) {
   document.querySelectorAll('nav button').forEach(b => {
@@ -31,20 +61,27 @@ function tukarTab(nama) {
     else b.removeAttribute('aria-current');
   });
   document.querySelectorAll('section').forEach(s => s.classList.toggle('aktif', s.id === 'tab-' + nama));
+  lukisPilihJenis();
   if (nama === 'borang' || nama === 'admin') skalaBorang();
 }
 
 function lukis() {
   kemasMonthPickers();
+  const boleh = !!token() && !state.ralatAkaun;
+  const lengkap = boleh && perluLengkap();
   $('bannerToken').hidden = !!token();
-  $('fCatat').hidden = !token();
-  for (const t of ['borang', 'tetapan']) {
-    document.querySelector(`nav [data-tab=${t}]`).hidden = !token();
-  }
+  $('bannerAkaun').hidden = !state.ralatAkaun;
+  $('akaunTeks').textContent = state.ralatAkaun;
+  $('fLengkap').hidden = !lengkap;
+  $('fCatat').hidden = !boleh || lengkap;
+  document.querySelector('nav').hidden = !boleh || lengkap;
+  lukisPilihJenis();
+  kemasMedanJenis();
   kemasBannerKunci();
   lukisSenarai();
   lukisBorang();
   if (state.guru.admin) lukisAdmin();
+  kemasRingkas();
   skalaBorang();
 }
 
@@ -63,6 +100,10 @@ function gunaData(d) {
 
   state.semuaGuru = d.semuaGuru || [];
   state.selesai = d.selesai || [];
+  state.lain = d.lain || [];
+  state.ttd = d.ttd || {};
+  state.lantikan = d.lantikan || [];
+  state.ralatAkaun = '';
   state.jadual = d.jadual || null;
   kemasJadual();
 
@@ -70,10 +111,9 @@ function gunaData(d) {
   $('namaHeader').textContent = state.guru.nama ? `${state.guru.nama} · MTAQ` : 'MTAQ Pulai Chondong';
 
   isiTetapan();
+  isiLengkap();
   lukis();
-  kemasRingkas();
   lukisChipsTingkatan();
-  kemasBannerKunci();
 }
 
 async function muat() {
@@ -101,6 +141,18 @@ async function muat() {
       $('namaHeader').textContent = 'MTAQ Pulai Chondong';
       lukis();
     }
+    if (e.kod === 'akaun') {
+      // Akses ditutup: jangan terus paparkan data simpanan
+      localStorage.removeItem('cache_' + tahun);
+      state.ralatAkaun = e.message;
+      state.entri = [];
+      state.semuaGuru = [];
+      state.guru = {};
+      $('navAdmin').hidden = true;
+      tukarTab('catat');
+      lukis();
+      return;
+    }
     if (token()) mesej(e.message, true);
   } finally {
     state.menyegar = false;
@@ -120,6 +172,7 @@ function tukarBulan(b) {
 function mula() {
   initTokenDariHash();
   initToast();
+  $('bannerUjian').hidden = !UJIAN;
   initModalJadual();
 
   $('btnJadual').onclick = bukaJadual;
@@ -138,8 +191,13 @@ function mula() {
   initCatatPage({ onTukartab: tukarTab, onBulanTukar: tukarBulan, onRender: lukis });
   initSenaraiPage({ onUbah: mulaUbah, onCatatBulan: catatBulanIni, onRender: lukis });
   initBorangPage({ onRender: lukis });
-  initTetapanPage({ onRender: lukis });
-  initAdminPage();
+  initTetapanPage({ onRender: lukis, onMuat: muat });
+  initAdminPage({ onMuat: muat });
+  initAkaunPage({ onRender: lukis, onMuat: muat });
+  $('pilihJenis').onclick = e => {
+    const btn = e.target.closest('[data-jenis]');
+    if (btn) tukarJenis(btn.dataset.jenis);
+  };
 
   new ResizeObserver(skalaBorang).observe($('borang'));
   new ResizeObserver(skalaBorang).observe($('borangAdmin'));

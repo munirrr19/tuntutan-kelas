@@ -3,14 +3,40 @@ import { $ } from '../utils/format.js';
 import { api } from '../services/api.js';
 import { kemasCacheDariState } from '../services/cache.js';
 import { mesej } from '../components/toast.js';
+import { bacaPeranan, bacaPin, isiPeranan } from './akaunPage.js';
 
 export function isiTetapan() {
   $('tNama').value = state.guru.nama || '';
   $('tKp').value = state.guru.kp || '';
   $('tTel').value = state.guru.telefon || '';
+  isiPeranan('tetapanPeranan', state.guru.peranan);
+  // Admin masuk melalui pautan peribadi sahaja
+  $('fPin').hidden = !!state.guru.admin;
 }
 
-export function initTetapanPage({ onRender }) {
+export function initTetapanPage({ onRender, onMuat }) {
+  $('fPeranan').onsubmit = async e => {
+    e.preventDefault();
+    try {
+      await api({ action: 'peranan', peranan: bacaPeranan('tetapanPeranan') });
+      mesej('Jenis kelas disimpan');
+      await onMuat();
+    } catch (err) {
+      mesej(err.message, true);
+    }
+  };
+
+  $('fPin').onsubmit = async e => {
+    e.preventDefault();
+    try {
+      await api({ action: 'pin', pin: bacaPin('tPin', 'tPin2') });
+      e.target.reset();
+      mesej('PIN ditukar');
+    } catch (err) {
+      mesej(err.message, true);
+    }
+  };
+
   $('fTetapan').onsubmit = async e => {
     e.preventDefault();
     const profil = {

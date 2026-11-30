@@ -9,23 +9,35 @@ export const token = () => localStorage.getItem('token') || '';
 export function initTokenDariHash() {
   const tokenDariHash = new URLSearchParams(location.hash.slice(1)).get('k');
   if (!tokenDariHash) return;
-  if (tokenDariHash !== token() && (!token() || confirm('Tukar ke akaun lain?'))) {
-    localStorage.setItem('token', tokenDariHash);
+  if (tokenDariHash !== token()) {
+    // Rekod belum dihantar dihantar guna token semasa; jangan tukar akaun selagi ada
+    if (JSON.parse(localStorage.getItem('gilir') || '[]').length) {
+      alert('Ada rekod belum dihantar untuk akaun semasa. Tunggu sehingga dihantar, kemudian buka pautan itu semula.');
+    } else if (!token() || confirm('Tukar ke akaun lain?')) {
+      localStorage.setItem('token', tokenDariHash);
+    }
   }
   history.replaceState(null, '', location.pathname + location.search);
 }
 
-export async function api(body) {
-  if (!token()) throw new Error('Sila buka pautan peribadi yang diberikan oleh admin');
+async function minta(url, pilihan) {
   let data;
   try {
-    const res = body
-      ? await fetch(API, { method: 'POST', body: JSON.stringify({ ...body, token: token() }) })
-      : await fetch(`${API}?token=${encodeURIComponent(token())}&tahun=${state.tahunDimuat}`);
-    data = await res.json();
+    if (!API) throw new Error();
+    data = await (await fetch(url, pilihan)).json();
   } catch {
     throw new Error(navigator.onLine ? 'Pelayan tidak dapat dihubungi. Cuba lagi.' : 'Tiada sambungan internet. Cuba lagi.');
   }
-  if (!data.ok) throw Object.assign(new Error(data.ralat || 'Ralat pelayan'), { pelayan: true });
+  if (!data.ok) throw Object.assign(new Error(data.ralat || 'Ralat pelayan'), { pelayan: true, kod: data.kod });
   return data;
+}
+
+// Tanpa token: daftar dan log masuk
+export const apiAwam = body => minta(API, { method: 'POST', body: JSON.stringify(body) });
+
+export async function api(body) {
+  if (!token()) throw new Error('Sila log masuk dahulu');
+  return body
+    ? minta(API, { method: 'POST', body: JSON.stringify({ ...body, token: token() }) })
+    : minta(`${API}?token=${encodeURIComponent(token())}&tahun=${state.tahunDimuat}`);
 }

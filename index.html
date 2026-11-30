@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sistem e-Tuntutan Mengajar Al-Quran</title>
+<title>Sistem e-Tuntutan Mengajar</title>
 <link rel="icon" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
 <meta name="theme-color" content="#0f6b4f">
-<meta name="apple-mobile-web-app-title" content="e-Tuntutan Al-Quran">
+<meta name="apple-mobile-web-app-title" content="e-Tuntutan">
 <link rel="stylesheet" href="styles/tokens.css">
 <link rel="stylesheet" href="styles/layout.css">
 <link rel="stylesheet" href="styles/components.css">
@@ -20,7 +20,7 @@
 <header>
   <img src="assets/logo-warna.png" alt="">
   <div class="header-teks">
-    <h1>e-Tuntutan Al-Quran</h1>
+    <h1>e-Tuntutan Mengajar</h1>
     <div class="header-sub" id="namaHeader">Memuatkan profil...</div>
   </div>
   <button class="sync-pill" id="btnJadual" hidden title="Jadual kelas bulan ini" aria-label="Jadual kelas">
@@ -57,17 +57,57 @@
 </nav>
 
 <main>
+  <div class="banner-ujian tiada-cetak" id="bannerUjian" hidden>LAMAN UJIAN – guna data rekaan sahaja</div>
+  <div class="kad tiada-token tiada-cetak" id="bannerAkaun" role="alert" hidden>
+    <h2>Akaun tidak boleh digunakan</h2>
+    <p id="akaunTeks"></p>
+    <button type="button" class="btn" data-keluar>Log keluar</button>
+  </div>
+  <div class="pilih-jenis tiada-cetak" id="pilihJenis" role="group" aria-label="Jenis kelas" hidden></div>
   <section id="tab-catat" class="aktif">
     <h2 class="sr-only">Catat</h2>
-    <div id="bannerToken" class="kad tiada-token" hidden>
-      <h2>Buka pautan peribadi anda dahulu</h2>
-      <p>Setiap guru mempunyai pautan sendiri supaya rekod tidak bercampur dengan guru lain.</p>
-      <ol>
-        <li>Dapatkan pautan peribadi daripada Setiausaha Al-Quran (admin).</li>
-        <li>Buka pautan tersebut pada peranti ini. Pautan akan disimpan secara automatik.</li>
-        <li>Selepas itu, buka sistem ini seperti biasa untuk mencatat kelas.</li>
-      </ol>
+    <div id="bannerToken" hidden>
+      <form id="fLogin" class="kad">
+        <h2 class="tajuk-kad">Log masuk</h2>
+        <label for="loginTel">No. Telefon</label><input id="loginTel" type="tel" autocomplete="username" maxlength="16" required class="tabular">
+        <label for="loginPin">PIN (6 digit)</label><input id="loginPin" type="password" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="current-password" required class="tabular">
+        <button type="submit" class="btn utama">Masuk</button>
+        <button type="button" class="btn penuh" id="btnKeDaftar">Daftar guru baharu</button>
+        <p class="label-petunjuk">Lupa PIN? Buka pautan peribadi anda atau hubungi admin. Admin masuk melalui pautan peribadi sahaja.</p>
+      </form>
+      <form id="fDaftar" class="kad" hidden>
+        <h2 class="tajuk-kad">Daftar guru baharu</h2>
+        <label for="daftarNama">Nama penuh</label><input id="daftarNama" autocomplete="name" maxlength="80" required>
+        <label for="daftarKp">No. Kad Pengenalan</label><input id="daftarKp" inputmode="numeric" maxlength="14" required class="tabular">
+        <label for="daftarTel">No. Telefon</label><input id="daftarTel" type="tel" autocomplete="tel" maxlength="16" required class="tabular">
+        <label for="daftarPin">Tetapkan PIN (6 digit)</label><input id="daftarPin" type="password" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="new-password" required class="tabular">
+        <label for="daftarPin2">Ulang PIN</label><input id="daftarPin2" type="password" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="new-password" required class="tabular">
+        <fieldset class="peranan" id="daftarPeranan">
+          <legend>Jenis kelas yang diajar</legend>
+          <label class="pilih"><input type="checkbox" value="quran"> Al-Quran</label>
+          <label class="pilih"><input type="checkbox" value="tambahan"> Kelas Tambahan (SMTQ, SPM, STAM/STTQ, Men. Ren)</label>
+        </fieldset>
+        <button type="submit" class="btn utama">Daftar dan masuk</button>
+        <button type="button" class="btn penuh" id="btnKeLogin">Sudah berdaftar? Log masuk</button>
+      </form>
     </div>
+    <form id="fLengkap" class="kad" hidden>
+      <h2 class="tajuk-kad">Lengkapkan akaun anda</h2>
+      <p class="label-petunjuk">Sekali sahaja. Maklumat ini boleh diubah kemudian di Tetapan.</p>
+      <label for="lengkapNama">Nama penuh</label><input id="lengkapNama" autocomplete="name" maxlength="80" required>
+        <label for="lengkapKp">No. Kad Pengenalan</label><input id="lengkapKp" inputmode="numeric" maxlength="14" required class="tabular">
+        <label for="lengkapTel">No. Telefon</label><input id="lengkapTel" type="tel" autocomplete="tel" maxlength="16" required class="tabular">
+      <div id="lengkapPinKotak">
+        <label for="lengkapPin">Tetapkan PIN (6 digit)</label><input id="lengkapPin" type="password" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="new-password" required class="tabular">
+        <label for="lengkapPin2">Ulang PIN</label><input id="lengkapPin2" type="password" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="new-password" required class="tabular">
+      </div>
+      <fieldset class="peranan" id="lengkapPeranan">
+          <legend>Jenis kelas yang diajar</legend>
+          <label class="pilih"><input type="checkbox" value="quran"> Al-Quran</label>
+          <label class="pilih"><input type="checkbox" value="tambahan"> Kelas Tambahan (SMTQ, SPM, STAM/STTQ, Men. Ren)</label>
+        </fieldset>
+      <button type="submit" class="btn utama">Simpan dan mula</button>
+    </form>
     <div id="bannerKunci" class="banner-amaran" style="display:none">
       <span>Bulan ini telah ditandakan <b>SELESAI</b>. Buka semula di tab Borang untuk menambah atau mengubah rekod.</span>
       <button type="button" id="btnKeBorang">Ke Borang</button>
@@ -81,12 +121,23 @@
             <input type="date" id="tarikh" required aria-label="Tarikh">
           </div>
 
-          <div class="label-baris">
-            <label for="tingkatan">Tingkatan</label>
-            <span class="label-petunjuk">Pilihan pantas</span>
+          <div id="medanQuran">
+            <div class="label-baris">
+              <label for="tingkatan">Tingkatan</label>
+              <span class="label-petunjuk">Pilihan pantas</span>
+            </div>
+            <div class="chips" id="chipsTingkatan"></div>
+            <select id="tingkatan"></select>
           </div>
-          <div class="chips" id="chipsTingkatan"></div>
-          <select id="tingkatan" required></select>
+          <div id="medanTambahan" hidden>
+            <label id="labelKategori">Kategori</label>
+            <div class="chips" id="chipsKategori" role="group" aria-labelledby="labelKategori"></div>
+            <label id="labelKelas">Tingkatan (boleh pilih lebih daripada satu)</label>
+            <div class="chips chips-kelas" id="chipsKelas" role="group" aria-labelledby="labelKelas"></div>
+            <label for="subjek">Mata pelajaran</label>
+            <input id="subjek" list="senaraiSubjek" maxlength="30" placeholder="Contoh: Matematik">
+            <datalist id="senaraiSubjek"></datalist>
+          </div>
         </div>
         <div class="catat-lajur">
           <div class="label-baris">
@@ -116,11 +167,13 @@
         </div>
       </div>
       <div class="catat-bawah">
-        <label for="catatan">Catatan (pilihan)</label>
-        <input id="catatan" placeholder="Contoh: Ganti Ustaz Ali">
+        <div id="medanCatatan">
+          <label for="catatan">Catatan (pilihan)</label>
+          <input id="catatan" placeholder="Contoh: Ganti Ustaz Ali">
+        </div>
 
         <button type="submit" class="btn utama" id="btnSimpan" aria-describedby="petunjukSimpan">Simpan</button>
-        <div class="label-petunjuk" id="petunjukSimpan" style="text-align:center;margin-top:8px" hidden>Sila pilih tingkatan dahulu untuk menyimpan.</div>
+        <div class="label-petunjuk" id="petunjukSimpan" style="text-align:center;margin-top:8px" hidden></div>
         <button type="button" class="btn" id="btnBatal" style="display:none;width:100%;margin-top:8px">Batal ubah</button>
       </div>
     </form>
@@ -140,6 +193,13 @@
       <b>Guna iPhone?</b> Butang Cetak mungkin tidak berfungsi dalam app Skrin Utama. Ketik di bawah untuk simpan atau kongsi borang sebagai PDF.
       <button type="button" class="btn btn-cetak" id="btnKongsiPdf" style="margin-top:10px;width:100%">Kongsi PDF</button>
     </div>
+    <form class="kad tiada-cetak" id="fLain" hidden>
+      <b>Tuntutan lain (kelas tambahan)</b>
+      <label for="lainKet">Keterangan</label><input id="lainKet" maxlength="60">
+      <label for="lainRm">Jumlah (RM)</label><input id="lainRm" type="number" min="0" max="100000" step="0.01" inputmode="decimal" class="tabular">
+      <button type="submit" class="btn penuh">Simpan tuntutan lain</button>
+      <div class="label-petunjuk">Kosongkan jumlah untuk membuang tuntutan lain.</div>
+    </form>
     <div class="kad tiada-cetak" id="kotakSelesai"></div>
     <div class="pratonton" id="borang"></div>
   </section>
@@ -152,10 +212,28 @@
       <label for="tTel">No. Telefon</label><input id="tTel" inputmode="tel" class="tabular">
       <button type="submit" class="btn utama">Simpan tetapan</button>
     </form>
+    <form id="fPeranan" class="kad">
+      <fieldset class="peranan" id="tetapanPeranan">
+          <legend>Jenis kelas yang diajar</legend>
+          <label class="pilih"><input type="checkbox" value="quran"> Al-Quran</label>
+          <label class="pilih"><input type="checkbox" value="tambahan"> Kelas Tambahan (SMTQ, SPM, STAM/STTQ, Men. Ren)</label>
+        </fieldset>
+      <button type="submit" class="btn penuh">Simpan jenis kelas</button>
+    </form>
+    <form id="fPin" class="kad">
+      <label for="tPin">PIN baharu (6 digit)</label><input id="tPin" type="password" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="new-password" required class="tabular">
+      <label for="tPin2">Ulang PIN</label><input id="tPin2" type="password" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="new-password" required class="tabular">
+      <button type="submit" class="btn penuh">Tukar PIN</button>
+    </form>
+    <div class="kad">
+      <button type="button" class="btn bahaya penuh" data-keluar>Log keluar</button>
+      <div class="label-petunjuk">Wajib log keluar jika menggunakan komputer kongsi.</div>
+    </div>
   </section>
 
   <section id="tab-admin">
     <h2 class="sr-only">Admin</h2>
+    <div class="pilih-jenis tiada-cetak" id="pilihJenisAdmin" role="group" aria-label="Bahagian" hidden></div>
     <div class="bulan tiada-cetak" data-month-picker data-cetak-label="Cetak semua" data-cetak-action="admin"></div>
     <div class="pantas tiada-cetak" style="margin:0 0 12px">
       <button type="button" class="btn" id="btnCetakRingkasan">Senarai penerima imbuhan</button>
@@ -167,6 +245,22 @@
       <label class="btn" style="margin:0">Muat naik jadual baharu<input type="file" id="inputJadual" class="sr-only" accept="image/*,application/pdf"></label>
     </div>
     <div class="kad tiada-cetak" id="ringkasAdmin"></div>
+    <form class="kad tiada-cetak" id="fTtd">
+      <b>Penandatangan surat tuntutan</b>
+      <label for="ttdNama">Nama</label><input id="ttdNama" maxlength="80">
+      <label for="ttdJawatan">Jawatan</label><input id="ttdJawatan" maxlength="80">
+      <button type="submit" class="btn penuh">Simpan penandatangan</button>
+    </form>
+    <form class="kad tiada-cetak" id="fLantik" hidden>
+      <b>Lantikan S/U mengikut tahun</b>
+      <div class="label-petunjuk" id="senaraiLantikan"></div>
+      <label for="lantikTahun">Tahun</label><input id="lantikTahun" type="number" min="2026" max="2099" required class="tabular">
+      <label for="lantikJenis">Bahagian</label>
+      <select id="lantikJenis"><option value="quran">S/U Al-Quran</option><option value="tambahan">S/U Kecemerlangan</option></select>
+      <label for="lantikGuru">Guru</label><select id="lantikGuru" required></select>
+      <button type="submit" class="btn penuh">Lantik</button>
+    </form>
+    <div class="kad tiada-cetak" id="kadGuru" hidden></div>
     <div class="pratonton" id="borangAdmin"></div>
   </section>
 </main>

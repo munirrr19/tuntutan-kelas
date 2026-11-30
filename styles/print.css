@@ -25,7 +25,21 @@
 .surat li { padding-left: 0; margin-bottom: 6mm; }
 .halaman table.penerima { border: 2px solid #000; margin: 8mm 0 4mm; }
 .penerima td, .penerima th { height: 6.3mm; white-space: nowrap; }
-.kekerapan { display: flex; justify-content: space-between; }
+.penerima td.catatan { white-space: normal; }
+.kekerapan { display: flex; justify-content: space-between; gap: 2mm; }
+
+/* Borang kelas tambahan: 20 baris, kotak jumlah dan tiga tandatangan dalam satu muka A4 */
+.halaman.tambahan { padding-top: 7mm; padding-bottom: 5mm; line-height: 1.2; }
+.tambahan .kepala img { width: 14mm; }
+.halaman.tambahan th, .halaman.tambahan td { height: 4.9mm; font-size: 9.5pt; padding: 0 1mm; line-height: 1.1; }
+.jum { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #000; border-top: 0; line-height: 1.4; }
+.jum > div { padding: 2mm 3mm; }
+.jum > div + div { border-left: 1px solid #000; }
+.jum-baris { display: grid; grid-template-columns: 26mm 1fr; font-size: 10pt; }
+.tandatangan { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20mm; margin-top: 3mm; line-height: 1.35; }
+.tandatangan > div:not(.penuh) { margin-top: 2mm; }
+.tandatangan .penuh { grid-column: 1 / -1; }
+.tandatangan .ruang { height: 8mm; }
 
 @media print {
   @page { size: A4; margin: 0; }
@@ -37,4 +51,5 @@
   .pratonton, #borang, #borangAdmin { background: none; padding: 0; overflow: visible; }
   .halaman { margin: 0; page-break-after: always; zoom: 1 !important; min-height: 0; height: 296mm; overflow: hidden; }
   .halaman:last-child { page-break-after: auto; }
+  .halaman.tambahan { min-height: 0; }
 }

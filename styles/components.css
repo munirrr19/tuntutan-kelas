@@ -139,6 +139,20 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .tiada-token ol { margin: 0; padding-left: 20px; font-size: var(--fs-b); line-height: 1.6; }
 .tiada-token li { margin-bottom: var(--r2); }
 
+.tajuk-kad { font-size: var(--fs-l); line-height: 1.3; margin: 0 0 var(--r2); }
+.btn.penuh { width: 100%; margin-top: var(--r3); }
+.peranan { border: 0; padding: 0; margin: var(--r4) 0 0; }
+.peranan legend { font-size: var(--fs-s); font-weight: 600; color: var(--teks-2); padding: 0; margin-bottom: var(--r2); }
+label.pilih { display: flex; align-items: center; gap: var(--r3); min-height: var(--sentuh); margin: 0; font-weight: 500; cursor: pointer; }
+label.pilih input { width: 20px; height: 20px; min-height: 0; flex: none; accent-color: var(--hijau); }
+.pilih-jenis { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--r2); margin-bottom: var(--r3); }
+.pilih-jenis[hidden] { display: none; }
+.chips-kelas .chip { min-width: 52px; }
+.banner-ujian { background: #7c2d12; color: #fff; border-radius: var(--jejari-s); padding: var(--r2); margin-bottom: var(--r3); text-align: center; font-size: var(--fs-s); font-weight: 700; }
+.guru-aksi { display: flex; flex-wrap: wrap; gap: var(--r2); width: 100%; }
+.guru-aksi select { width: auto; flex: 1 1 130px; min-height: var(--sentuh); }
+#kadGuru .item { flex-wrap: wrap; }
+
 /* ---------- Pemilih bulan ---------- */
 .bulan { display: flex; gap: var(--r2); align-items: center; margin-bottom: var(--r3); }
 .bulan-kotak {

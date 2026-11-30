@@ -10,6 +10,12 @@ export const state = {
   selesai: [],        // { guru, bulan, masa }: bulan yang ditanda SELESAI
   kadarSejam: 30,
   intensif: 0,
+  lain: [],           // { guru, bulan, keterangan, rm }: tuntutan lain kelas tambahan
+  ttd: {},            // admin: penandatangan surat ikut jenis
+  lantikan: [],       // admin utama: { tahun, jenis, guru }
+  jenis: localStorage.getItem('jenisAkhir') || 'quran',
+  jenisAdmin: 'quran',
+  ralatAkaun: '',     // akaun ditangguhkan atau pautan tidak sah
   pilihCetak: null,   // admin: id guru untuk dicetak seorang, null = semua
   idUbah: null,
   sedangMuat: true,

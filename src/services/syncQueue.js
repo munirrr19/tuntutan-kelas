@@ -22,6 +22,8 @@ export async function hantar(onChange) {
       try {
         await api({ action: 'simpan', entri: r });
       } catch (err) {
+        // Akaun ditangguhkan: simpan rekod dalam gilir, jangan buang
+        if (err.kod === 'akaun') return mesej(err.message, true);
         if (!err.pelayan) {
           mesej(`${q.length} rekod belum dihantar. Penghantaran akan dicuba semula.`);
           clearTimeout(hantar.t);

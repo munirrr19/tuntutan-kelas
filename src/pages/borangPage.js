@@ -1,3 +1,4 @@
+import { NAMA_JENIS } from '../config/appConfig.js';
 import { state } from '../state/store.js';
 import { namaBulan, teksSelesai } from '../utils/dateTime.js';
 import { $ } from '../utils/format.js';
@@ -6,29 +7,60 @@ import { kemasCacheDariState } from '../services/cache.js';
 import { gilir, hantar } from '../services/syncQueue.js';
 import { sahkan } from '../components/modal.js';
 import { mesej } from '../components/toast.js';
-import { borangHTML, entriBulan, statusSelesai } from '../components/printTemplates.js';
+import { borangHTML, entriBulan, lainBulan, statusSelesai } from '../components/printTemplates.js';
 
 export function lukisBorang() {
   const senarai = entriBulan(state.guru.id);
   const s = statusSelesai(state.guru.id);
   const bln = namaBulan(state.bulan);
+  const lain = lainBulan(state.guru.id);
+  const ada = senarai.length || lain;
+
+  $('fLain').hidden = state.jenis !== 'tambahan' || !state.guru.id;
+  // Jangan timpa input yang sedang ditaip apabila data dimuat semula
+  if (!$('fLain').contains(document.activeElement)) {
+    $('lainKet').value = lain?.keterangan || '';
+    $('lainRm').value = lain?.rm || '';
+  }
+  $('fLain').querySelectorAll('input, button').forEach(el => { el.disabled = !!s; });
 
   $('kotakSelesai').innerHTML = s
     ? `<div class="ringkas" style="margin:0">${teksSelesai(s)}</div>
        <button type="button" class="btn" style="width:100%;margin-top:8px" data-selesai="batal">Buka semula untuk ubah</button>`
-    : `<small style="color:var(--kelabu)">Semak borang di bawah. Apabila semua kelas ${bln} telah diisi, tekan SELESAI supaya Setiausaha dapat memproses tuntutan.</small>
-       <button type="button" class="btn utama" ${senarai.length ? '' : 'disabled aria-describedby="sebabLumpuh"'} data-selesai="sah">SELESAI</button>
-       ${senarai.length ? '' : `<small id="sebabLumpuh" style="display:block;margin-top:8px;color:var(--kelabu);text-align:center">Belum ada rekod untuk dihantar bagi ${bln}.</small>`}`;
+    : `<small style="color:var(--kelabu)">Semak borang di bawah. Apabila semua kelas ${NAMA_JENIS[state.jenis]} bagi ${bln} telah diisi, tekan SELESAI supaya Setiausaha dapat memproses tuntutan.</small>
+       <button type="button" class="btn utama" ${ada ? '' : 'disabled aria-describedby="sebabLumpuh"'} data-selesai="sah">SELESAI</button>
+       ${ada ? '' : `<small id="sebabLumpuh" style="display:block;margin-top:8px;color:var(--kelabu);text-align:center">Belum ada rekod untuk dihantar bagi ${bln}.</small>`}`;
 
   $('borang').innerHTML = borangHTML(state.guru, senarai);
 }
 
 export function initBorangPage({ onRender }) {
+  $('fLain').onsubmit = async e => {
+    e.preventDefault();
+    const bulan = state.bulan;
+    const guru = state.guru.id;
+    const keterangan = $('lainKet').value.trim();
+    const jumlahRm = Number($('lainRm').value || 0);
+    try {
+      await api({ action: 'lain', bulan, keterangan, rm: jumlahRm });
+      state.lain = state.lain.filter(l => !(l.guru === guru && l.bulan === bulan));
+      if (jumlahRm) state.lain.push({ guru, bulan, keterangan, rm: Math.round(jumlahRm * 100) / 100 });
+      kemasCacheDariState();
+      document.activeElement.blur();
+      onRender();
+      mesej('Tuntutan lain disimpan');
+    } catch (err) {
+      mesej(err.message, true);
+    }
+  };
+
   $('kotakSelesai').onclick = async e => {
     const btn = e.target.closest('[data-selesai]');
     if (!btn) return;
     const batal = btn.dataset.selesai === 'batal';
-    const bln = namaBulan(state.bulan);
+    const bulan = state.bulan;
+    const jenis = state.jenis;
+    const bln = `${NAMA_JENIS[jenis]} ${namaBulan(bulan)}`;
 
     const ok = await sahkan(
       batal ? `Buka semula ${bln}?` : `Tandakan ${bln} SELESAI?`,
@@ -45,15 +77,16 @@ export function initBorangPage({ onRender }) {
     mesej('Menghantar...');
     try {
       await hantar(onRender);
-      if (gilir().some(q => q.tarikh.startsWith(state.bulan))) {
+      if (gilir().some(q => q.tarikh.startsWith(bulan))) {
         throw new Error('Terdapat rekod bulan ini yang belum dihantar. Cuba lagi apabila sambungan internet tersedia.');
       }
-      await api({ action: 'selesai', bulan: state.bulan, batal });
-      state.selesai = state.selesai.filter(s => !(s.guru === state.guru.id && s.bulan === state.bulan));
+      await api({ action: 'selesai', bulan, jenis, batal });
+      state.selesai = state.selesai.filter(s => !(s.guru === state.guru.id && s.bulan === bulan && (s.jenis || 'quran') === jenis));
       if (!batal) {
         state.selesai.push({
           guru: state.guru.id,
-          bulan: state.bulan,
+          bulan,
+          jenis,
           masa: new Date().toLocaleString('sv').slice(0, 16),
         });
       }

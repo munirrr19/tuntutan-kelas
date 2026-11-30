@@ -1,4 +1,4 @@
-import { BARIS_SEHALAMAN, BULAN } from '../config/appConfig.js';
+import { BARIS_SEHALAMAN, BULAN, KATEGORI } from '../config/appConfig.js';
 import { state } from '../state/store.js';
 import { hariTeks, masaTeks, namaBulan, tarikhHijri, tarikhTeks } from '../utils/dateTime.js';
 import { $, esc, jamTeks, jumlah, namaSurat, pecah, rm } from '../utils/format.js';
@@ -7,32 +7,50 @@ const KEPALA = `<div class="kepala"><img src="assets/logo.png" alt=""><div>
       <div class="ar">معهد تحفيظ القرءان والقراءات</div>
       <b>MAAHAD TAHFIZ AL QURAN WAL QIRAAT</b><b>16600 PULAI CHONDONG</b></div></div>`;
 
-export const entriBulan = idGuru =>
+// Rekod dan status lama (cache) tanpa jenis ialah Al-Quran
+const jenisRekod = x => x.jenis || 'quran';
+
+export const entriBulan = (idGuru, jenis = state.jenis) =>
   state.entri
-    .filter(x => x.guru === idGuru && x.tarikh.startsWith(state.bulan))
+    .filter(x => x.guru === idGuru && jenisRekod(x) === jenis && x.tarikh.startsWith(state.bulan))
     .sort((a, b) => (a.tarikh + a.mula).localeCompare(b.tarikh + b.mula));
 
-export const statusSelesai = (idGuru, b = state.bulan) =>
-  state.selesai.find(s => s.guru === idGuru && s.bulan === b);
+export const statusSelesai = (idGuru, b = state.bulan, jenis = state.jenis) =>
+  state.selesai.find(s => s.guru === idGuru && s.bulan === b && jenisRekod(s) === jenis);
 
-export const senaraiBayaran = () =>
+export const lainBulan = (idGuru, jenis = state.jenis) =>
+  jenis === 'tambahan' ? state.lain.find(l => l.guru === idGuru && l.bulan === state.bulan) : undefined;
+
+export const jumlahBayaran = (idGuru, senarai, jenis) =>
+  jumlah(senarai) * state.kadarSejam + (lainBulan(idGuru, jenis)?.rm || 0);
+
+export const disekat = g => g.status === 'tangguh' || g.status === 'sekat';
+
+export const senaraiBayaran = (jenis = state.jenisAdmin) =>
   state.semuaGuru
-    .map(g => ({ g, senarai: entriBulan(g.id) }))
-    .filter(x => x.senarai.length)
+    .filter(g => !disekat(g))
+    .map(g => ({ g, senarai: entriBulan(g.id, jenis), lain: lainBulan(g.id, jenis)?.rm || 0 }))
+    .filter(x => x.senarai.length || x.lain)
     .sort((a, b) => a.g.nama.localeCompare(b.g.nama, 'ms'));
 
-export function borangHTML(profil, senarai) {
-  const jumlahJam = jumlah(senarai);
+const jumlahSemua = (ada, jenis) => ada.reduce((s, x) => s + jumlahBayaran(x.g.id, x.senarai, jenis), 0);
+
+const medanKepala = profil => {
   const [thn, bln] = state.bulan.split('-');
+  return `<div class="medan" style="justify-content:flex-end"><b>BULAN :</b><span style="flex:0 0 35mm">${BULAN[bln - 1].toUpperCase()}</span><b>TAHUN :</b><span style="flex:0 0 25mm">${thn}</span></div>
+    <div class="medan"><b>NAMA :</b><span>${esc(profil.nama)}</span></div>
+    <div class="medan"><b>NO KAD PENGENALAN :</b><span>${esc(profil.kp)}</span><b>NO TELEFON :</b><span>${esc(profil.telefon)}</span></div>`;
+};
+
+function quranHTML(profil, senarai) {
+  const jumlahJam = jumlah(senarai);
   const halaman = pecah(senarai, BARIS_SEHALAMAN);
-  const selesaiPada = statusSelesai(profil.id);
+  const selesaiPada = statusSelesai(profil.id, state.bulan, 'quran');
   const kadar = state.kadarSejam;
 
   return halaman.map((h, hi) => `<div class="halaman">${KEPALA}
     <div class="tajuk">BORANG TUNTUTAN MENGAJAR KELAS AL-QURAN</div>
-    <div class="medan" style="justify-content:flex-end"><b>BULAN :</b><span style="flex:0 0 35mm">${BULAN[bln - 1].toUpperCase()}</span><b>TAHUN :</b><span style="flex:0 0 25mm">${thn}</span></div>
-    <div class="medan"><b>NAMA :</b><span>${esc(profil.nama)}</span></div>
-    <div class="medan"><b>NO KAD PENGENALAN :</b><span>${esc(profil.kp)}</span><b>NO TELEFON :</b><span>${esc(profil.telefon)}</span></div>
+    ${medanKepala(profil)}
     <p>Dengan ini, saya menuntut bayaran mengajar kelas Al Quran di Maahad Tahfiz Al Quran Wal Qiraat sebagaimana kenyataan berikut:</p>
     <table><thead><tr><th style="width:6%">BIL</th><th style="width:13%">TARIKH</th><th style="width:11%">HARI</th><th style="width:12%">TINGKATAN</th><th style="width:25%">MASA</th><th style="width:11%">JUMLAH JAM</th><th>CATATAN</th></tr></thead>
     <tbody>${Array.from({ length: BARIS_SEHALAMAN }, (_, i) => {
@@ -53,57 +71,125 @@ export function borangHTML(profil, senarai) {
   </div>`).join('');
 }
 
-export function ringkasanHTML() {
-  const ada = senaraiBayaran();
-  const jam = ada.reduce((s, x) => s + jumlah(x.senarai), 0);
+function tambahanHTML(profil, senarai) {
+  const jam = jumlah(senarai);
+  const halaman = pecah(senarai, BARIS_SEHALAMAN);
   const kadar = state.kadarSejam;
+  const lain = lainBulan(profil.id, 'tambahan');
+  const ikut = k => rm(jumlah(senarai.filter(x => x.kategori === k)) * kadar);
+
+  return halaman.map((h, hi) => {
+    const akhir = hi === halaman.length - 1;
+    return `<div class="halaman tambahan">${KEPALA}
+    <div class="tajuk">BORANG TUNTUTAN MENGAJAR KELAS TAMBAHAN</div>
+    ${medanKepala(profil)}
+    <p>Dengan ini, saya menuntut bayaran mengajar kelas tambahan di Maahad Tahfiz Al-Quran Wal Qiraat sebagaimana kenyataan berikut:</p>
+    <table><thead><tr><th style="width:6%">BIL</th><th style="width:13%">TARIKH</th><th style="width:16%">TINGKATAN</th><th style="width:25%">MASA</th><th style="width:28%">MATA PELAJARAN</th><th>JUMLAH JAM</th></tr></thead>
+    <tbody>${Array.from({ length: BARIS_SEHALAMAN }, (_, i) => {
+      const x = h[i];
+      const bil = hi * BARIS_SEHALAMAN + i + 1;
+      return x
+        ? `<tr><td>${bil}</td><td>${tarikhTeks(x.tarikh)}</td><td>${esc(x.tingkatan.replaceAll(' + ', '+'))}</td><td>${masaTeks(x.mula)} – ${masaTeks(x.tamat)}</td><td>${esc(x.subjek)}</td><td>${jamTeks(x.jam)}</td></tr>`
+        : `<tr><td>${bil}</td><td></td><td></td><td></td><td></td><td></td></tr>`;
+    }).join('')}
+    ${akhir ? `<tr><td colspan="5" class="catatan"><b>JUMLAH JAM MENGAJAR</b></td><td><b>${jamTeks(jam)}</b></td></tr>` : ''}</tbody></table>
+    ${!akhir ? '<p style="text-align:right"><i>bersambung...</i></p>' : `
+    <div class="jum"><div><b>Jumlah tuntutan:</b><br>${jamTeks(jam)} jam × RM${kadar} = <b>RM${rm(jam * kadar)}</b><br><br>
+      <b>Tuntutan-tuntutan lain:</b><br>Nyatakan: ${lain ? esc(lain.keterangan) : '..............................'}<br><b>RM${lain ? rm(lain.rm) : ''}</b></div>
+      <div>${KATEGORI.map(k => `<div class="jum-baris"><span>${k}</span><span>: RM ${ikut(k)}</span></div>`).join('')}
+      <br><b style="font-size:12pt">JUMLAH KESELURUHAN, RM ${rm(jam * kadar + (lain?.rm || 0))}</b></div></div>
+    <div class="tandatangan"><div class="penuh">Nama dan tandatangan guru:<div class="ruang"></div>( ${esc(profil.nama) || '&nbsp;'.repeat(60)} )</div>
+      <div>Disemak oleh:<div class="ruang"></div>(......................................................)<br>S/U Kecemerlangan<br><br>Tarikh: ..............................</div>
+      <div>Disahkan oleh:<div class="ruang"></div>(......................................................)<br>Pengetua/PKP<br><br>Tarikh: ..............................</div></div>`}
+  </div>`;
+  }).join('');
+}
+
+export const borangHTML = (profil, senarai, jenis = state.jenis) =>
+  (jenis === 'tambahan' ? tambahanHTML : quranHTML)(profil, senarai);
+
+const TEKS = {
+  quran: {
+    tajuk: 'SENARAI PENERIMA IMBUHAN<br>KELAS AL-QURAN MALAM &amp; HUJUNG MINGGU',
+    penyedia: 'Setiausaha Al - Quran',
+    kepala: 'Panitia Al-Quran',
+    perkara: 'KELAS AL-QURAN MALAM DAN HUJUNG MINGGU',
+    makluman: 'Untuk makluman pihak tuan bahawa Unit Al-Quran dan Tahfiz MTAQWQ telah menyusun jadual bertugas bagi setiap guru Al-Quran untuk memantau kelas Al-Quran bagi meningkatkan prestasi hafalan Al-Quran di kalangan pelajar.',
+    bertugas: 'yang bertugas kelas Al-Quran sebagaimana senarai dan jadual yang dilampirkan',
+    ttd: { nama: 'NORRUZAIMI BIN RUSMAN', jawatan: 'Penolong Kanan Al-Quran' },
+  },
+  tambahan: {
+    tajuk: 'SENARAI PENERIMA IMBUHAN<br>KELAS TAMBAHAN',
+    penyedia: 'S/U Kecemerlangan',
+    kepala: 'Unit Kecemerlangan',
+    perkara: 'KELAS TAMBAHAN',
+    makluman: 'Untuk makluman pihak tuan bahawa Unit Kecemerlangan MTAQWQ telah menyusun kelas tambahan SMTQ, SPM, STAM/STTQ dan Menengah Rendah bagi meningkatkan prestasi akademik pelajar.',
+    bertugas: 'yang mengajar kelas tambahan sebagaimana senarai yang dilampirkan',
+    ttd: { nama: '', jawatan: 'S/U Kecemerlangan' },
+  },
+};
+
+// Nama dan jawatan penandatangan surat yang ditetapkan admin, atau lalai
+export function penandatangan(jenis) {
+  const x = state.ttd?.[jenis] || {};
+  return { nama: x.nama || TEKS[jenis].ttd.nama, jawatan: x.jawatan || TEKS[jenis].ttd.jawatan };
+}
+
+export function ringkasanHTML() {
+  const jenis = state.jenisAdmin;
+  const ada = senaraiBayaran(jenis);
+  const jam = ada.reduce((s, x) => s + jumlah(x.senarai), 0);
 
   return `<div class="halaman">${KEPALA}
-    <div class="tajuk">SENARAI PENERIMA IMBUHAN<br>KELAS AL-QURAN MALAM &amp; HUJUNG MINGGU<br>BULAN ${namaBulan(state.bulan).toUpperCase()}</div>
+    <div class="tajuk">${TEKS[jenis].tajuk}<br>BULAN ${namaBulan(state.bulan).toUpperCase()}</div>
     <table><thead><tr><th style="width:7%">BIL</th><th>NAMA</th><th style="width:20%">NO KAD PENGENALAN</th><th style="width:9%">JAM</th><th style="width:14%">JUMLAH (RM)</th><th style="width:12%">STATUS</th></tr></thead>
     <tbody>${ada.map(({ g, senarai }, i) => `<tr><td>${i + 1}</td><td class="catatan">${esc(g.nama)}</td><td>${esc(g.kp)}</td><td>${jamTeks(jumlah(senarai))}</td>
-      <td>${rm(jumlah(senarai) * kadar)}</td><td>${statusSelesai(g.id) ? 'Selesai' : 'Belum'}</td></tr>`).join('')}
-    <tr><td colspan="3"><b>JUMLAH (${ada.length} GURU)</b></td><td><b>${jamTeks(jam)}</b></td><td><b>${rm(jam * kadar)}</b></td><td></td></tr></tbody></table>
-    <div class="tt"><div>Disediakan oleh :<div class="ruang"></div>(......................................................)<br>Setiausaha Al - Quran</div>
+      <td>${rm(jumlahBayaran(g.id, senarai, jenis))}</td><td>${statusSelesai(g.id, state.bulan, jenis) ? 'Selesai' : 'Belum'}</td></tr>`).join('')}
+    <tr><td colspan="3"><b>JUMLAH (${ada.length} GURU)</b></td><td><b>${jamTeks(jam)}</b></td><td><b>${rm(jumlahSemua(ada, jenis))}</b></td><td></td></tr></tbody></table>
+    <div class="tt"><div>Disediakan oleh :<div class="ruang"></div>(......................................................)<br>${TEKS[jenis].penyedia}</div>
       <div>Tarikh : ..............................</div></div>
   </div>`;
 }
 
 export function suratHTML() {
-  const ada = senaraiBayaran();
+  const jenis = state.jenisAdmin;
+  const t = TEKS[jenis];
+  const ttd = penandatangan(jenis);
+  const ada = senaraiBayaran(jenis);
   const kini = new Date();
   const bln = namaBulan(state.bulan).toUpperCase();
   const kadar = state.kadarSejam;
-  const jumlahRM = ada.reduce((s, x) => s + jumlah(x.senarai), 0) * kadar;
+  const jumlahRM = jumlahSemua(ada, jenis);
   const ribu = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const MTAQ = 'Maahad Tahfiz Al-Quran Wal Qiraat,<br>16600 Pulai Chondong,<br>Kelantan.';
 
   return `<div class="halaman surat">
-    <p>Panitia Al-Quran,<br>${MTAQ}</p><hr>
+    <p>${t.kepala},<br>${MTAQ}</p><hr>
     <div class="alamat"><p>Ke majlis,<br><br>YBrs Pengetua,<br>${MTAQ}</p>
       <p>Ruj. Kami: 700-1/26 (&nbsp;&nbsp;&nbsp;)<br>Tarikh: ${tarikhHijri(kini)}<br>Bersamaan: ${kini.getDate()} ${BULAN[kini.getMonth()]} ${kini.getFullYear()}</p></div>
     <p>Tuan,</p>
-    <p style="margin-top:9mm"><b>POHON PERUNTUKAN BAYARAN IMBUHAN KELAS AL-QURAN MALAM DAN HUJUNG MINGGU BAGI BULAN ${bln}</b></p>
+    <p style="margin-top:9mm"><b>POHON PERUNTUKAN BAYARAN IMBUHAN ${t.perkara} BAGI BULAN ${bln}</b></p>
     <p>Dengan segala hormatnya perkara di atas adalah dirujuk.</p>
     <ol start="2">
-      <li>Untuk makluman pihak tuan bahawa Unit Al-Quran dan Tahfiz MTAQWQ telah menyusun jadual bertugas bagi setiap guru Al-Quran untuk memantau kelas Al-Quran bagi meningkatkan prestasi hafalan Al-Quran di kalangan pelajar.</li>
-      <li>Sehubungan dengan itu kami memohon peruntukan kewangan sebanyak <b>RM${rm(jumlahRM)}</b> sebagai bayaran imbuhan kepada guru-guru yang bertugas kelas Al-Quran sebagaimana senarai dan jadual yang dilampirkan.</li>
+      <li>${t.makluman}</li>
+      <li>Sehubungan dengan itu kami memohon peruntukan kewangan sebanyak <b>RM${rm(jumlahRM)}</b> sebagai bayaran imbuhan kepada guru-guru ${t.bertugas}.</li>
       <li>Semoga permohonan ini mendapat perhatian dan pertimbangan daripada pihak tuan dan seterusnya saya dahului dengan ucapan ribuan terima kasih.</li>
     </ol>
     <p>Sekian, terima kasih.</p>
     <p><b><i>“RAJA DAN RAKYAT, BERPISAH TIADA”</i></b></p>
     <p><b><i>“SEMOGA ALLAH MELINDUNGI TUANKU DUNIA DAN AKHIRAT”</i></b></p>
     <p>Saya Yang Menjalankan Amanah,</p>
-    <p style="margin-top:18mm"><b>(NORRUZAIMI BIN RUSMAN)</b><br>Penolong Kanan Al-Quran,<br>Maahad Tahfiz Al-Quran Wal Qiraat</p>
+    <p style="margin-top:18mm"><b>(${ttd.nama ? esc(ttd.nama.toUpperCase()) : '.'.repeat(50)})</b><br>${esc(ttd.jawatan)},<br>Maahad Tahfiz Al-Quran Wal Qiraat</p>
   </div>
   <div class="halaman surat">
-    <div class="tajuk" style="font-size:14pt;margin-top:6mm">SENARAI PENERIMA IMBUHAN<br>KELAS AL-QURAN MALAM &amp; HUJUNG MINGGU<br>BULAN ${bln}</div>
-    <table class="penerima"><thead><tr><th style="width:6%">BIL</th><th>NAMA</th><th style="width:25%">KEKERAPAN</th><th style="width:19%">JUMLAH (RM)</th></tr></thead>
+    <div class="tajuk" style="font-size:14pt;margin-top:6mm">${t.tajuk}<br>BULAN ${bln}</div>
+    <table class="penerima"><thead><tr><th style="width:6%">BIL</th><th>NAMA</th><th style="width:${jenis === 'tambahan' ? 34 : 25}%">KEKERAPAN</th><th style="width:19%">JUMLAH (RM)</th></tr></thead>
     <tbody>${Array.from({ length: Math.max(23, ada.length) }, (_, i) => {
       const x = ada[i];
       const j = x && jumlah(x.senarai);
+      const lain = x?.lain ? `<span>+ RM${rm(x.lain)} (lain)</span>` : '';
       return `<tr><td>${i + 1}</td><td class="catatan">${x ? esc(namaSurat(x.g.nama)) : ''}</td>
-        <td>${x ? `<div class="kekerapan"><span>${jamTeks(j)} Jam</span><span>x</span><span>RM${kadar}</span></div>` : ''}</td><td>${x ? ribu(j * kadar) : ''}</td></tr>`;
+        <td>${x ? `<div class="kekerapan"><span>${jamTeks(j)} Jam</span><span>x</span><span>RM${kadar}</span>${lain}</div>` : ''}</td><td>${x ? ribu(jumlahBayaran(x.g.id, x.senarai, jenis)) : ''}</td></tr>`;
     }).join('')}
     <tr><td colspan="3"><b>Jumlah</b></td><td><b>${ribu(jumlahRM)}</b></td></tr></tbody></table>
     <p>Jumlah imbuhan bagi setiap jam bertugas ialah sebanyak RM${rm(kadar)} ***</p>

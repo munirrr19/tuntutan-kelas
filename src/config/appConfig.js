@@ -2,7 +2,19 @@
  * Konfigurasi dan pemalar aplikasi.
  * URL API menunjuk kepada deployment Web App Google Apps Script.
  */
-export const API = 'https://script.google.com/macros/s/AKfycbw9zaNiQtD7Z2TaqZCky1uiwonQTdCDmWte-rZWsaIH08MTRll5LtCvUE9QtouTrun0/exec';
+const API_LIVE = 'https://script.google.com/macros/s/AKfycbw9zaNiQtD7Z2TaqZCky1uiwonQTdCDmWte-rZWsaIH08MTRll5LtCvUE9QtouTrun0/exec';
+// Sheet ujian (data rekaan). Kosong = belum disediakan; laman ujian tidak sekali-kali menggunakan API live
+const API_UJIAN = 'https://script.google.com/macros/s/AKfycbz2iZ7BNz8513TmJbM9pkw2NdSWoD_41AGPZAuiR83sVVN1BAq4Qf2JHcSVQlf0cgCIXQ/exec';
+const HOS_LIVE = ['munirrr19.github.io', 'etuntutan.mtaqpc.edu.my'];
+const hos = globalThis.location?.hostname || '';
+
+export const UJIAN = !HOS_LIVE.includes(hos);
+// localhost: pelayan tiruan tests/devServer.js
+export const API = ['localhost', '127.0.0.1'].includes(hos) ? '/api' : UJIAN ? API_UJIAN : API_LIVE;
+
+export const NAMA_JENIS = { quran: 'Al-Quran', tambahan: 'Kelas Tambahan' };
+export const KATEGORI = ['STAM/STTQ', 'SPM', 'SMTQ', 'Men. Ren'];
+export const KELAS_TAMBAHAN = [1, 2, 3, 4, 5, 6].flatMap(t => [t + 'A', t + 'B']);
 
 export const BULAN = [
   'Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun',

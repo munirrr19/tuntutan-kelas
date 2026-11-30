@@ -1,3 +1,4 @@
+import { NAMA_JENIS } from '../config/appConfig.js';
 import { state } from '../state/store.js';
 import { namaBulan, tarikhTeks } from '../utils/dateTime.js';
 import { $, esc, jamTeks, jumlah, rm } from '../utils/format.js';
@@ -5,9 +6,13 @@ import { kecilkanImej } from '../utils/image.js';
 import { api } from '../services/api.js';
 import { kemasCacheDariState } from '../services/cache.js';
 import { mesej } from '../components/toast.js';
+import { lukisUrusGuru, initUrusGuru } from './urusGuru.js';
 import {
   borangHTML,
+  disekat,
   entriBulan,
+  jumlahBayaran,
+  penandatangan,
   ringkasanHTML,
   senaraiBayaran,
   skalaBorang,
@@ -24,11 +29,29 @@ export function kemasJadual() {
 }
 
 export function lukisAdmin() {
+  const urus = state.guru.urus || [];
+  if (!urus.includes(state.jenisAdmin)) state.jenisAdmin = urus[0] || 'quran';
+  const jenis = state.jenisAdmin;
+  $('pilihJenisAdmin').hidden = urus.length < 2;
+  $('pilihJenisAdmin').innerHTML = urus
+    .map(j => `<button type="button" class="chip${j === jenis ? ' aktif' : ''}" aria-pressed="${j === jenis}" data-jenis="${j}">${NAMA_JENIS[j]}</button>`)
+    .join('');
+  if (!$('fTtd').contains(document.activeElement)) {
+    const t = penandatangan(jenis);
+    $('ttdNama').value = t.nama;
+    $('ttdJawatan').value = t.jawatan;
+  }
+  lukisUrusGuru();
+
   const semua = state.semuaGuru
-    .map(g => ({ g, senarai: entriBulan(g.id), s: statusSelesai(g.id) }))
+    .filter(g => !disekat(g))
+    .map(g => ({ g, senarai: entriBulan(g.id, jenis), s: statusSelesai(g.id, state.bulan, jenis) }))
+    // Guru bagi bahagian ini: memilih jenis kelas ini (belum memilih = Al-Quran) atau ada rekod bulan ini
+    .filter(x => x.senarai.length || x.s || (x.g.peranan?.length ? x.g.peranan : ['quran']).includes(jenis))
     .sort((a, b) => a.g.nama.localeCompare(b.g.nama, 'ms'));
-  const ada = senaraiBayaran();
+  const ada = senaraiBayaran(jenis);
   const jam = ada.reduce((s, x) => s + jumlah(x.senarai), 0);
+  const jumlahRm = ada.reduce((s, x) => s + jumlahBayaran(x.g.id, x.senarai, jenis), 0);
   const siap = semua.filter(x => x.s).length;
   const peratus = semua.length ? Math.round((siap / semua.length) * 100) : 0;
 
@@ -42,7 +65,7 @@ export function lukisAdmin() {
   $('ringkasAdmin').innerHTML = semua.length
     ? `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
          <b class="tabular">${siap}/${semua.length} guru selesai</b>
-         <b class="tabular" style="color:var(--hijau)">${jamTeks(jam)} jam · RM${rm(jam * state.kadarSejam)}</b>
+         <b class="tabular" style="color:var(--hijau)">${jamTeks(jam)} jam · RM${rm(jumlahRm)}</b>
        </div>
        <div class="progress-wrap" role="progressbar" aria-label="Guru selesai" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${peratus}"><div class="progress-bar" style="width:${peratus}%"></div></div>
        <input type="search" id="adminCariInput" aria-label="Cari nama guru" placeholder="Cari nama guru..." value="${esc(state.adminCari)}" style="margin-bottom:8px">
@@ -55,14 +78,14 @@ export function lukisAdmin() {
         ? tapis.map(({ g, senarai, s }) => `<div class="item"><div class="item-isi">
             <div class="item-atas"><b>${esc(g.nama) || '(tiada nama)'}</b>
             <span class="lencana ${s ? 'lencana-hijau' : 'lencana-merah'}">${s ? 'Selesai' : 'Belum'}</span></div>
-            <small class="tabular">${senarai.length ? `${senarai.length} kelas · ${jamTeks(jumlah(senarai))} jam · RM${rm(jumlah(senarai) * state.kadarSejam)}` : 'Tiada rekod'}</small></div>
+            <small class="tabular">${senarai.length ? `${senarai.length} kelas · ${jamTeks(jumlah(senarai))} jam · RM${rm(jumlahBayaran(g.id, senarai, jenis))}` : 'Tiada rekod'}</small></div>
             ${senarai.length ? `<button type="button" class="btn btn-cetak" data-cetak-guru="${esc(g.id)}">Cetak</button>` : ''}</div>`).join('')
         : '<div class="kosong">Tiada guru yang sepadan</div>')
     : '<div class="kosong">Tiada guru</div>';
 
   $('borangAdmin').innerHTML = ada
     .filter(x => !state.pilihCetak || x.g.id === state.pilihCetak)
-    .map(x => borangHTML(x.g, x.senarai))
+    .map(x => borangHTML(x.g, x.senarai, jenis))
     .join('');
   skalaBorang();
 }
@@ -95,7 +118,30 @@ export function cetakGuru(id) {
   });
 }
 
-export function initAdminPage() {
+export function initAdminPage({ onMuat }) {
+  initUrusGuru({ onMuat });
+
+  $('pilihJenisAdmin').onclick = e => {
+    const btn = e.target.closest('[data-jenis]');
+    if (!btn) return;
+    state.jenisAdmin = btn.dataset.jenis;
+    lukisAdmin();
+  };
+
+  $('fTtd').onsubmit = async e => {
+    e.preventDefault();
+    const jenis = state.jenisAdmin;
+    const t = { nama: $('ttdNama').value.trim(), jawatan: $('ttdJawatan').value.trim() };
+    try {
+      await api({ action: 'ttd', jenis, ...t });
+      state.ttd = { ...state.ttd, [jenis]: t };
+      kemasCacheDariState();
+      mesej('Penandatangan disimpan');
+    } catch (err) {
+      mesej(err.message, true);
+    }
+  };
+
   $('ringkasAdmin').onclick = e => {
     const btnTapis = e.target.closest('[data-tapis]');
     if (btnTapis) {
@@ -129,7 +175,7 @@ export function initAdminPage() {
   $('btnSuratClaim').onclick = () => {
     if (!senaraiBayaran().length) return mesej('Tiada rekod untuk bulan ini', true);
     const tajuk = document.title;
-    document.title = `Surat Tuntutan ${namaBulan(state.bulan)}`;
+    document.title = `Surat Tuntutan ${NAMA_JENIS[state.jenisAdmin]} ${namaBulan(state.bulan)}`;
     $('borangAdmin').innerHTML = suratHTML();
     skalaBorang();
     cetakKemudianPulih(() => {

@@ -6,7 +6,7 @@ import { kemasCacheDariState } from '../services/cache.js';
 import { gilir, setGilir } from '../services/syncQueue.js';
 import { sahkan } from '../components/modal.js';
 import { mesej } from '../components/toast.js';
-import { entriBulan, statusSelesai } from '../components/printTemplates.js';
+import { entriBulan, jumlahBayaran, statusSelesai } from '../components/printTemplates.js';
 
 export function lukisSenarai() {
   const senarai = entriBulan(state.guru.id);
@@ -19,12 +19,12 @@ export function lukisSenarai() {
     <div class="kpi-grid">
       <div class="kpi-kotak"><small>Kelas</small><b>${senarai.length}</b></div>
       <div class="kpi-kotak"><small>Jumlah jam</small><b>${jamTeks(jumlahJam)}</b></div>
-      <div class="kpi-kotak"><small>Jumlah (RM)</small><b>${rm(jumlahJam * state.kadarSejam)}</b></div>
+      <div class="kpi-kotak"><small>Jumlah (RM)</small><b>${rm(jumlahBayaran(state.guru.id, senarai, state.jenis))}</b></div>
     </div>
   </div>`;
 
   if (!token()) {
-    $('senarai').innerHTML = '<div class="kosong">Pautan peribadi diperlukan. Sila dapatkan pautan tersebut daripada admin.</div>';
+    $('senarai').innerHTML = '<div class="kosong">Sila log masuk di tab Catat.</div>';
   } else if (state.sedangMuat) {
     $('senarai').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
   } else {
@@ -32,7 +32,8 @@ export function lukisSenarai() {
       (s ? `<div class="ringkas" style="margin:0 0 8px">${teksSelesai(s)}</div>` : '') +
       (senarai.length
         ? senarai.map(x => `<div class="item"><div class="item-isi">
-            <div class="item-atas sebaris"><b class="tabular">${tarikhTeks(x.tarikh)}</b><span class="tag-kelas">${esc(x.tingkatan)}</span></div>
+            <div class="item-atas sebaris"><b class="tabular">${tarikhTeks(x.tarikh)}</b><span class="tag-kelas">${x.kategori ? esc(x.kategori) + ' · ' : ''}${esc(x.tingkatan)}</span></div>
+            ${x.subjek ? `<small>${esc(x.subjek)}</small>` : ''}
             <small class="tabular">${masaTeks(x.mula)} – ${masaTeks(x.tamat)}</small>
             <small class="tabular"><b>${jamTeks(x.jam)} jam</b>${x.catatan ? ' · ' + esc(x.catatan) : ''}</small></div>
             ${s ? '' : `<div class="item-tindakan"><button type="button" class="btn" data-ubah="${esc(x.id)}">Ubah</button>
