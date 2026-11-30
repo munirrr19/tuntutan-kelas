@@ -67,12 +67,32 @@ export function lukisAdmin() {
   skalaBorang();
 }
 
+/**
+ * Cetak, kemudian pulihkan paparan hanya selepas dialog cetak ditutup.
+ * Di telefon print() kembali serta-merta dan pratonton diambil kemudian;
+ * jika paparan dipulihkan terus, borang semua guru ikut tercetak.
+ */
+function cetakKemudianPulih(pulih) {
+  let siap = false;
+  const habis = () => {
+    if (siap) return;
+    siap = true;
+    window.removeEventListener('afterprint', habis);
+    document.removeEventListener('pointerdown', habis, true);
+    pulih();
+  };
+  window.addEventListener('afterprint', habis);
+  document.addEventListener('pointerdown', habis, true); // sandaran jika afterprint tidak dicetuskan
+  print();
+}
+
 export function cetakGuru(id) {
   state.pilihCetak = id;
   lukisAdmin();
-  print();
-  state.pilihCetak = null;
-  lukisAdmin();
+  cetakKemudianPulih(() => {
+    state.pilihCetak = null;
+    lukisAdmin();
+  });
 }
 
 export function initAdminPage() {
@@ -103,8 +123,7 @@ export function initAdminPage() {
   $('btnCetakRingkasan').onclick = () => {
     $('borangAdmin').innerHTML = ringkasanHTML();
     skalaBorang();
-    print();
-    lukisAdmin();
+    cetakKemudianPulih(lukisAdmin);
   };
 
   $('btnSuratClaim').onclick = () => {
@@ -113,9 +132,10 @@ export function initAdminPage() {
     document.title = `Surat Tuntutan ${namaBulan(state.bulan)}`;
     $('borangAdmin').innerHTML = suratHTML();
     skalaBorang();
-    print();
-    document.title = tajuk;
-    lukisAdmin();
+    cetakKemudianPulih(() => {
+      document.title = tajuk;
+      lukisAdmin();
+    });
   };
 
   $('inputJadual').onchange = async e => {
