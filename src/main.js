@@ -6,6 +6,7 @@ import { gilir, hantar } from './services/syncQueue.js';
 import { initToast, kemasSync, mesej } from './components/toast.js';
 import { bukaJadual, initModalJadual } from './components/modal.js';
 import { initMonthPickers, kemasMonthPickers } from './components/monthPicker.js';
+import { initKongsiPdf } from './components/kongsiPdf.js';
 import { skalaBorang } from './components/printTemplates.js';
 import {
   catatBulanIni,
@@ -128,8 +129,9 @@ function mula() {
   });
 
   initMonthPickers(tukarBulan);
-  // iOS: print() tidak berfungsi dalam app Skrin Utama; tunjuk panduan Kongsi → Cetak
+  // iOS: print() tidak berfungsi dalam app Skrin Utama; tunjuk butang Kongsi PDF
   if (/iPhone|iPad|iPod/.test(navigator.userAgent)) $('petunjukIos').hidden = false;
+  initKongsiPdf();
   document.querySelectorAll('[data-cetak="borang"]').forEach(btn => { btn.onclick = () => print(); });
   document.querySelectorAll('[data-cetak="admin"]').forEach(btn => { btn.onclick = () => cetakGuru(null); });
 
