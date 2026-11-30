@@ -49,8 +49,7 @@ export function borangHTML(profil, senarai) {
     <div class="tt">
       <div>Nama dan tandatangan guru<div class="ruang"></div>( ${esc(profil.nama) || '&nbsp;'.repeat(60)} )
         <br>Tarikh : ${selesaiPada ? tarikhTeks(selesaiPada.masa.slice(0, 10)) : '..............................'}</div>
-      <div>Disemak oleh :<div class="ruang"></div>(......................................................)<br>Setiausaha Al - Quran<br>Maahad Tahfiz Al Quran Wal Qiraat</div></div>
-    <div style="text-align:right;margin-top:5mm">Tarikh : ..............................</div>`}
+      <div>Disemak oleh :<div class="ruang"></div>(......................................................)<br>Setiausaha Al - Quran<br>Maahad Tahfiz Al Quran Wal Qiraat<br>Tarikh : ..............................</div></div>`}
   </div>`).join('');
 }
 
