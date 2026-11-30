@@ -11,6 +11,15 @@ export function mesej(teks, ralat = false) {
   if (!ralat) mesej.t = setTimeout(() => { m.style.display = 'none'; }, 2600);
 }
 
+export async function salinPautan(pautan, berjaya) {
+  try {
+    await navigator.clipboard.writeText(pautan);
+    mesej(berjaya);
+  } catch {
+    prompt('Salin pautan ini:', pautan);
+  }
+}
+
 export function initToast() {
   $('mesejTutup').onclick = () => { $('mesej').style.display = 'none'; };
 }
@@ -26,4 +35,5 @@ export function kemasSync() {
       : state.menyegar
         ? 'Menyegerakkan...'
         : 'Disegerakkan';
+  pill.title = $('syncTeks').textContent;
 }

@@ -3,7 +3,7 @@ import { state } from '../state/store.js';
 import { $, esc } from '../utils/format.js';
 import { api } from '../services/api.js';
 import { sahkan } from '../components/modal.js';
-import { mesej } from '../components/toast.js';
+import { mesej, salinPautan } from '../components/toast.js';
 
 // Bahagian admin utama: status akaun, jenis kelas, PIN, pautan peribadi dan lantikan S/U
 const STATUS = { baru: 'Baru', sah: 'Disahkan', tangguh: 'Ditangguh', sekat: 'Disekat' };
@@ -96,13 +96,7 @@ export function initUrusGuru({ onMuat }) {
     const g = state.semuaGuru.find(x => x.id === id);
     const aksi = btn.dataset.aksi;
     if (aksi === 'pautan') {
-      try {
-        await navigator.clipboard.writeText(g.link);
-        mesej('Pautan disalin. Hantar kepada guru itu sahaja.');
-      } catch {
-        prompt('Salin pautan ini:', g.link);
-      }
-      return;
+      return salinPautan(g.link, 'Pautan disalin. Hantar kepada guru itu sahaja.');
     }
     const reset = aksi === 'resetPin';
     if (!(await sahkan(

@@ -30,7 +30,8 @@ header h1 { font-size: .9375rem; letter-spacing: -.01em; margin: 0; line-height:
 .sync-pill.offline .sync-dot { background: #fca5a5; }
 .sync-pill svg { width: 16px; height: 16px; flex: none; }
 @keyframes denyut { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .4; transform: scale(1.25); } }
-@media (max-width: 419px) { #btnJadual span { display: none; } #btnJadual { padding: 0; } }
+.sync-pill[hidden] { display: none; }
+@media (max-width: 419px) { #btnJadual span, #btnKeluar span { display: none; } #btnJadual, #btnKeluar { padding: 0; } }
 @media (min-width: 768px) {
   header { gap: var(--r3); }
   header img { height: 40px; }

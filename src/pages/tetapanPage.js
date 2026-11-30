@@ -1,8 +1,8 @@
 import { state } from '../state/store.js';
 import { $ } from '../utils/format.js';
-import { api } from '../services/api.js';
+import { api, token } from '../services/api.js';
 import { kemasCacheDariState } from '../services/cache.js';
-import { mesej } from '../components/toast.js';
+import { mesej, salinPautan } from '../components/toast.js';
 import { bacaPeranan, bacaPin, isiPeranan } from './akaunPage.js';
 
 export function isiTetapan() {
@@ -23,6 +23,9 @@ export function initTetapanPage({ onRender, onMuat }) {
       mesej(err.message, true);
     }
   };
+
+  $('btnSalinPautan').onclick = () =>
+    salinPautan(`${location.origin}${location.pathname}#k=${token()}`, 'Pautan disalin. Simpan di tempat selamat.');
 
   $('fPin').onsubmit = async e => {
     e.preventDefault();

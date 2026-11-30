@@ -29,7 +29,11 @@
   </button>
   <button class="sync-pill" id="syncPill" title="Status penyegerakan">
     <span class="sync-dot"></span>
-    <span id="syncTeks">Disegerakkan</span>
+    <span id="syncTeks" class="sr-only">Disegerakkan</span>
+  </button>
+  <button type="button" class="sync-pill" id="btnKeluar" data-keluar hidden title="Log keluar" aria-label="Log keluar">
+    <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+    <span>Keluar</span>
   </button>
 </header>
 
@@ -226,8 +230,9 @@
       <button type="submit" class="btn penuh">Tukar PIN</button>
     </form>
     <div class="kad">
-      <button type="button" class="btn bahaya penuh" data-keluar>Log keluar</button>
-      <div class="label-petunjuk">Wajib log keluar jika menggunakan komputer kongsi.</div>
+      <b>Pautan peribadi</b>
+      <div class="label-petunjuk">Simpan pautan ini untuk masuk tanpa PIN. Jangan kongsi dengan sesiapa.</div>
+      <button type="button" class="btn penuh" id="btnSalinPautan">Salin pautan</button>
     </div>
   </section>
 

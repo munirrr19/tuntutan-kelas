@@ -70,6 +70,7 @@ function lukis() {
   const boleh = !!token() && !state.ralatAkaun;
   const lengkap = boleh && perluLengkap();
   $('bannerToken').hidden = !!token();
+  $('btnKeluar').hidden = !token();
   $('bannerAkaun').hidden = !state.ralatAkaun;
   $('akaunTeks').textContent = state.ralatAkaun;
   $('fLengkap').hidden = !lengkap;
