@@ -53,10 +53,9 @@ async function janaPdf() {
   return pdf.output('blob');
 }
 
-export function initKongsiPdf() {
-  const btn = $('btnKongsiPdf');
-  if (!btn) return;
-  const labelAsal = btn.textContent;
+export function initKongsiPdf(btn) {
+  const labelAsal = 'Kongsi PDF';
+  btn.textContent = labelAsal;
   let siap = null; // { kunci, fail }
 
   const kongsi = async fail => {

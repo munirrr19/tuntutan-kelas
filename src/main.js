@@ -184,10 +184,13 @@ function mula() {
 
   initMonthPickers(tukarBulan);
   // iOS: print() tidak berfungsi dalam app Skrin Utama; tunjuk butang Kongsi PDF
-  // navigator.standalone hanya ada pada WebKit Apple, termasuk apabila UA menyamar sebagai Mac (mod laman desktop)
-  if ('standalone' in navigator || /iPhone|iPad|iPod/.test(navigator.userAgent)) $('petunjukIos').hidden = false;
-  initKongsiPdf();
-  document.querySelectorAll('[data-cetak="borang"]').forEach(btn => { btn.onclick = () => print(); });
+  // iOS: print() tidak berfungsi dalam app Skrin Utama, jadi butang Cetak menjadi Kongsi PDF.
+  // UA boleh menyamar sebagai Mac (mod laman desktop); standalone + skrin sentuh mengesannya.
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || ('standalone' in navigator && navigator.maxTouchPoints > 1);
+  document.querySelectorAll('[data-cetak="borang"]').forEach(btn => {
+    if (ios) initKongsiPdf(btn);
+    else btn.onclick = () => print();
+  });
   document.querySelectorAll('[data-cetak="admin"]').forEach(btn => { btn.onclick = () => cetakGuru(null); });
 
   initCatatPage({ onTukartab: tukarTab, onBulanTukar: tukarBulan, onRender: lukis });
