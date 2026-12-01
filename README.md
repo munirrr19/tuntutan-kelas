@@ -1,4 +1,4 @@
-# e-Tuntutan Mengajar
+# eTuntutan MTAQ
 
 Laman web untuk guru merekod kelas Al-Quran dan Kelas Tambahan yang diajar serta menjana Borang Tuntutan Mengajar (MTAQ Pulai Chondong) pada hujung bulan. Semua data disimpan dalam satu Google Sheet sekolah.
 

@@ -1,4 +1,4 @@
-# Seni Bina Sistem e-Tuntutan Al-Quran
+# Seni Bina Sistem eTuntutan MTAQ
 
 Dokumen ini menerangkan struktur folder, peranan setiap modul, aliran data, teknologi yang digunakan, dan keputusan reka bentuk sistem.
 

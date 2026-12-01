@@ -3,6 +3,7 @@
 Butiran penuh: `git log`.
 
 ## 2026-12-01
+- Nama sistem ditukar kepada **eTuntutan MTAQ** (Al-Quran dan Kelas Tambahan).
 - Log masuk No. telefon dan PIN 4 digit, daftar sendiri, status akaun, log keluar.
 - Kelas Tambahan: peranan guru, lantikan S/U, borang, surat dan senarai penerima.
 - Lajur `whatsapp` dipindah ke K.
