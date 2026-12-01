@@ -128,3 +128,12 @@ test('padam akaun hanya jika tiada rekod', () => {
   assert.equal(s.post({ action: 'padamGuru', token: admin, id: idB }).ok, true);
   assert.equal(lihat(b).ok, false);
 });
+
+test('daftar: baris baharu ikut lajur A walaupun lajur formula terisi sampai bawah', () => {
+  const { s, daftar } = sediakan();
+  const guru = s.helaian.Guru;
+  const sebelum = guru.d.length;
+  for (let i = 0; i < 20; i++) guru.appendRow(['', '', '', '', '', '', '', '', '', '', '']);
+  assert.equal(daftar(1).ok, true);
+  assert.equal(guru.d[sebelum][1], 'Cikgu 1');
+});

@@ -105,7 +105,12 @@ function tetapan_() {
 }
 
 function tambah_(sh, nilai) {
-  sh.getRange(sh.getLastRow() + 1, 1, 1, nilai.length).setNumberFormat('@').setValues([nilai]);
+  // Ikut lajur A, bukan getLastRow(): ARRAYFORMULA (cth lajur whatsapp) membuatkan baris kosong dikira terisi
+  const a = sh.getRange('A:A').getValues();
+  let n = a.length;
+  while (n && a[n - 1][0] === '') n--;
+  if (n >= sh.getMaxRows()) sh.insertRowsAfter(n, 1);
+  sh.getRange(n + 1, 1, 1, nilai.length).setNumberFormat('@').setValues([nilai]);
 }
 
 function setTetapan_(kunci, nilai) {

@@ -24,6 +24,7 @@ function helai() {
       if (typeof a !== 'string') return julat(a, c, nr, nc);
       return {
         setNumberFormat() { return this; },
+        getValues: () => d.map(b => [b[0] ?? '']),
         createTextFinder: teks => ({
           matchEntireCell() { return this; },
           findNext() {
