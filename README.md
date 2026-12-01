@@ -1,15 +1,16 @@
-# e-Tuntutan Kelas Al-Quran
+# e-Tuntutan Mengajar
 
-Laman web untuk guru merekod kelas Al-Quran yang diajar setiap hari dan menjana Borang Tuntutan Mengajar (MTAQ Pulai Chondong) pada hujung bulan. Semua data disimpan dalam satu Google Sheet sekolah.
+Laman web untuk guru merekod kelas Al-Quran dan Kelas Tambahan yang diajar serta menjana Borang Tuntutan Mengajar (MTAQ Pulai Chondong) pada hujung bulan. Semua data disimpan dalam satu Google Sheet sekolah.
 
 | | |
 |---|---|
-| **Laman** | https://munirrr19.github.io/tuntutan-kelas/ (GitHub Pages) |
+| **Laman** | https://etuntutan.mtaqpc.edu.my/ (GitHub Pages) |
 | **Pelayan** | Google Apps Script (`backend/Code.gs`) yang terikat pada Google Sheet "Tuntutan Kelas" |
 | **Pangkalan data** | Google Sheet sekolah |
 
 ## Ciri utama
-- **Pautan peribadi** untuk setiap guru, tanpa kata laluan. Pautan boleh dibatalkan dan dijana semula oleh admin.
+- **Log masuk** dengan No. telefon dan PIN 4 digit, atau pautan peribadi. Guru baharu boleh mendaftar sendiri.
+- **Dua jenis kelas:** Al-Quran dan Kelas Tambahan, dengan S/U (PIC) bagi setiap bahagian.
 - **Catat** kelas selepas mengajar: tarikh, Tingkatan, masa mula dan tamat (setiap 15 minit). Amaran jika bertindih.
 - **Simpan serta-merta** dengan gilir di telefon: rekod tidak hilang walaupun tiada internet.
 - **Borang** bulanan dengan jumlah jam dan RM. Butang **SELESAI** mengunci bulan itu.
@@ -42,7 +43,8 @@ Projek ini tidak memerlukan `npm install` atau langkah binaan (*build step*). Ha
 
 4. **Jalankan ujian unit:**
    ```bash
-   node --test tests/utils.test.js
+   node --test tests/*.test.js
+   node tests/devServer.js   # cuba aplikasi tanpa Google
    ```
 
 ## Deploy

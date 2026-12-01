@@ -15,6 +15,8 @@ Semua data dalam satu **Google Sheet** sekolah. `Code.gs` ialah skrip Apps Scrip
 | `jam` | Jam kelas (nombor) |
 | `catatan` | Pilihan |
 | `guru` | `id` guru dalam tab `Guru` |
+| `jenis` | `quran` atau `tambahan` (kosong = `quran`) |
+| `kategori`, `subjek` | Kelas Tambahan sahaja |
 
 ## Tab `Guru`
 
@@ -25,13 +27,19 @@ Semua data dalam satu **Google Sheet** sekolah. `Code.gs` ialah skrip Apps Scrip
 | `token` | Kunci rahsia link peribadi. Kosongkan dan jana semula untuk membatalkan link lama |
 | `admin` | `ya` untuk admin |
 | `link` | Link peribadi guru (`<laman>#k=<token>`) |
+| `peranan` | Jenis kelas, cth `quran,tambahan` |
+| `status` | `baru`, `sah`, `tangguh`, `sekat` (kosong = `sah`) |
+| `pin` | Hash PIN. Jangan ubah manual |
 | `whatsapp` | Butang Hantar (lajur K) |
 
 ## Tab `Tetapan`
-Pasangan `kunci` dan `nilai`: `kadar`, `intensif`, `jadual`. Lihat [panduan-admin.md](panduan-admin.md#tetapan).
+Pasangan `kunci` dan `nilai`: `kadar`, `intensif`, `jadual`, `site`, `had_daftar`, `ttd_*` (penandatangan surat). Lihat [panduan-admin.md](panduan-admin.md#tetapan).
 
 ## Tab `Selesai`
-Bulan yang guru tanda SELESAI: `guru` (id), `bulan` (`YYYY-MM`), `masa`. Selagi baris ada, rekod bulan itu dikunci.
+Bulan yang guru tanda SELESAI: `guru` (id), `bulan` (`YYYY-MM`), `masa`, `jenis`. Selagi baris ada, rekod bulan itu dikunci.
+
+## Tab `Lain` dan `Lantikan`
+`Lain`: tuntutan lain Kelas Tambahan (`guru`, `bulan`, `keterangan`, `rm`). `Lantikan`: S/U (`tahun`, `jenis`, `guru`).
 
 ## API (Apps Script Web App)
 
@@ -42,10 +50,13 @@ Bulan yang guru tanda SELESAI: `guru` (id), `bulan` (`YYYY-MM`), `masa`. Selagi 
 | `POST {token, action: "padam", entri}` | Padam satu rekod |
 | `POST {token, action: "profil", profil}` | Kemas kini nama, KP, telefon |
 | `POST {token, action: "jadual", mime, data}` | Admin sahaja. Muat naik jadual (PDF/gambar, base64) ke Drive, ganti yang lama |
-| `POST {token, action: "selesai", bulan, batal?}` | Tanda atau buka semula SELESAI |
+| `POST {token, action: "selesai", bulan, jenis, batal?}` | Tanda atau buka semula SELESAI |
+| `POST {action: "daftar" / "login"}` | Tanpa token: daftar akaun atau log masuk dengan telefon dan PIN |
+| `POST {token, action: ...}` | Lain-lain: `pin`, `peranan`, `lain`, `status`, `resetPin`, `padamGuru`, `lantik`, `ttd` |
 
 Keselamatan:
-- Setiap permintaan mesti membawa `token` yang sah. Tanpanya, tiada data dipulangkan.
+- Selain `daftar` dan `login`, setiap permintaan mesti membawa `token` yang sah.
+- 5 PIN salah mengunci nombor itu 1 jam (akaun admin 6 jam).
 - Guru hanya boleh mengubah rekod sendiri, termasuk admin.
 - Bulan yang SELESAI tidak boleh diubah.
 - `POST` memakai `LockService` (tunggu sehingga 30 saat) supaya simpanan serentak di hujung bulan tidak bertembung.

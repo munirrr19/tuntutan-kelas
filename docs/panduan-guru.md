@@ -1,11 +1,12 @@
 # Panduan Guru
 
-Cara merekod kelas Al-Quran dan menghantar borang tuntutan setiap bulan.
+Cara merekod kelas Al-Quran atau Kelas Tambahan dan menghantar borang tuntutan setiap bulan.
 
 ## Kali pertama
-1. Buka **pautan peribadi** yang dihantar oleh admin melalui WhatsApp. Buat sekali sahaja di setiap telefon.
-2. Di tab **Tetapan**, semak **Nama**, **No. KP** dan **No. Telefon**. Betulkan jika perlu.
-3. Di telefon, pilih **Add to Home screen** (Tambah ke skrin utama) supaya boleh dibuka seperti aplikasi.
+1. Buka https://etuntutan.mtaqpc.edu.my/. Guru sedia ada: buka **pautan peribadi** daripada admin. Guru baharu: tekan **Daftar guru baharu**.
+2. Lengkapkan maklumat, pilih **jenis kelas** (Al-Quran, Kelas Tambahan, atau kedua-duanya) dan tetapkan **PIN 4 digit**.
+3. Selepas itu, di peranti lain atau selepas log keluar, log masuk dengan **No. telefon dan PIN**. Lupa PIN: hubungi admin.
+4. Di telefon, pilih **Add to Home screen** (Tambah ke skrin utama) supaya boleh dibuka seperti aplikasi.
 
 > Pautan ini peribadi. Jangan kongsi dengan orang lain atau ke kumpulan. Jika pautan terbuka pada akaun guru lain, sistem akan bertanya dahulu sebelum menukar akaun.
 
@@ -19,6 +20,8 @@ Tab **Catat**, selepas setiap kelas:
 Tarikh, Tingkatan dan masa mula terakhir diingati untuk catatan seterusnya. Sistem memberi amaran jika masa bertindih dengan kelas lain.
 
 **Tiada internet?** Rekod tetap dipaparkan dan disimpan dalam telefon, kemudian dihantar sendiri apabila ada talian. Jangan kosongkan data pelayar sebelum rekod dihantar.
+
+**Kelas Tambahan:** pilih tab jenis kelas (jika anda mengajar kedua-duanya), kemudian kategori (STAM/STTQ, SPM, SMTQ, Men. Ren), tingkatan (boleh lebih satu untuk kelas gabungan) dan mata pelajaran. "Tuntutan lain" diisi di tab Borang, satu bagi setiap bulan.
 
 ## Senarai
 Tab **Senarai** memaparkan rekod anda. Rekod boleh diubah atau dipadam selagi bulan itu belum ditandakan SELESAI.
@@ -37,4 +40,5 @@ Untuk cetak, gunakan butang cetak di tab Borang. Dalam tetingkap cetak, pilih **
 | "Pautan tidak sah" | Pautan anda telah ditukar oleh admin. Minta pautan baharu |
 | Rekod belum muncul dalam Borang | Pastikan ada internet, kemudian tekan butang status penyegerakan di bahagian atas untuk menghantar rekod yang tertunggak |
 | Tidak boleh ubah rekod | Bulan itu sudah SELESAI. Tekan Buka semula untuk ubah |
-| Tukar telefon | Buka pautan peribadi yang sama di telefon baharu |
+| Tukar telefon | Log masuk dengan No. telefon dan PIN |
+| Telefon dikongsi | Tekan butang log keluar di bahagian atas selepas selesai |

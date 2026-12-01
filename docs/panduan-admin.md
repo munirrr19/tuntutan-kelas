@@ -5,19 +5,23 @@ Untuk Setiausaha atau pentadbir yang mengurus guru dan tuntutan. Admin juga guru
 Lihat juga: [panduan-guru.md](panduan-guru.md) · [panduan-serahan.md](panduan-serahan.md) · [data.md](data.md)
 
 ## Tambah guru baharu
+Guru boleh mendaftar sendiri di laman (had 20 sehari; kunci `had_daftar` dalam Tetapan). Akaun baharu berstatus **Baru** sehingga disahkan. Cara manual:
+
 1. Buka Google Sheet **Tuntutan Kelas**, tab **Guru**.
 2. Isi satu baris baharu dengan **nama**, **kp** dan **telefon** sahaja.
 3. Pilih menu **Tuntutan Kelas → Jana token & pautan guru**. Lajur `id`, `token` dan `link` terisi sendiri.
 4. Tekan **Hantar** di lajur `whatsapp` (lajur K). WhatsApp dibuka ke nombor guru itu bersama pautan dan cara guna. Semak mesej, kemudian tekan Send. **Jangan hantar ke kumpulan.**
 
-## Jadikan seseorang admin
-Taip `ya` dalam lajur **admin** untuk guru itu. Admin nampak tab **Admin**.
+## Admin dan S/U
+- **Admin utama:** lajur `admin` = `ya` dalam tab Guru. Mengurus semua bahagian dan akaun.
+- **S/U Al-Quran atau Kelas Tambahan:** dilantik oleh admin utama di tab **Admin** (kad Lantikan), mengikut tahun. S/U hanya nampak bahagiannya. Jangan letak `ya` pada baris S/U.
 
-Admin yang juga perlu menambah guru mesti diberi akses **Editor** kepada Google Sheet melalui butang Share.
+Sesiapa yang perlu menambah guru dalam Sheet mesti diberi akses **Editor** melalui butang Share.
 
-## Buang guru atau tukar pautan
-- **Buang guru:** padam baris guru itu. Rekod lamanya kekal dalam tab `Kehadiran`.
-- **Pautan terdedah atau telefon hilang:** kosongkan sel **token** guru itu dan jana semula. Pautan lama terus tidak berfungsi. Hantar pautan baharu.
+## Urus akaun guru (admin utama, tab Admin)
+- **Status:** Baru, Disahkan, Ditangguh (tidak boleh masuk) atau Disekat (tidak boleh masuk atau daftar semula).
+- **Jenis kelas**, **Salin pautan**, **Reset PIN**, dan **Padam** (hanya akaun tanpa rekod).
+- **Pautan terdedah atau telefon hilang:** kosongkan sel **token** guru itu dan jana semula, kemudian hantar pautan baharu.
 
 ## Tetapan
 Dalam tab **Tetapan** di Sheet (lajur `kunci` dan `nilai`):
@@ -26,13 +30,15 @@ Dalam tab **Tetapan** di Sheet (lajur `kunci` dan `nilai`):
 |---|---|---|
 | `kadar` | `30` | Kadar RM sejam. Jika tiada, RM30 |
 | `jadual` | (diisi aplikasi) | ID fail jadual semasa dan tarikh muat naik. Jangan ubah manual |
+| `site` | `https://etuntutan.mtaqpc.edu.my/` | Alamat laman untuk pautan guru |
+| `had_daftar` | `20` | Had pendaftaran sehari |
 | `intensif` | `7` | Bilangan kelas intensif (Kelas 1 hingga Kelas 7) untuk musim cuti. Kosongkan untuk menutup. Rekod lama tidak terjejas |
 
 ## Jadual guru bertugas (setiap bulan)
 Guru nampak butang **Jadual** (ikon kalendar) di bahagian atas. Apabila ditekan, jadual dipaparkan dalam tetingkap, dengan pautan **Buka penuh**.
 
 **Untuk SU Quran (setiap bulan):**
-1. Buka pautan peribadi SU (SU mesti admin: lajur `admin` = `ya` dalam tab Guru).
+1. Buka pautan peribadi SU (SU mesti sudah dilantik, atau admin utama).
 2. Tekan tab **Admin**.
 3. Dalam kad **Jadual kelas bulanan**, tekan **Muat naik jadual baharu** dan pilih PDF atau gambar.
 4. Siap. Fail baru menggantikan yang lama serta-merta.

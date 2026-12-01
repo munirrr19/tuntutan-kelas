@@ -2,6 +2,12 @@
 
 Butiran penuh: `git log`.
 
+## 2026-12-01
+- Log masuk No. telefon dan PIN 4 digit, daftar sendiri, status akaun, log keluar.
+- Kelas Tambahan: peranan guru, lantikan S/U, borang, surat dan senarai penerima.
+- Lajur `whatsapp` dipindah ke K.
+- Alamat baharu: https://etuntutan.mtaqpc.edu.my/
+
 ## 2026-11-21
 - **Penstrukturan semula kod & kualiti (tanpa ubah rupa atau tingkah laku):**
   - Pecahkan `index.html` monolitik kepada modul berasingan: `styles/` (`tokens.css`, `layout.css`, `components.css`, `print.css`), `src/config/`, `src/state/`, `src/utils/`, `src/services/`, `src/components/`, dan `src/pages/`.
