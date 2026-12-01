@@ -13,7 +13,7 @@ Cara merekod kelas Al-Quran atau Kelas Tambahan dan menghantar borang tuntutan s
 ## Catat kelas (setiap hari)
 Tab **Catat**, selepas setiap kelas:
 1. Pilih **tarikh**.
-2. Pilih **Tingkatan** (1A hingga 6B, Syahadah, Tahsin atau Daurah). Semasa musim intensif, pilihan **Kelas 1**, **Kelas 2** dan seterusnya juga muncul.
+2. Pilih **Tingkatan** (1A hingga 6B, Syahadah, Tahsin atau Sanad). Semasa musim intensif, pilihan **Kelas 1**, **Kelas 2** dan seterusnya juga muncul.
 3. Pilih **masa mula** dan **masa tamat** (setiap 15 minit). Jam dikira secara automatik.
 4. Isi **catatan** jika perlu, kemudian simpan.
 

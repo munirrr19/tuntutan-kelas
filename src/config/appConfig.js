@@ -30,7 +30,7 @@ export const BULAN_HIJRI = [
 
 export const TINGKATAN = [1, 2, 3, 4, 5, 6]
   .flatMap(t => [t + 'A', t + 'B'])
-  .concat('Syahadah', 'Tahsin', 'Daurah');
+  .concat('Syahadah', 'Tahsin', 'Sanad');
 
 export const BARIS_SEHALAMAN = 20;
 

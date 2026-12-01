@@ -10,7 +10,7 @@ Semua data dalam satu **Google Sheet** sekolah. `Code.gs` ialah skrip Apps Scrip
 |---|---|
 | `id` | ID rekod (dijana di telefon) |
 | `tarikh` | `YYYY-MM-DD` |
-| `tingkatan` | 1A–6B, Syahadah, Tahsin, Daurah, atau Kelas 1..n (intensif) |
+| `tingkatan` | 1A–6B, Syahadah, Tahsin, Sanad, atau Kelas 1..n (intensif) |
 | `mula`, `tamat` | `HH:MM` |
 | `jam` | Jam kelas (nombor) |
 | `catatan` | Pilihan |
