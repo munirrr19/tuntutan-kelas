@@ -9,7 +9,8 @@ import { mesej } from '../components/toast.js';
 import { entriBulan, jumlahBayaran, statusSelesai } from '../components/printTemplates.js';
 
 export function lukisSenarai() {
-  const senarai = entriBulan(state.guru.id);
+  const semua = entriBulan(state.guru.id, state.jenis, true);
+  const senarai = semua.filter(x => !x.gagal);
   const jumlahJam = jumlah(senarai);
   const s = statusSelesai(state.guru.id);
   const bln = namaBulan(state.bulan);
@@ -30,19 +31,20 @@ export function lukisSenarai() {
   } else {
     $('senarai').innerHTML =
       (s ? `<div class="ringkas" style="margin:0 0 8px">${teksSelesai(s)}</div>` : '') +
-      (senarai.length
-        ? senarai.map(x => `<div class="item"><div class="item-isi">
+      (semua.length
+        ? semua.map(x => `<div class="item"><div class="item-isi">
             <div class="item-atas sebaris"><b class="tabular">${tarikhTeks(x.tarikh)}</b><span class="tag-kelas">${x.kategori ? esc(x.kategori) + ' · ' : ''}${esc(x.tingkatan)}</span></div>
             ${x.subjek ? `<small>${esc(x.subjek)}</small>` : ''}
             <small class="tabular">${masaTeks(x.mula)} – ${masaTeks(x.tamat)}</small>
-            <small class="tabular"><b>${jamTeks(x.jam)} jam</b>${x.catatan ? ' · ' + esc(x.catatan) : ''}</small></div>
-            ${s ? '' : `<div class="item-tindakan"><button type="button" class="btn" data-ubah="${esc(x.id)}">Ubah</button>
-            <button type="button" class="btn bahaya" data-padam="${esc(x.id)}">Padam</button></div>`}</div>`).join('')
+            <small class="tabular"><b>${jamTeks(x.jam)} jam</b>${x.catatan ? ' · ' + esc(x.catatan) : ''}</small>
+            ${x.gagal ? `<small><span class="lencana lencana-merah">Gagal dihantar</span> ${esc(x.gagal)}</small>` : ''}</div>
+            ${s && !x.gagal ? '' : `<div class="item-tindakan">${s ? '' : `<button type="button" class="btn" data-ubah="${esc(x.id)}">Ubah</button>`}
+            <button type="button" class="btn bahaya" data-padam="${esc(x.id)}">${x.gagal ? 'Buang' : 'Padam'}</button></div>`}</div>`).join('')
         : `<div class="kosong">Tiada rekod untuk ${bln}.${s ? '' : '<br><button type="button" class="btn" data-catat-bulan>+ Catat kelas</button>'}</div>`);
   }
 }
 
-export function initSenaraiPage({ onUbah, onCatatBulan, onRender }) {
+export function initSenaraiPage({ onUbah, onCatatBulan, onRender, onMuat }) {
   $('senarai').onclick = async e => {
     const btnUbah = e.target.closest('[data-ubah]');
     if (btnUbah) return onUbah(btnUbah.dataset.ubah);
@@ -55,6 +57,16 @@ export function initSenaraiPage({ onUbah, onCatatBulan, onRender }) {
     const id = btnPadam.dataset.padam;
     const x = state.entri.find(item => item.id === id);
     if (!x) return;
+
+    // Rekod gagal: buang perubahan di telefon sahaja, kemudian ambil semula versi pelayan (jika ada)
+    if (x.gagal) {
+      if (!(await sahkan('Buang rekod gagal?', `Perubahan ${tarikhTeks(x.tarikh)} (${x.tingkatan}) yang tidak diterima akan dibuang.`, 'Buang', true))) return;
+      setGilir(gilir().filter(q => q.id !== id));
+      state.entri = state.entri.filter(item => item.id !== id);
+      kemasCacheDariState();
+      onRender();
+      return onMuat();
+    }
 
     const sah = await sahkan(
       'Padam Rekod?',

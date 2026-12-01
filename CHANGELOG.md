@@ -3,6 +3,11 @@
 Butiran penuh: `git log`.
 
 ## 2026-12-01
+- Cetak dan Kongsi PDF borang guru dibuka selepas SELESAI sahaja (admin/S/U masih boleh cetak dari tab Admin).
+- Tetapan: kad profil dan jenis kelas dikunci sehingga butang Ubah ditekan.
+- Rekod yang ditolak pelayan tidak lagi dibuang; ditanda "Gagal dihantar" dalam Senarai.
+- Pelayan mengira jam sendiri, menghadkan masa 6.00 pg hingga 11.00 mlm (setiap 15 minit) dan menolak rekod pendua.
+- Senarai penerima dan lampiran surat: 20 guru setiap muka; amaran akaun belum disahkan dan belum SELESAI sebelum cetak.
 - Nama sistem ditukar kepada **eTuntutan MTAQ** (Al-Quran dan Kelas Tambahan).
 - Log masuk No. telefon dan PIN 4 digit, daftar sendiri, status akaun, log keluar.
 - Kelas Tambahan: peranan guru, lantikan S/U, borang, surat dan senarai penerima.

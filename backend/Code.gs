@@ -189,6 +189,11 @@ function hashPin_(id, pin) {
   return Utilities.base64Encode(Utilities.computeHmacSha256Signature(id + ':' + pin, rahsia));
 }
 
+// Penolakan muktamad: telefon menanda rekod "Gagal dihantar". Ralat lain (gangguan Google) dicuba semula
+const tolak_ = mesej => Object.assign(new Error(mesej), { kod: 'tolak' });
+const MASA = /^((0[6-9]|1\d|2[0-2]):(00|15|30|45)|23:00)$/;
+const minit_ = t => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+
 function pinSah_(pin) {
   if (!/^\d{4}$/.test(String(pin))) throw new Error('PIN mesti 4 digit');
   return String(pin);
@@ -344,12 +349,12 @@ function cariSelesai_(idGuru, bulan, jenis) {
 }
 
 function semakDikunci_(idGuru, tarikh, jenis) {
-  if (cariSelesai_(idGuru, String(tarikh).slice(0, 7), jenis) > 0) throw new Error('Bulan ini sudah ditandakan SELESAI');
+  if (cariSelesai_(idGuru, String(tarikh).slice(0, 7), jenis) > 0) throw tolak_('Bulan ini sudah ditandakan SELESAI');
 }
 
 function jenisSah_(v) {
   const j = v || 'quran';
-  if (JENIS.indexOf(j) < 0) throw new Error('Data tidak sah');
+  if (JENIS.indexOf(j) < 0) throw tolak_('Data tidak sah');
   return j;
 }
 
@@ -363,10 +368,10 @@ function rekod_(b, guru) {
   // Cari id terus dalam lajur A; tidak perlu baca semua rekod (data membesar setiap bulan)
   const sel = sh.getRange('A:A').createTextFinder(String(b.entri.id)).matchEntireCell(true).findNext();
   const baris = sel && sel.getRow() > 1 ? sel.getRow() : 0;
-  if (baris) {
-    const lama = sh.getRange(baris, 1, 1, LAJUR.length).getValues()[0];
+  const lama = baris ? sh.getRange(baris, 1, 1, LAJUR.length).getValues()[0] : null;
+  if (lama) {
     // Guru hanya boleh ubah rekod sendiri (admin juga)
-    if (String(lama[7]) !== guru.id) throw new Error('Bukan rekod anda');
+    if (String(lama[7]) !== guru.id) throw tolak_('Bukan rekod anda');
     semakDikunci_(guru.id, lama[1], String(lama[8] || 'quran'));
   }
   if (b.action === 'padam') {
@@ -376,23 +381,34 @@ function rekod_(b, guru) {
   const x = b.entri;
   const r = {
     id: teks_(x.id, 60), tarikh: String(x.tarikh), tingkatan: teks_(x.tingkatan, 80), mula: teks_(x.mula, 5),
-    tamat: teks_(x.tamat, 5), jam: Number(x.jam), catatan: teks_(x.catatan, 200), guru: guru.id,
+    tamat: teks_(x.tamat, 5), jam: 0, catatan: teks_(x.catatan, 200), guru: guru.id,
     jenis: jenisSah_(x.jenis), kategori: '', subjek: '',
   };
-  if (!r.id || !/^\d{4}-\d{2}-\d{2}$/.test(r.tarikh) || !(r.jam > 0 && r.jam <= 24)) throw new Error('Data tidak sah');
+  if (!r.id || !/^\d{4}-\d{2}-\d{2}$/.test(r.tarikh)) throw tolak_('Data tidak sah');
+  if (!MASA.test(r.mula) || !MASA.test(r.tamat) || r.tamat <= r.mula) {
+    throw tolak_('Masa mesti antara 6.00 pagi dan 11.00 malam, setiap 15 minit');
+  }
+  // Jam dikira di sini; nilai daripada telefon tidak dipercayai
+  r.jam = (minit_(r.tamat) - minit_(r.mula)) / 60;
   if (r.jenis === 'tambahan') {
     r.kategori = String(x.kategori);
     r.subjek = teks_(x.subjek, 60);
     const kelas = r.kategori === 'Men. Ren' ? /^[1-3][AB]$/ : /^[1-6][AB]$/;
     if (KATEGORI.indexOf(r.kategori) < 0 || !r.subjek || !r.tingkatan.split(' + ').every(k => kelas.test(k))) {
-      throw new Error('Lengkapkan kategori, tingkatan dan mata pelajaran');
+      throw tolak_('Lengkapkan kategori, tingkatan dan mata pelajaran');
     }
   }
   // Guru lama yang belum memilih peranan dianggap guru Al-Quran. Rekod sedia ada masih boleh dibetulkan
   const peranan = guru.peranan.length ? guru.peranan : ['quran'];
-  if (!baris && peranan.indexOf(r.jenis) < 0) throw new Error('Jenis kelas ini tiada dalam peranan anda. Ubah di Tetapan.');
+  if (!baris && peranan.indexOf(r.jenis) < 0) throw tolak_('Jenis kelas ini tiada dalam peranan anda. Ubah di Tetapan.');
   semakDikunci_(guru.id, r.tarikh, r.jenis);
   const nilai = LAJUR.map(k => String(r[k]));
+  // Rekod sama sepenuhnya ditolak. Pendua lama yang tidak diubah tarikh/masa/kelasnya masih boleh dibetulkan
+  const kunci = v => [v[1], v[2], v[3], v[4], v[8] || 'quran'].map(String).join('|');
+  if ((!lama || kunci(lama) !== kunci(nilai)) &&
+    baris_(DATA).some(d => d[0] && String(d[0]) !== r.id && String(d[7]) === guru.id && kunci(d) === kunci(nilai))) {
+    throw tolak_('Rekod yang sama sudah wujud');
+  }
   if (baris) sh.getRange(baris, 1, 1, LAJUR.length).setNumberFormat('@').setValues([nilai]);
   else tambah_(sh, nilai);
   return {};

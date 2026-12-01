@@ -26,13 +26,18 @@ Tarikh, Tingkatan dan masa mula terakhir diingati untuk catatan seterusnya. Sist
 ## Senarai
 Tab **Senarai** memaparkan rekod anda. Rekod boleh diubah atau dipadam selagi bulan itu belum ditandakan SELESAI.
 
+**Gagal dihantar:** rekod yang tidak diterima pelayan kekal dalam Senarai bersama sebabnya. Tekan **Ubah** untuk membetulkannya, atau **Buang**. Jika bulan itu sudah SELESAI, buka semula dahulu untuk mengubah.
+
+## Tetapan
+Maklumat yang sudah lengkap dikunci. Tekan **Ubah**, betulkan, kemudian simpan.
+
 ## Hujung bulan: Borang
 1. Buka tab **Borang** dan pilih bulan.
 2. Semak semua kelas, jumlah jam dan jumlah RM.
 3. Tekan **SELESAI**. Rekod bulan itu dikunci, dan admin dapat melihat borang anda sudah siap.
 4. Perlu ubah selepas itu? Tekan **Buka semula untuk ubah**, betulkan, kemudian tekan SELESAI semula.
 
-Untuk cetak, gunakan butang cetak di tab Borang. Dalam tetingkap cetak, pilih **Save as PDF** untuk mendapatkan fail PDF.
+Butang cetak (atau Kongsi PDF) dibuka selepas anda tekan **SELESAI**. Untuk cetak, gunakan butang itu di tab Borang. Dalam tetingkap cetak, pilih **Save as PDF** untuk mendapatkan fail PDF.
 
 ## Masalah lazim
 | Gejala | Tindakan |

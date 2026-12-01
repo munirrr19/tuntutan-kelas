@@ -211,6 +211,7 @@
       <label for="tKp">No. Kad Pengenalan</label><input id="tKp" maxlength="20" placeholder="Contoh: 900101-03-5123" class="tabular">
       <label for="tTel">No. Telefon</label><input id="tTel" placeholder="Contoh: 012-3456789" inputmode="tel" class="tabular">
       <button type="submit" class="btn utama">Simpan tetapan</button>
+      <button type="button" class="btn penuh" data-buka-kad hidden>Ubah</button>
     </form>
     <form id="fPeranan" class="kad">
       <fieldset class="peranan" id="tetapanPeranan">
@@ -219,6 +220,7 @@
           <label class="pilih"><input type="checkbox" value="tambahan"> Kelas Tambahan (SMTQ, SPM, STAM/STTQ, Men. Ren)</label>
         </fieldset>
       <button type="submit" class="btn penuh">Simpan jenis kelas</button>
+      <button type="button" class="btn penuh" data-buka-kad hidden>Ubah</button>
     </form>
     <form id="fPin" class="kad">
       <label for="tPin">PIN baharu (4 digit)</label><input id="tPin" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="new-password" required class="tabular">

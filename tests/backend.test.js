@@ -137,3 +137,17 @@ test('daftar: baris baharu ikut lajur A walaupun lajur formula terisi sampai baw
   assert.equal(daftar(1).ok, true);
   assert.equal(guru.d[sebelum][1], 'Cikgu 1');
 });
+
+test('rekod: jam dikira pelayan, masa luar julat dan pendua ditolak', () => {
+  const { daftar, lihat, rekod } = sediakan();
+  const { token } = daftar(1);
+  assert.equal(rekod(token, { jam: 24 }).ok, true);
+  assert.equal(lihat(token).entri[0].jam, 2);
+  for (const masa of [{ mula: '05:45' }, { tamat: '23:15' }, { mula: '20:10' }, { mula: '22:00' }, { mula: 'abc' }]) {
+    assert.equal(rekod(token, { id: 'x', ...masa }).kod, 'tolak');
+  }
+  assert.equal(rekod(token, { id: 'r2' }).ralat, 'Rekod yang sama sudah wujud');
+  assert.equal(rekod(token).ok, true); // hantaran semula rekod sendiri
+  assert.equal(rekod(token, { id: 'r2', tingkatan: '4A' }).ok, true);
+  assert.equal(rekod(token, { id: 'r2' }).kod, 'tolak'); // ubah menjadi pendua
+});

@@ -71,6 +71,7 @@ export function initKongsiPdf(btn) {
 
   btn.onclick = async () => {
     if (!$('borang').querySelector('.halaman')) return mesej('Tiada borang untuk dikongsi', true);
+    if ($('borang').classList.contains('tiada-cetak')) return mesej('Tekan SELESAI dahulu', true);
     const kunci = state.bulan + $('borang').innerHTML.length + $('borang').textContent;
     btn.disabled = true;
     try {
@@ -97,7 +98,7 @@ export function initKongsiPdf(btn) {
       btn.textContent = labelAsal;
       mesej(e.message || 'Gagal menyediakan PDF', true);
     } finally {
-      btn.disabled = false;
+      btn.disabled = $('borang').classList.contains('tiada-cetak');
     }
   };
 }

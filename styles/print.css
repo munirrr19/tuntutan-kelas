@@ -25,8 +25,11 @@
 .surat li { padding-left: 0; margin-bottom: 6mm; }
 .halaman table.penerima { border: 2px solid #000; margin: 8mm 0 4mm; }
 .penerima td, .penerima th { height: 6.3mm; white-space: nowrap; }
+.penerima td { font-size: 11pt; line-height: 1.1; }
+.halaman td.catatan { line-height: 1.1; }
 .penerima td.catatan { white-space: normal; }
-.kekerapan { display: flex; justify-content: space-between; gap: 2mm; }
+.kekerapan { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 2mm; }
+.kekerapan .lain { flex-basis: 100%; text-align: right; }
 
 /* Borang kelas tambahan: 20 baris, kotak jumlah dan tiga tandatangan dalam satu muka A4 */
 .halaman.tambahan { padding-top: 7mm; padding-bottom: 5mm; line-height: 1.2; }

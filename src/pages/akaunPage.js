@@ -2,7 +2,7 @@ import { state } from '../state/store.js';
 import { $ } from '../utils/format.js';
 import { api, apiAwam, token } from '../services/api.js';
 import { padamDataAkaun } from '../services/cache.js';
-import { gilir, hantar } from '../services/syncQueue.js';
+import { gilir, hantar, menunggu } from '../services/syncQueue.js';
 import { sahkan } from '../components/modal.js';
 import { mesej } from '../components/toast.js';
 
@@ -62,13 +62,13 @@ function masuk(t) {
 async function logKeluar(onRender) {
   // Rekod belum dihantar akan hilang jika data peranti dibuang
   if (!state.ralatAkaun) await hantar(onRender);
-  if (gilir().length && !state.ralatAkaun) {
+  if (menunggu().length && !state.ralatAkaun) {
     return mesej('Ada rekod belum dihantar. Sambung internet dan cuba log keluar semula.', true);
   }
   const ok = await sahkan(
     'Log keluar?',
     gilir().length
-      ? `${gilir().length} rekod belum dihantar pada peranti ini akan dibuang.`
+      ? `${gilir().length} rekod belum atau gagal dihantar pada peranti ini akan dibuang.`
       : 'Anda perlu No. telefon dan PIN, atau pautan peribadi, untuk masuk semula.',
     'Log keluar',
     true

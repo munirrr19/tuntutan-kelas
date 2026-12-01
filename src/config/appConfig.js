@@ -33,6 +33,8 @@ export const TINGKATAN = [1, 2, 3, 4, 5, 6]
   .concat('Syahadah', 'Tahsin', 'Sanad');
 
 export const BARIS_SEHALAMAN = 20;
+// Senarai penerima dan lampiran surat: baris setiap muka A4 (ada ruang untuk nama dua baris)
+export const BARIS_PENERIMA = 20;
 
 export const PILIHAN_MASA = Array.from(
   { length: (23 * 60 - 6 * 60) / 15 + 1 },

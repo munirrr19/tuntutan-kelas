@@ -26,13 +26,17 @@ export function initToast() {
 
 export function kemasSync() {
   const pill = $('syncPill');
-  const q = JSON.parse(localStorage.getItem('gilir') || '[]').length;
-  pill.className = 'sync-pill' + (!navigator.onLine ? ' offline' : (state.menghantar || q || state.menyegar) ? ' sibuk' : '');
+  const semua = JSON.parse(localStorage.getItem('gilir') || '[]');
+  const gagal = semua.filter(x => x.gagal).length;
+  const q = semua.length - gagal;
+  pill.className = 'sync-pill' + (!navigator.onLine || gagal ? ' offline' : (state.menghantar || q || state.menyegar) ? ' sibuk' : '');
   $('syncTeks').textContent = !navigator.onLine
     ? 'Luar talian'
     : (state.menghantar || q)
       ? `Menghantar (${q || 1})`
-      : state.menyegar
+      : gagal
+        ? `Gagal dihantar (${gagal})`
+        : state.menyegar
         ? 'Menyegerakkan...'
         : 'Disegerakkan';
   pill.title = $('syncTeks').textContent;

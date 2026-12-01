@@ -1,4 +1,4 @@
-import { BARIS_SEHALAMAN, BULAN, KATEGORI } from '../config/appConfig.js';
+import { BARIS_PENERIMA, BARIS_SEHALAMAN, BULAN, KATEGORI } from '../config/appConfig.js';
 import { state } from '../state/store.js';
 import { hariTeks, masaTeks, namaBulan, tarikhHijri, tarikhTeks } from '../utils/dateTime.js';
 import { $, esc, jamTeks, jumlah, namaSurat, pecah, rm } from '../utils/format.js';
@@ -7,16 +7,14 @@ const KEPALA = `<div class="kepala"><img src="assets/logo.png" alt=""><div>
       <div class="ar">معهد تحفيظ القرءان والقراءات</div>
       <b>MAAHAD TAHFIZ AL QURAN WAL QIRAAT</b><b>16600 PULAI CHONDONG</b></div></div>`;
 
-// Rekod dan status lama (cache) tanpa jenis ialah Al-Quran
-const jenisRekod = x => x.jenis || 'quran';
-
-export const entriBulan = (idGuru, jenis = state.jenis) =>
+// semua = termasuk rekod gagal dihantar (tab Senarai); borang dan jumlah tidak mengiranya
+export const entriBulan = (idGuru, jenis = state.jenis, semua = false) =>
   state.entri
-    .filter(x => x.guru === idGuru && jenisRekod(x) === jenis && x.tarikh.startsWith(state.bulan))
+    .filter(x => x.guru === idGuru && x.jenis === jenis && x.tarikh.startsWith(state.bulan) && (semua || !x.gagal))
     .sort((a, b) => (a.tarikh + a.mula).localeCompare(b.tarikh + b.mula));
 
 export const statusSelesai = (idGuru, b = state.bulan, jenis = state.jenis) =>
-  state.selesai.find(s => s.guru === idGuru && s.bulan === b && jenisRekod(s) === jenis);
+  state.selesai.find(s => s.guru === idGuru && s.bulan === b && s.jenis === jenis);
 
 export const lainBulan = (idGuru, jenis = state.jenis) =>
   jenis === 'tambahan' ? state.lain.find(l => l.guru === idGuru && l.bulan === state.bulan) : undefined;
@@ -140,15 +138,17 @@ export function ringkasanHTML() {
   const ada = senaraiBayaran(jenis);
   const jam = ada.reduce((s, x) => s + jumlah(x.senarai), 0);
 
-  return `<div class="halaman">${KEPALA}
+  const halaman = pecah(ada, BARIS_PENERIMA);
+
+  return halaman.map((h, hi) => `<div class="halaman">${KEPALA}
     <div class="tajuk">${TEKS[jenis].tajuk}<br>BULAN ${namaBulan(state.bulan).toUpperCase()}</div>
     <table><thead><tr><th style="width:7%">BIL</th><th>NAMA</th><th style="width:20%">NO KAD PENGENALAN</th><th style="width:9%">JAM</th><th style="width:14%">JUMLAH (RM)</th><th style="width:12%">STATUS</th></tr></thead>
-    <tbody>${ada.map(({ g, senarai }, i) => `<tr><td>${i + 1}</td><td class="catatan">${esc(g.nama)}</td><td>${esc(g.kp)}</td><td>${jamTeks(jumlah(senarai))}</td>
+    <tbody>${h.map(({ g, senarai }, i) => `<tr><td>${hi * BARIS_PENERIMA + i + 1}</td><td class="catatan">${esc(g.nama)}</td><td>${esc(g.kp)}</td><td>${jamTeks(jumlah(senarai))}</td>
       <td>${rm(jumlahBayaran(g.id, senarai, jenis))}</td><td>${statusSelesai(g.id, state.bulan, jenis) ? 'Selesai' : 'Belum'}</td></tr>`).join('')}
-    <tr><td colspan="3"><b>JUMLAH (${ada.length} GURU)</b></td><td><b>${jamTeks(jam)}</b></td><td><b>${rm(jumlahSemua(ada, jenis))}</b></td><td></td></tr></tbody></table>
+    ${hi < halaman.length - 1 ? '</tbody></table><p style="text-align:right"><i>bersambung...</i></p>' : `<tr><td colspan="3"><b>JUMLAH (${ada.length} GURU)</b></td><td><b>${jamTeks(jam)}</b></td><td><b>${rm(jumlahSemua(ada, jenis))}</b></td><td></td></tr></tbody></table>
     <div class="tt"><div>Disediakan oleh :<div class="ruang"></div>(......................................................)<br>${TEKS[jenis].penyedia}</div>
-      <div>Tarikh : ..............................</div></div>
-  </div>`;
+      <div>Tarikh : ..............................</div></div>`}
+  </div>`).join('');
 }
 
 export function suratHTML() {
@@ -162,6 +162,20 @@ export function suratHTML() {
   const jumlahRM = jumlahSemua(ada, jenis);
   const ribu = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const MTAQ = 'Maahad Tahfiz Al-Quran Wal Qiraat,<br>16600 Pulai Chondong,<br>Kelantan.';
+  const halaman = pecah(ada, BARIS_PENERIMA);
+  const lampiran = halaman.map((h, hi) => `<div class="halaman surat">
+    <div class="tajuk" style="font-size:14pt;margin-top:6mm">${t.tajuk}<br>BULAN ${bln}</div>
+    <table class="penerima"><thead><tr><th style="width:6%">BIL</th><th>NAMA</th><th style="width:${jenis === 'tambahan' ? 34 : 25}%">KEKERAPAN</th><th style="width:19%">JUMLAH (RM)</th></tr></thead>
+    <tbody>${Array.from({ length: halaman.length > 1 ? h.length : Math.max(23 - h.filter(x => x.lain || x.g.nama.length > 30).length, h.length) }, (_, i) => {
+      const x = h[i];
+      const j = x && jumlah(x.senarai);
+      const lain = x?.lain ? `<span class="lain">+ RM${rm(x.lain)} (lain)</span>` : '';
+      return `<tr><td>${hi * BARIS_PENERIMA + i + 1}</td><td class="catatan">${x ? esc(namaSurat(x.g.nama)) : ''}</td>
+        <td>${x ? `<div class="kekerapan"><span>${jamTeks(j)} Jam</span><span>x</span><span>RM${kadar}</span>${lain}</div>` : ''}</td><td>${x ? ribu(jumlahBayaran(x.g.id, x.senarai, jenis)) : ''}</td></tr>`;
+    }).join('')}
+    ${hi < halaman.length - 1 ? '</tbody></table><p style="text-align:right"><i>bersambung...</i></p>' : `<tr><td colspan="3"><b>Jumlah</b></td><td><b>${ribu(jumlahRM)}</b></td></tr></tbody></table>
+    <p>Jumlah imbuhan bagi setiap jam bertugas ialah sebanyak RM${rm(kadar)} ***</p>`}
+  </div>`).join('');
 
   return `<div class="halaman surat">
     <p>${t.kepala},<br>${MTAQ}</p><hr>
@@ -181,19 +195,7 @@ export function suratHTML() {
     <p>Saya Yang Menjalankan Amanah,</p>
     <p style="margin-top:18mm"><b>(${ttd.nama ? esc(ttd.nama.toUpperCase()) : '.'.repeat(50)})</b><br>${esc(ttd.jawatan)},<br>Maahad Tahfiz Al-Quran Wal Qiraat</p>
   </div>
-  <div class="halaman surat">
-    <div class="tajuk" style="font-size:14pt;margin-top:6mm">${t.tajuk}<br>BULAN ${bln}</div>
-    <table class="penerima"><thead><tr><th style="width:6%">BIL</th><th>NAMA</th><th style="width:${jenis === 'tambahan' ? 34 : 25}%">KEKERAPAN</th><th style="width:19%">JUMLAH (RM)</th></tr></thead>
-    <tbody>${Array.from({ length: Math.max(23, ada.length) }, (_, i) => {
-      const x = ada[i];
-      const j = x && jumlah(x.senarai);
-      const lain = x?.lain ? `<span>+ RM${rm(x.lain)} (lain)</span>` : '';
-      return `<tr><td>${i + 1}</td><td class="catatan">${x ? esc(namaSurat(x.g.nama)) : ''}</td>
-        <td>${x ? `<div class="kekerapan"><span>${jamTeks(j)} Jam</span><span>x</span><span>RM${kadar}</span>${lain}</div>` : ''}</td><td>${x ? ribu(jumlahBayaran(x.g.id, x.senarai, jenis)) : ''}</td></tr>`;
-    }).join('')}
-    <tr><td colspan="3"><b>Jumlah</b></td><td><b>${ribu(jumlahRM)}</b></td></tr></tbody></table>
-    <p>Jumlah imbuhan bagi setiap jam bertugas ialah sebanyak RM${rm(kadar)} ***</p>
-  </div>`;
+  ${lampiran}`;
 }
 
 export function skalaBorang() {

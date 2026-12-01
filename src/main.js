@@ -4,7 +4,7 @@ import { $ } from './utils/format.js';
 import { api, initTokenDariHash, token } from './services/api.js';
 import { initAkaunPage, perluLengkap, isiLengkap } from './pages/akaunPage.js';
 import { bacaCache, tulisCache } from './services/cache.js';
-import { gilir, hantar } from './services/syncQueue.js';
+import { gilir, hantar, menunggu } from './services/syncQueue.js';
 import { initToast, kemasSync, mesej } from './components/toast.js';
 import { bukaJadual, initModalJadual } from './components/modal.js';
 import { initMonthPickers, kemasMonthPickers } from './components/monthPicker.js';
@@ -30,7 +30,7 @@ import { cetakGuru, initAdminPage, kemasJadual, lukisAdmin } from './pages/admin
 function jenisGuru() {
   const peranan = state.guru.peranan?.length ? state.guru.peranan : ['quran'];
   return Object.keys(NAMA_JENIS).filter(
-    j => peranan.includes(j) || state.entri.some(x => x.guru === state.guru.id && (x.jenis || 'quran') === j)
+    j => peranan.includes(j) || state.entri.some(x => x.guru === state.guru.id && x.jenis === j)
   );
 }
 
@@ -88,9 +88,12 @@ function lukis() {
 
 function gunaData(d) {
   state.guru = d.guru;
+  // Rekod lama tanpa jenis ialah Al-Quran; ditetapkan sekali di sini
+  const berjenis = x => ({ ...x, jenis: x.jenis || 'quran' });
   state.entri = d.entri
     .filter(x => !gilir().some(q => q.id === x.id))
-    .concat(gilir().map(q => ({ ...q, guru: state.guru.id })));
+    .concat(gilir().map(q => ({ ...q, guru: state.guru.id })))
+    .map(berjenis);
   state.kadarSejam = d.kadar;
   state.intensif = Number(d.intensif) || 0;
 
@@ -100,7 +103,7 @@ function gunaData(d) {
   if (!$('tingkatan').value) $('tingkatan').value = '';
 
   state.semuaGuru = d.semuaGuru || [];
-  state.selesai = d.selesai || [];
+  state.selesai = (d.selesai || []).map(berjenis);
   state.lain = d.lain || [];
   state.ttd = d.ttd || {};
   state.lantikan = d.lantikan || [];
@@ -194,7 +197,7 @@ function mula() {
   document.querySelectorAll('[data-cetak="admin"]').forEach(btn => { btn.onclick = () => cetakGuru(null); });
 
   initCatatPage({ onTukartab: tukarTab, onBulanTukar: tukarBulan, onRender: lukis });
-  initSenaraiPage({ onUbah: mulaUbah, onCatatBulan: catatBulanIni, onRender: lukis });
+  initSenaraiPage({ onUbah: mulaUbah, onCatatBulan: catatBulanIni, onRender: lukis, onMuat: muat });
   initBorangPage({ onRender: lukis });
   initTetapanPage({ onRender: lukis, onMuat: muat });
   initAdminPage({ onMuat: muat });
@@ -209,7 +212,7 @@ function mula() {
 
   addEventListener('online', () => { kemasSync(); hantar(lukis); });
   addEventListener('offline', kemasSync);
-  addEventListener('beforeunload', e => { if (gilir().length) e.preventDefault(); });
+  addEventListener('beforeunload', e => { if (menunggu().length) e.preventDefault(); });
 
   kemasSync();
   resetCatat();

@@ -60,5 +60,5 @@ Nota:
 ## Aliran hujung bulan
 1. Ingatkan guru menekan **SELESAI** di tab Borang.
 2. Di tab Admin, pastikan semua guru berstatus Selesai.
-3. Cetak senarai penerima dan surat tuntutan.
+3. Cetak senarai penerima dan surat tuntutan. Amaran akan menyenaraikan akaun belum disahkan dan guru belum SELESAI.
 4. Jika ada pembetulan, guru menekan **Buka semula untuk ubah**, betulkan, kemudian SELESAI semula.

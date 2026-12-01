@@ -6,6 +6,7 @@ import { kecilkanImej } from '../utils/image.js';
 import { api } from '../services/api.js';
 import { kemasCacheDariState } from '../services/cache.js';
 import { mesej } from '../components/toast.js';
+import { sahkan } from '../components/modal.js';
 import { lukisUrusGuru, initUrusGuru } from './urusGuru.js';
 import {
   borangHTML,
@@ -118,6 +119,19 @@ export function cetakGuru(id) {
   });
 }
 
+// Amaran sebelum senarai bayaran dicetak: akaun belum disahkan dan guru belum SELESAI
+async function semakSebelumCetak() {
+  const ada = senaraiBayaran();
+  const nama = senarai => senarai.map(x => '• ' + x.g.nama).join('\n');
+  const baru = ada.filter(x => x.g.status === 'baru');
+  const belum = ada.filter(x => !statusSelesai(x.g.id, state.bulan, state.jenisAdmin));
+  const teks = [
+    baru.length ? `Akaun belum disahkan (${baru.length}):\n${nama(baru)}` : '',
+    belum.length ? `Belum tekan SELESAI (${belum.length}):\n${nama(belum)}` : '',
+  ].filter(Boolean).join('\n\n');
+  return !teks || sahkan('Semak sebelum cetak', `${teks}\n\nMereka tetap dimasukkan dalam cetakan.`, 'Cetak juga');
+}
+
 export function initAdminPage({ onMuat }) {
   initUrusGuru({ onMuat });
 
@@ -166,14 +180,16 @@ export function initAdminPage({ onMuat }) {
     }
   };
 
-  $('btnCetakRingkasan').onclick = () => {
+  $('btnCetakRingkasan').onclick = async () => {
+    if (!(await semakSebelumCetak())) return;
     $('borangAdmin').innerHTML = ringkasanHTML();
     skalaBorang();
     cetakKemudianPulih(lukisAdmin);
   };
 
-  $('btnSuratClaim').onclick = () => {
+  $('btnSuratClaim').onclick = async () => {
     if (!senaraiBayaran().length) return mesej('Tiada rekod untuk bulan ini', true);
+    if (!(await semakSebelumCetak())) return;
     const tajuk = document.title;
     document.title = `Surat Tuntutan ${NAMA_JENIS[state.jenisAdmin]} ${namaBulan(state.bulan)}`;
     $('borangAdmin').innerHTML = suratHTML();

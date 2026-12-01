@@ -32,6 +32,16 @@ export function lukisBorang() {
        ${ada ? '' : `<small id="sebabLumpuh" style="display:block;margin-top:8px;color:var(--kelabu);text-align:center">Belum ada rekod untuk dihantar bagi ${bln}.</small>`}`;
 
   $('borang').innerHTML = borangHTML(state.guru, senarai);
+
+  // Guru hanya boleh cetak/kongsi selepas SELESAI dan tiada rekod bulan ini tertinggal di telefon
+  const tertinggal = gilir().some(q => q.tarikh.startsWith(state.bulan) && q.jenis === state.jenis);
+  const sebab = !s
+    ? 'Butang cetak dibuka selepas anda tekan SELESAI.'
+    : tertinggal ? 'Ada rekod bulan ini belum atau gagal dihantar. Buka semula dan selesaikan di tab Senarai.' : '';
+  $('borang').classList.toggle('tiada-cetak', !!sebab); // sekat juga cetakan melalui menu pelayar
+  const btn = document.querySelector('[data-cetak="borang"]');
+  if (btn) btn.disabled = !!sebab;
+  if (sebab) $('kotakSelesai').insertAdjacentHTML('beforeend', `<small style="display:block;margin-top:8px;text-align:center">${sebab}</small>`);
 }
 
 export function initBorangPage({ onRender }) {
@@ -77,8 +87,9 @@ export function initBorangPage({ onRender }) {
     mesej('Menghantar...');
     try {
       await hantar(onRender);
-      if (gilir().some(q => q.tarikh.startsWith(bulan))) {
-        throw new Error('Terdapat rekod bulan ini yang belum dihantar. Cuba lagi apabila sambungan internet tersedia.');
+      // Buka semula sentiasa dibenarkan, supaya rekod gagal boleh dibetulkan
+      if (!batal && gilir().some(q => q.tarikh.startsWith(bulan))) {
+        throw new Error('Ada rekod bulan ini belum atau gagal dihantar. Semak tab Senarai.');
       }
       await api({ action: 'selesai', bulan, jenis, batal });
       state.selesai = state.selesai.filter(s => !(s.guru === state.guru.id && s.bulan === bulan && (s.jenis || 'quran') === jenis));

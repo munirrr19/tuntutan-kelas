@@ -12,7 +12,7 @@ export function initTokenDariHash() {
   if (tokenDariHash !== token()) {
     // Rekod belum dihantar dihantar guna token semasa; jangan tukar akaun selagi ada
     if (JSON.parse(localStorage.getItem('gilir') || '[]').length) {
-      alert('Ada rekod belum dihantar untuk akaun semasa. Tunggu sehingga dihantar, kemudian buka pautan itu semula.');
+      alert('Ada rekod belum dihantar untuk akaun semasa. Tunggu sehingga dihantar (atau buang di tab Senarai), kemudian buka pautan itu semula.');
     } else if (!token() || confirm('Tukar ke akaun lain?')) {
       localStorage.setItem('token', tokenDariHash);
     }
