@@ -184,7 +184,8 @@ function mula() {
 
   initMonthPickers(tukarBulan);
   // iOS: print() tidak berfungsi dalam app Skrin Utama; tunjuk butang Kongsi PDF
-  if (/iPhone|iPad|iPod/.test(navigator.userAgent)) $('petunjukIos').hidden = false;
+  // navigator.standalone hanya ada pada WebKit Apple, termasuk apabila UA menyamar sebagai Mac (mod laman desktop)
+  if ('standalone' in navigator || /iPhone|iPad|iPod/.test(navigator.userAgent)) $('petunjukIos').hidden = false;
   initKongsiPdf();
   document.querySelectorAll('[data-cetak="borang"]').forEach(btn => { btn.onclick = () => print(); });
   document.querySelectorAll('[data-cetak="admin"]').forEach(btn => { btn.onclick = () => cetakGuru(null); });
