@@ -6,6 +6,7 @@ import { kecilkanImej } from '../utils/image.js';
 import { api } from '../services/api.js';
 import { kemasCacheDariState } from '../services/cache.js';
 import { mesej } from '../components/toast.js';
+import { iOS, kongsiHalaman } from '../components/kongsiPdf.js';
 import { sahkan } from '../components/modal.js';
 import { lukisUrusGuru, initUrusGuru } from './urusGuru.js';
 import {
@@ -63,8 +64,11 @@ export function lukisAdmin() {
     return true;
   });
 
+  // Nama yang sedang dibuka kekal terbuka selepas paparan dilukis semula
+  const buka = [...$('ringkasAdmin').querySelectorAll('details[open]')].map(d => d.dataset.id);
+
   $('ringkasAdmin').innerHTML = semua.length
-    ? `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+    ?`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
          <b class="tabular">${siap}/${semua.length} guru selesai</b>
          <b class="tabular" style="color:var(--hijau)">${jamTeks(jam)} jam · RM${rm(jumlahRm)}</b>
        </div>
@@ -76,11 +80,11 @@ export function lukisAdmin() {
          <button type="button" class="chip${state.adminTapis === 'selesai' ? ' aktif' : ''}" data-tapis="selesai" aria-pressed="${state.adminTapis === 'selesai'}">Selesai (${siap})</button>
        </div>` +
       (tapis.length
-        ? tapis.map(({ g, senarai, s }) => `<div class="item"><div class="item-isi">
-            <div class="item-atas"><b>${esc(g.nama) || '(tiada nama)'}</b>
-            <span class="lencana ${s ? 'lencana-hijau' : 'lencana-merah'}">${s ? 'Selesai' : 'Belum'}</span></div>
+        ? tapis.map(({ g, senarai, s }) => `<details class="lipat" data-id="${esc(g.id)}"${buka.includes(g.id) ? ' open' : ''}>
+            <summary><b>${esc(g.nama) || '(tiada nama)'}</b>${s ? '<span class="lencana lencana-hijau">Selesai</span>' : ''}</summary>
+            <div class="item"><div class="item-isi">
             <small class="tabular">${senarai.length ? `${senarai.length} kelas · ${jamTeks(jumlah(senarai))} jam · RM${rm(jumlahBayaran(g.id, senarai, jenis))}` : 'Tiada rekod'}</small></div>
-            ${senarai.length ? `<button type="button" class="btn btn-cetak" data-cetak-guru="${esc(g.id)}">Cetak</button>` : ''}</div>`).join('')
+            ${senarai.length ? `<button type="button" class="btn btn-cetak" data-cetak-guru="${esc(g.id)}">${iOS() ? 'Kongsi' : 'Cetak'}</button>` : ''}</div></details>`).join('')
         : '<div class="kosong">Tiada guru yang sepadan</div>')
     : '<div class="kosong">Tiada guru</div>';
 
@@ -96,7 +100,12 @@ export function lukisAdmin() {
  * Di telefon print() kembali serta-merta dan pratonton diambil kemudian;
  * jika paparan dipulihkan terus, borang semua guru ikut tercetak.
  */
-function cetakKemudianPulih(pulih) {
+function cetakKemudianPulih(pulih, nama) {
+  if (iOS()) {
+    const html = $('borangAdmin').innerHTML;
+    pulih();
+    return kongsiHalaman(html, nama);
+  }
   let siap = false;
   const habis = () => {
     if (siap) return;
@@ -113,10 +122,11 @@ function cetakKemudianPulih(pulih) {
 export function cetakGuru(id) {
   state.pilihCetak = id;
   lukisAdmin();
+  const nama = state.semuaGuru.find(g => g.id === id)?.nama || 'semua';
   cetakKemudianPulih(() => {
     state.pilihCetak = null;
     lukisAdmin();
-  });
+  }, `Tuntutan-${state.bulan}-${nama}`);
 }
 
 // Amaran sebelum senarai bayaran dicetak: akaun belum disahkan dan guru belum SELESAI
@@ -184,7 +194,7 @@ export function initAdminPage({ onMuat }) {
     if (!(await semakSebelumCetak())) return;
     $('borangAdmin').innerHTML = ringkasanHTML();
     skalaBorang();
-    cetakKemudianPulih(lukisAdmin);
+    cetakKemudianPulih(lukisAdmin, `Senarai-Penerima-${state.bulan}`);
   };
 
   $('btnSuratClaim').onclick = async () => {
@@ -197,7 +207,7 @@ export function initAdminPage({ onMuat }) {
     cetakKemudianPulih(() => {
       document.title = tajuk;
       lukisAdmin();
-    });
+    }, `Surat-Tuntutan-${state.bulan}`);
   };
 
   $('inputJadual').onchange = async e => {

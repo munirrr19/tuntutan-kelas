@@ -8,7 +8,7 @@ import { gilir, hantar, menunggu } from './services/syncQueue.js';
 import { initToast, kemasSync, mesej } from './components/toast.js';
 import { bukaJadual, initModalJadual } from './components/modal.js';
 import { initMonthPickers, kemasMonthPickers } from './components/monthPicker.js';
-import { initKongsiPdf } from './components/kongsiPdf.js';
+import { initKongsiPdf, iOS } from './components/kongsiPdf.js';
 import { skalaBorang } from './components/printTemplates.js';
 import {
   catatBulanIni,
@@ -186,15 +186,15 @@ function mula() {
   });
 
   initMonthPickers(tukarBulan);
-  // iOS: print() tidak berfungsi dalam app Skrin Utama; tunjuk butang Kongsi PDF
-  // iOS: print() tidak berfungsi dalam app Skrin Utama, jadi butang Cetak menjadi Kongsi PDF.
-  // UA boleh menyamar sebagai Mac (mod laman desktop); standalone + skrin sentuh mengesannya.
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || ('standalone' in navigator && navigator.maxTouchPoints > 1);
+  // iOS: butang Cetak menjadi Kongsi PDF
   document.querySelectorAll('[data-cetak="borang"]').forEach(btn => {
-    if (ios) initKongsiPdf(btn);
+    if (iOS()) initKongsiPdf(btn);
     else btn.onclick = () => print();
   });
-  document.querySelectorAll('[data-cetak="admin"]').forEach(btn => { btn.onclick = () => cetakGuru(null); });
+  document.querySelectorAll('[data-cetak="admin"]').forEach(btn => {
+    if (iOS()) btn.textContent = 'Kongsi semua';
+    btn.onclick = () => cetakGuru(null);
+  });
 
   initCatatPage({ onTukartab: tukarTab, onBulanTukar: tukarBulan, onRender: lukis });
   initSenaraiPage({ onUbah: mulaUbah, onCatatBulan: catatBulanIni, onRender: lukis, onMuat: muat });

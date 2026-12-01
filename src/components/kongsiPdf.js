@@ -6,6 +6,12 @@
 import { state } from '../state/store.js';
 import { $ } from '../utils/format.js';
 import { mesej } from './toast.js';
+import { sahkan } from './modal.js';
+
+// iOS: print() tidak berfungsi dalam app Skrin Utama.
+// UA boleh menyamar sebagai Mac (mod laman desktop); standalone + skrin sentuh mengesannya.
+export const iOS = () =>
+  /iPhone|iPad|iPod/.test(navigator.userAgent) || ('standalone' in navigator && navigator.maxTouchPoints > 1);
 
 const CDN = {
   html2canvas: 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
@@ -22,7 +28,7 @@ const muatSkrip = src => new Promise((ok, gagal) => {
   document.head.appendChild(s);
 });
 
-async function janaPdf() {
+async function janaPdf(html) {
   await Promise.all([muatSkrip(CDN.html2canvas), muatSkrip(CDN.jspdf)]);
   const { jsPDF } = window.jspdf;
   const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
@@ -30,7 +36,7 @@ async function janaPdf() {
   // Salin halaman ke bekas luar skrin pada saiz sebenar A4 (tanpa zoom pratonton)
   const bekas = document.createElement('div');
   bekas.style.cssText = 'position:fixed;left:-10000px;top:0;width:210mm;';
-  bekas.innerHTML = $('borang').innerHTML;
+  bekas.innerHTML = html;
   bekas.querySelectorAll('.halaman').forEach(h => {
     h.style.zoom = '1';
     h.style.margin = '0';
@@ -53,21 +59,50 @@ async function janaPdf() {
   return pdf.output('blob');
 }
 
+// false = gerak isyarat pengguna sudah tamat tempoh; perlu satu ketikan lagi
+async function hantarFail(fail) {
+  if (!navigator.canShare || !navigator.canShare({ files: [fail] })) {
+    // Pelayar tiada kongsi fail: muat turun terus
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(fail);
+    a.download = fail.name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    return true;
+  }
+  try {
+    await navigator.share({ files: [fail], title: fail.name });
+    return true;
+  } catch (e) {
+    if (e.name === 'AbortError') return true; // pengguna tutup helaian kongsi
+    if (e.name === 'NotAllowedError') return false;
+    throw e;
+  }
+}
+
+const failPdf = async (html, nama) => new File([await janaPdf(html)], `${nama}.pdf`, { type: 'application/pdf' });
+
+let sibuk = false;
+
+// Tab Admin: jana PDF daripada HTML halaman, kemudian kongsi
+export async function kongsiHalaman(html, nama) {
+  if (sibuk) return;
+  sibuk = true;
+  try {
+    mesej('Menyediakan PDF...');
+    const fail = await failPdf(html, nama);
+    if (!(await hantarFail(fail)) && (await sahkan('PDF siap', fail.name, 'Kongsi'))) await hantarFail(fail);
+  } catch (e) {
+    mesej(e.message || 'Gagal menyediakan PDF', true);
+  } finally {
+    sibuk = false;
+  }
+}
+
 export function initKongsiPdf(btn) {
   const labelAsal = 'Kongsi PDF';
   btn.textContent = labelAsal;
   let siap = null; // { kunci, fail }
-
-  const kongsi = async fail => {
-    try {
-      await navigator.share({ files: [fail], title: fail.name });
-      return true;
-    } catch (e) {
-      if (e.name === 'AbortError') return true; // pengguna tutup helaian kongsi
-      if (e.name === 'NotAllowedError') return false; // gerak isyarat tamat tempoh semasa jana PDF
-      throw e;
-    }
-  };
 
   btn.onclick = async () => {
     if (!$('borang').querySelector('.halaman')) return mesej('Tiada borang untuk dikongsi', true);
@@ -77,22 +112,9 @@ export function initKongsiPdf(btn) {
     try {
       if (!siap || siap.kunci !== kunci) {
         btn.textContent = 'Menyediakan PDF...';
-        const blob = await janaPdf();
-        siap = { kunci, fail: new File([blob], `Tuntutan-${state.bulan}.pdf`, { type: 'application/pdf' }) };
+        siap = { kunci, fail: await failPdf($('borang').innerHTML, `Tuntutan-${state.bulan}`) };
       }
-      if (!navigator.canShare || !navigator.canShare({ files: [siap.fail] })) {
-        // Pelayar tiada kongsi fail: muat turun terus
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(siap.fail);
-        a.download = siap.fail.name;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-        btn.textContent = labelAsal;
-      } else if (await kongsi(siap.fail)) {
-        btn.textContent = labelAsal;
-      } else {
-        btn.textContent = 'PDF siap. Ketik sekali lagi untuk kongsi';
-      }
+      btn.textContent = (await hantarFail(siap.fail)) ? labelAsal : 'PDF siap. Ketik sekali lagi untuk kongsi';
     } catch (e) {
       siap = null;
       btn.textContent = labelAsal;

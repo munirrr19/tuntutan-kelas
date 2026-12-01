@@ -19,6 +19,7 @@ Guru boleh mendaftar sendiri di laman (had 20 sehari; kunci `had_daftar` dalam T
 Sesiapa yang perlu menambah guru dalam Sheet mesti diberi akses **Editor** melalui butang Share.
 
 ## Urus akaun guru (admin utama, tab Admin)
+Tekan nama guru untuk memaparkan butirannya.
 - **Status:** Baru, Disahkan, Ditangguh (tidak boleh masuk) atau Disekat (tidak boleh masuk atau daftar semula).
 - **Jenis kelas**, **Salin pautan**, **Reset PIN**, dan **Padam** (hanya akaun tanpa rekod).
 - **Pautan terdedah atau telefon hilang:** kosongkan sel **token** guru itu dan jana semula, kemudian hantar pautan baharu.
@@ -49,8 +50,7 @@ Nota:
 - Fail disimpan dalam folder Drive **Jadual Kelas (e-Tuntutan)** milik pemilik Sheet, dikongsi sebagai *sesiapa yang ada pautan boleh lihat* supaya guru boleh melihatnya tanpa log masuk Google.
 
 ## Tab Admin
-- Senarai semua guru dengan jumlah jam dan RM bagi bulan dipilih.
-- Status setiap guru: **Selesai** atau **Belum**. Senarai disusun mengikut nama; gunakan penapis **Belum** untuk melihat guru yang belum selesai.
+- Senarai menunjukkan nama dan tanda **Selesai**. Tekan nama untuk melihat jumlah jam, RM dan butang cetak. Senarai disusun mengikut nama; gunakan penapis **Belum** untuk melihat guru yang belum selesai.
 - Cetak borang setiap guru, atau semua sekali.
 
 ### Urusan tuntutan

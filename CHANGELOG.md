@@ -3,6 +3,9 @@
 Butiran penuh: `git log`.
 
 ## 2026-12-01
+- Tab Admin: senarai guru dan Akaun guru dilipat; tekan nama untuk butiran dan butang.
+- Tab Admin: senarai guru memaparkan nama dan tanda Selesai sahaja; tekan nama untuk butiran dan butang Cetak.
+- iPhone: butang cetak tab Admin menjadi Kongsi PDF.
 - Cetak dan Kongsi PDF borang guru dibuka selepas SELESAI sahaja (admin/S/U masih boleh cetak dari tab Admin).
 - Tetapan: kad profil dan jenis kelas dikunci sehingga butang Ubah ditekan.
 - Rekod yang ditolak pelayan tidak lagi dibuang; ditanda "Gagal dihantar" dalam Senarai.

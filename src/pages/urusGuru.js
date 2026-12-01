@@ -18,8 +18,11 @@ function lukisSenaraiGuru() {
   const senarai = state.semuaGuru
     .filter(g => g.nama.toLowerCase().includes(cari.toLowerCase()))
     .sort((a, b) => URUTAN.indexOf(a.status) - URUTAN.indexOf(b.status) || a.nama.localeCompare(b.nama, 'ms'));
-  $('senaraiGuru').innerHTML = senarai.map(g => `<div class="item"><div class="item-isi">
-      <div class="item-atas"><b>${esc(g.nama)}</b><span class="lencana ${g.status === 'sah' ? 'lencana-hijau' : 'lencana-merah'}">${STATUS[g.status]}</span></div>
+  // Nama yang sedang dibuka kekal terbuka selepas senarai dilukis semula
+  const buka = [...$('senaraiGuru').querySelectorAll('details[open]')].map(d => d.dataset.id);
+  $('senaraiGuru').innerHTML = senarai.map(g => `<details class="lipat" data-id="${esc(g.id)}"${buka.includes(g.id) ? ' open' : ''}>
+      <summary><b>${esc(g.nama)}</b><span class="lencana ${g.status === 'sah' ? 'lencana-hijau' : 'lencana-merah'}">${STATUS[g.status]}</span></summary>
+      <div class="item"><div class="item-isi">
       <small class="tabular">${esc(g.telefon) || 'Tiada telefon'}${g.utama ? ' · Admin utama' : ''}</small></div>
       <div class="guru-aksi" data-id="${esc(g.id)}">
         ${g.utama ? '' : `<select data-tukar="status" aria-label="Status ${esc(g.nama)}">${pilihan(STATUS, g.status)}</select>`}
@@ -27,7 +30,7 @@ function lukisSenaraiGuru() {
         <button type="button" class="btn" data-aksi="pautan">Salin pautan</button>
         ${g.utama || !g.adaPin ? '' : '<button type="button" class="btn" data-aksi="resetPin">Reset PIN</button>'}
         ${g.utama || state.entri.some(x => x.guru === g.id) ? '' : '<button type="button" class="btn bahaya" data-aksi="padamGuru">Padam</button>'}
-      </div></div>`).join('') || '<div class="kosong">Tiada guru yang sepadan</div>';
+      </div></div></details>`).join('') ||'<div class="kosong">Tiada guru yang sepadan</div>';
 }
 
 export function lukisUrusGuru() {
