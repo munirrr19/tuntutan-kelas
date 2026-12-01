@@ -3,6 +3,7 @@
 Butiran penuh: `git log`.
 
 ## 2026-12-01
+- Getaran pendek bila rekod disimpan (Android sahaja).
 - Tab Admin: senarai guru dan Akaun guru dilipat; tekan nama untuk butiran dan butang.
 - Tab Admin: senarai guru memaparkan nama dan tanda Selesai sahaja; tekan nama untuk butiran dan butang Cetak.
 - iPhone: butang cetak tab Admin menjadi Kongsi PDF.

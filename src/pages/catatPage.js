@@ -265,6 +265,7 @@ export function initCatatPage(opts) {
       localStorage.setItem('tingkatanKerap', JSON.stringify(kerap));
     }
 
+    navigator.vibrate?.(60); // getaran pendek; iPhone tidak menyokongnya
     mesej(state.idUbah ? 'Dikemas kini' : 'Disimpan');
     resetCatat();
     callbacks.onBulanTukar(r.tarikh.slice(0, 7));
