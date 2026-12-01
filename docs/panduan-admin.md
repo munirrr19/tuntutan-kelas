@@ -8,7 +8,7 @@ Lihat juga: [panduan-guru.md](panduan-guru.md) · [panduan-serahan.md](panduan-s
 1. Buka Google Sheet **Tuntutan Kelas**, tab **Guru**.
 2. Isi satu baris baharu dengan **nama**, **kp** dan **telefon** sahaja.
 3. Pilih menu **Tuntutan Kelas → Jana token & pautan guru**. Lajur `id`, `token` dan `link` terisi sendiri.
-4. Tekan **Hantar** di lajur `whatsapp` (lajur H). WhatsApp dibuka ke nombor guru itu bersama pautan dan cara guna. Semak mesej, kemudian tekan Send. **Jangan hantar ke kumpulan.**
+4. Tekan **Hantar** di lajur `whatsapp` (lajur K). WhatsApp dibuka ke nombor guru itu bersama pautan dan cara guna. Semak mesej, kemudian tekan Send. **Jangan hantar ke kumpulan.**
 
 ## Jadikan seseorang admin
 Taip `ya` dalam lajur **admin** untuk guru itu. Admin nampak tab **Admin**.

@@ -25,7 +25,7 @@ Semua data dalam satu **Google Sheet** sekolah. `Code.gs` ialah skrip Apps Scrip
 | `token` | Kunci rahsia link peribadi. Kosongkan dan jana semula untuk membatalkan link lama |
 | `admin` | `ya` untuk admin |
 | `link` | Link peribadi guru (`<laman>#k=<token>`) |
-| `whatsapp` | Butang Hantar (lajur H) |
+| `whatsapp` | Butang Hantar (lajur K) |
 
 ## Tab `Tetapan`
 Pasangan `kunci` dan `nilai`: `kadar`, `intensif`, `jadual`. Lihat [panduan-admin.md](panduan-admin.md#tetapan).
