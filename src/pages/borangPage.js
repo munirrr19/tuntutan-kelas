@@ -27,7 +27,7 @@ export function lukisBorang() {
   $('kotakSelesai').innerHTML = s
     ? `<div class="ringkas" style="margin:0">${teksSelesai(s)}</div>
        <button type="button" class="btn" style="width:100%;margin-top:8px" data-selesai="batal">Buka semula untuk ubah</button>`
-    : `<small style="display:block;color:var(--kelabu);text-align:justify">Semak borang di bawah. Apabila semua kelas ${NAMA_JENIS[state.jenis]} bagi ${bln} telah diisi, tekan SELESAI, print, tandatangan dan hantar kepada S/U.</small>
+    : `<small style="color:var(--kelabu)">Semak borang di bawah. Apabila semua kelas ${NAMA_JENIS[state.jenis]} bagi ${bln} telah diisi, tekan SELESAI, print, tandatangan dan hantar kepada S/U.</small>
        <button type="button" class="btn utama" ${ada ? '' : 'disabled aria-describedby="sebabLumpuh"'} data-selesai="sah">SELESAI</button>
        ${ada ? '' : `<small id="sebabLumpuh" style="display:block;margin-top:8px;color:var(--kelabu);text-align:center">Belum ada rekod untuk dihantar bagi ${bln}.</small>`}`;
 
