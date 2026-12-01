@@ -193,12 +193,8 @@ function pinSah_(pin) {
 function profilBaharu_(p, idSendiri) {
   const r = { nama: teks_(p.nama, 80), kp: teks_(p.kp, 20), telefon: teks_(p.telefon, 20) };
   if (!r.nama) throw new Error('Sila isi nama');
-  if (p.passport) {
-    r.kp = noKp_(r.kp);
-    if (!/^(?=.*\d)[0-9A-Z]{6,15}$/.test(r.kp)) throw new Error('No. passport tidak sah');
-  } else if (!/^\d{12}$/.test(noKp_(r.kp))) {
-    throw new Error('No. kad pengenalan mesti 12 digit. Bukan warganegara? Tandakan pilihan passport.');
-  }
+  // Format bebas (KP atau passport); cuma tidak boleh kosong kerana digunakan untuk elak akaun pendua
+  if (!noKp_(r.kp)) throw new Error('Sila isi No. kad pengenalan');
   if (!/^0\d{8,10}$/.test(noTel_(r.telefon))) throw new Error('No. telefon tidak sah');
   const pendua = baris_(GURU).some(g => g[0] && String(g[0]) !== idSendiri &&
     (noKp_(g[2]) === noKp_(r.kp) || noTel_(g[3]) === noTel_(r.telefon)));

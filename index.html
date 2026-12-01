@@ -73,7 +73,7 @@
     <div id="bannerToken" hidden>
       <form id="fLogin" class="kad">
         <h2 class="tajuk-kad">Log masuk</h2>
-        <label for="loginTel">No. Telefon</label><input id="loginTel" type="tel" autocomplete="username" maxlength="16" required class="tabular">
+        <label for="loginTel">No. Telefon</label><input id="loginTel" placeholder="Contoh: 012-3456789" type="tel" autocomplete="username" maxlength="16" required class="tabular">
         <label for="loginPin">PIN</label><input id="loginPin" type="password" inputmode="numeric" pattern="\d{4}|\d{6}" maxlength="6" autocomplete="current-password" required class="tabular">
         <button type="submit" class="btn utama">Masuk</button>
         <button type="button" class="btn penuh" id="btnKeDaftar">Daftar guru baharu</button>
@@ -81,10 +81,9 @@
       </form>
       <form id="fDaftar" class="kad" hidden>
         <h2 class="tajuk-kad">Daftar guru baharu</h2>
-        <label for="daftarNama">Nama penuh</label><input id="daftarNama" autocomplete="name" maxlength="80" required>
-        <label for="daftarKp">No. Kad Pengenalan / Passport</label><input id="daftarKp" inputmode="numeric" maxlength="15" required class="tabular">
-        <label class="pilih"><input type="checkbox" id="daftarPassport" data-passport="daftarKp"> Bukan warganegara (guna No. passport)</label>
-        <label for="daftarTel">No. Telefon</label><input id="daftarTel" type="tel" autocomplete="tel" maxlength="16" required class="tabular">
+        <label for="daftarNama">Nama penuh</label><input id="daftarNama" placeholder="Contoh: Ahmad bin Ali" autocomplete="name" maxlength="80" required>
+        <label for="daftarKp">No. Kad Pengenalan</label><input id="daftarKp" maxlength="20" placeholder="Contoh: 900101-03-5123" required class="tabular">
+        <label for="daftarTel">No. Telefon</label><input id="daftarTel" placeholder="Contoh: 012-3456789" type="tel" autocomplete="tel" maxlength="16" required class="tabular">
         <label for="daftarPin">Tetapkan PIN (4 digit)</label><input id="daftarPin" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="new-password" required class="tabular">
         <label for="daftarPin2">Ulang PIN</label><input id="daftarPin2" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="new-password" required class="tabular">
         <fieldset class="peranan" id="daftarPeranan">
@@ -99,10 +98,9 @@
     <form id="fLengkap" class="kad" hidden>
       <h2 class="tajuk-kad">Lengkapkan akaun anda</h2>
       <p class="label-petunjuk">Sekali sahaja. Maklumat ini boleh diubah kemudian di Tetapan.</p>
-      <label for="lengkapNama">Nama penuh</label><input id="lengkapNama" autocomplete="name" maxlength="80" required>
-        <label for="lengkapKp">No. Kad Pengenalan / Passport</label><input id="lengkapKp" inputmode="numeric" maxlength="15" required class="tabular">
-        <label class="pilih"><input type="checkbox" id="lengkapPassport" data-passport="lengkapKp"> Bukan warganegara (guna No. passport)</label>
-        <label for="lengkapTel">No. Telefon</label><input id="lengkapTel" type="tel" autocomplete="tel" maxlength="16" required class="tabular">
+      <label for="lengkapNama">Nama penuh</label><input id="lengkapNama" placeholder="Contoh: Ahmad bin Ali" autocomplete="name" maxlength="80" required>
+        <label for="lengkapKp">No. Kad Pengenalan</label><input id="lengkapKp" maxlength="20" placeholder="Contoh: 900101-03-5123" required class="tabular">
+        <label for="lengkapTel">No. Telefon</label><input id="lengkapTel" placeholder="Contoh: 012-3456789" type="tel" autocomplete="tel" maxlength="16" required class="tabular">
       <div id="lengkapPinKotak">
         <label for="lengkapPin">Tetapkan PIN (4 digit)</label><input id="lengkapPin" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="new-password" required class="tabular">
         <label for="lengkapPin2">Ulang PIN</label><input id="lengkapPin2" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="new-password" required class="tabular">
@@ -213,10 +211,9 @@
   <section id="tab-tetapan">
     <h2 class="sr-only">Tetapan</h2>
     <form id="fTetapan" class="kad">
-      <label for="tNama">Nama</label><input id="tNama">
-      <label for="tKp">No. Kad Pengenalan / Passport</label><input id="tKp" inputmode="numeric" maxlength="15" class="tabular">
-        <label class="pilih"><input type="checkbox" id="tPassport" data-passport="tKp"> Bukan warganegara (guna No. passport)</label>
-      <label for="tTel">No. Telefon</label><input id="tTel" inputmode="tel" class="tabular">
+      <label for="tNama">Nama</label><input id="tNama" placeholder="Contoh: Ahmad bin Ali">
+      <label for="tKp">No. Kad Pengenalan</label><input id="tKp" maxlength="20" placeholder="Contoh: 900101-03-5123" class="tabular">
+      <label for="tTel">No. Telefon</label><input id="tTel" placeholder="Contoh: 012-3456789" inputmode="tel" class="tabular">
       <button type="submit" class="btn utama">Simpan tetapan</button>
     </form>
     <form id="fPeranan" class="kad">

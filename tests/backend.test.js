@@ -34,17 +34,15 @@ test('daftar: akaun baharu boleh terus guna, tanpa akses admin, pendua ditolak',
   assert.match(sama.ralat, /sudah berdaftar/);
 });
 
-test('passport: diterima hanya jika ditanda; KP tidak cukup digit ditolak', () => {
+test('No. pengenalan: format bebas, tidak boleh kosong, pendua ditolak', () => {
   const { s, lihat } = sediakan();
-  const daftar = (profil, telefon) => s.post({ action: 'daftar', pin: '1234', peranan: ['quran'], profil: { nama: 'X', telefon, ...profil } });
-  assert.match(daftar({ kp: '11919352' }, '0121111111').ralat, /12 digit/);
-  assert.match(daftar({ kp: '123456', pin: 1 }, '0121111111').ralat, /12 digit/);
-  const arab = daftar({ kp: '123456789', passport: true }, '0121111111');
+  const daftar = (kp, telefon) => s.post({ action: 'daftar', pin: '1234', peranan: ['quran'], profil: { nama: 'X', kp, telefon } });
+  const arab = daftar('123456789', '0121111111');
   assert.equal(lihat(arab.token).guru.kp, '123456789');
-  assert.equal(daftar({ kp: 'a 1234567', passport: true }, '0122222222').ok, true);
-  assert.match(daftar({ kp: 'A1234567', passport: true }, '0123333333').ralat, /sudah berdaftar/);
-  assert.match(daftar({ kp: 'ABCDEFG', passport: true }, '0124444444').ralat, /passport/);
-  assert.equal(s.post({ action: 'pin', token: arab.token, pin: '123456' }).ok, false);
+  assert.equal(daftar('A1234567', '0122222222').ok, true);
+  assert.equal(daftar('900101-03-512', '0123333333').ok, true);
+  assert.match(daftar('a 1234567', '0124444444').ralat, /sudah berdaftar/);
+  assert.match(daftar(' - ', '0125555555').ralat, /Sila isi/);
 });
 
 test('daftar: input dibersihkan dan had harian dikuatkuasakan', () => {
