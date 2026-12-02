@@ -114,8 +114,11 @@ section.aktif { display: block; }
   main { padding-top: var(--r5); padding-bottom: var(--r6); }
 }
 @media (min-width: 1280px) {
-  #tab-catat.aktif { max-width: 880px; }
-  #tab-tetapan.aktif { max-width: 560px; }
+  /* Halaman satu-lajur dipusatkan; amaran/pilihan jenis ikut lebar yang sama */
+  #tab-catat.aktif { max-width: 880px; margin-inline: auto; }
+  main:has(#tab-catat.aktif) > .pilih-jenis, main:has(#tab-catat.aktif) > .banner-ujian, main:has(#tab-tetapan.aktif) > .banner-ujian { max-width: 880px; margin-inline: auto; }
+  #tab-tetapan.aktif { max-width: 880px; margin-inline: auto; column-count: 2; column-gap: var(--r5); }
+  #tab-tetapan > .kad { break-inside: avoid; }
 
   #tab-senarai.aktif { display: grid; grid-template-columns: 340px minmax(0, 1fr); column-gap: var(--r5); align-items: start; }
   #tab-senarai > .bulan { grid-column: 1; }
@@ -129,3 +132,7 @@ section.aktif { display: block; }
 @media (max-width: 380px) {
   main { padding-left: 12px; padding-right: 12px; }
 }
+
+/* Kemasan kecil */
+h1, h2, h3, .tajuk-kad { text-wrap: balance; }
+.label-petunjuk, .kad p { text-wrap: pretty; }
