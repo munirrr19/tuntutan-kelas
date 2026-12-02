@@ -63,6 +63,16 @@ function tukarTab(nama) {
   document.querySelectorAll('section').forEach(s => s.classList.toggle('aktif', s.id === 'tab-' + nama));
   lukisPilihJenis();
   if (nama === 'borang' || nama === 'admin') skalaBorang();
+  localStorage.setItem('tabAkhir', nama);
+}
+
+// Selepas refresh, kembali ke tab terakhir (sekali sahaja, dan hanya jika tab itu dibenarkan)
+function pulihTab() {
+  if (state.tabPulih) return;
+  state.tabPulih = true;
+  const nama = localStorage.getItem('tabAkhir');
+  const btn = nama && document.querySelector(`nav button[data-tab="${nama}"]`);
+  if (btn && !btn.hidden && nama !== 'catat') tukarTab(nama);
 }
 
 function lukis() {
@@ -118,6 +128,7 @@ function gunaData(d) {
   isiLengkap();
   lukis();
   lukisChipsTingkatan();
+  pulihTab();
 }
 
 async function muat() {
