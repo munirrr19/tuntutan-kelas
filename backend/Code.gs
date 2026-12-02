@@ -200,9 +200,15 @@ function pinSah_(pin) {
 }
 
 // Semak nama, KP dan telefon serta pastikan KP/telefon tidak digunakan oleh guru lain
+// Nama penuh wajib: sekurang-kurangnya dua perkataan, disimpan HURUF BESAR
+function namaSah_(v) {
+  const n = teks_(v, 80).replace(/\s+/g, ' ').toUpperCase();
+  if (n.split(' ').length < 2 || !/(^| )(BIN|BINTI|BT?\.?)( |$)/.test(n)) throw new Error('Sila isi nama penuh dengan BIN/B. (atau BINTI/BT.)');
+  return n;
+}
+
 function profilBaharu_(p, idSendiri) {
-  const r = { nama: teks_(p.nama, 80), kp: teks_(p.kp, 20), telefon: teks_(p.telefon, 20) };
-  if (!r.nama) throw new Error('Sila isi nama');
+  const r = { nama: namaSah_(p.nama), kp: teks_(p.kp, 20), telefon: teks_(p.telefon, 20) };
   // Format bebas (KP atau passport); cuma tidak boleh kosong kerana digunakan untuk elak akaun pendua
   if (!noKp_(r.kp)) throw new Error('Sila isi No. kad pengenalan');
   if (!/^0\d{8,10}$/.test(noTel_(r.telefon))) throw new Error('No. telefon tidak sah');
@@ -485,6 +491,12 @@ const TINDAKAN = {
     if (STATUS.indexOf(b.status) < 0) throw new Error('Data tidak sah');
     if (superAdmin_(s.data)) throw new Error('Status admin utama tidak boleh diubah');
     setGuru_(s.baris, 'status', b.status);
+    return {};
+  },
+
+  namaGuru(b, guru) {
+    const s = sasaran_(b, guru);
+    setGuru_(s.baris, 'nama', namaSah_(b.nama));
     return {};
   },
 

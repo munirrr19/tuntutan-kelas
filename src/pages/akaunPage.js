@@ -19,7 +19,7 @@ export function bacaPin(id, idUlang) {
 }
 
 export const bacaProfil = p => ({
-  nama: $(p + 'Nama').value.trim(),
+  nama: $(p + 'Nama').value.trim().replace(/\s+/g, ' ').toUpperCase(),
   kp: $(p + 'Kp').value.trim(),
   telefon: $(p + 'Tel').value.trim(),
 });

@@ -25,6 +25,8 @@ function lukisSenaraiGuru() {
       <div class="item"><div class="item-isi">
       <small class="tabular">${esc(g.telefon) || 'Tiada telefon'}${g.utama ? ' · Admin utama' : ''}</small></div>
       <div class="guru-aksi" data-id="${esc(g.id)}">
+        <input class="huruf-besar" data-nama maxlength="80" value="${esc(g.nama)}" aria-label="Nama penuh ${esc(g.nama)}" style="flex:1 1 100%">
+        <button type="button" class="btn" data-aksi="namaGuru">Simpan nama</button>
         ${g.utama ? '' : `<select data-tukar="status" aria-label="Status ${esc(g.nama)}">${pilihan(STATUS, g.status)}</select>`}
         <select data-tukar="peranan" aria-label="Jenis kelas ${esc(g.nama)}"><option value="" disabled${g.peranan.length ? '' : ' selected'}>Belum pilih kelas</option>${pilihan(PERANAN, g.peranan.join(','))}</select>
         <button type="button" class="btn" data-aksi="pautan">Salin pautan</button>
@@ -100,6 +102,11 @@ export function initUrusGuru({ onMuat }) {
     const aksi = btn.dataset.aksi;
     if (aksi === 'pautan') {
       return salinPautan(g.link, 'Pautan disalin. Hantar kepada guru itu sahaja.');
+    }
+    if (aksi === 'namaGuru') {
+      const nama = btn.parentElement.querySelector('[data-nama]').value.trim().replace(/\s+/g, ' ').toUpperCase();
+      if (nama.split(' ').length < 2 || !/(^| )(BIN|BINTI|BT?\.?)( |$)/.test(nama)) return mesej('Sila isi nama penuh dengan BIN/B. (atau BINTI/BT.)', true);
+      return jalankan({ action: aksi, id, nama }, 'Nama dikemas kini');
     }
     const reset = aksi === 'resetPin';
     if (!(await sahkan(

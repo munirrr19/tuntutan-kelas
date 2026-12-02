@@ -10,7 +10,7 @@ function sediakan() {
   const admin = s.tambahAdmin();
   const daftar = (n, peranan = ['quran', 'tambahan']) => s.post({
     action: 'daftar', pin: '1234', peranan,
-    profil: { nama: 'Cikgu ' + n, kp: `90010101000${n}`, telefon: `012000000${n}` },
+    profil: { nama: 'Cikgu bin ' + n, kp: `90010101000${n}`, telefon: `012000000${n}` },
   });
   const lihat = token => s.get({ token, tahun });
   const rekod = (token, tambah = {}) => s.post({
@@ -30,13 +30,13 @@ test('daftar: akaun baharu boleh terus guna, tanpa akses admin, pendua ditolak',
   assert.equal(d.semuaGuru, undefined);
   assert.equal(d.jadual, null);
   assert.match(daftar(1).ralat, /sudah berdaftar/);
-  const sama = s.post({ action: 'daftar', pin: '1111', peranan: ['quran'], profil: { nama: 'X', kp: '900101-01-0009', telefon: '+6012-000 0001' } });
+  const sama = s.post({ action: 'daftar', pin: '1111', peranan: ['quran'], profil: { nama: 'X b. Y', kp: '900101-01-0009', telefon: '+6012-000 0001' } });
   assert.match(sama.ralat, /sudah berdaftar/);
 });
 
 test('No. pengenalan: format bebas, tidak boleh kosong, pendua ditolak', () => {
   const { s, lihat } = sediakan();
-  const daftar = (kp, telefon) => s.post({ action: 'daftar', pin: '1234', peranan: ['quran'], profil: { nama: 'X', kp, telefon } });
+  const daftar = (kp, telefon) => s.post({ action: 'daftar', pin: '1234', peranan: ['quran'], profil: { nama: 'X b. Y', kp, telefon } });
   const arab = daftar('123456789', '0121111111');
   assert.equal(lihat(arab.token).guru.kp, '123456789');
   assert.equal(daftar('A1234567', '0122222222').ok, true);
@@ -47,10 +47,23 @@ test('No. pengenalan: format bebas, tidak boleh kosong, pendua ditolak', () => {
 
 test('daftar: input dibersihkan dan had harian dikuatkuasakan', () => {
   const { s, daftar } = sediakan();
-  s.post({ action: 'daftar', pin: '1234', peranan: ['quran'], profil: { nama: '=IMPORTXML("x")', kp: '900101010009', telefon: '0129999999' } });
-  assert.equal(s.helaian.Guru.d.at(-1)[1], 'IMPORTXML("x")');
+  s.post({ action: 'daftar', pin: '1234', peranan: ['quran'], profil: { nama: '=IMPORTXML("x") bin ab', kp: '900101010009', telefon: '0129999999' } });
+  assert.equal(s.helaian.Guru.d.at(-1)[1], 'IMPORTXML("X") BIN AB');
   s.helaian.Tetapan.appendRow(['had_daftar', '1']);
   assert.match(daftar(2).ralat, /Had pendaftaran/);
+});
+
+test('nama: wajib nama penuh HURUF BESAR; admin boleh edit nama guru', () => {
+  const { s, admin } = sediakan();
+  const r = s.post({ action: 'daftar', pin: '1234', peranan: ['quran'], profil: { nama: 'Ali', kp: '900101010011', telefon: '0121111111' } });
+  assert.match(r.ralat, /nama penuh/);
+  assert.match(s.post({ action: 'daftar', pin: '1234', peranan: ['quran'], profil: { nama: 'Ali Abu', kp: '900101010011', telefon: '0121111111' } }).ralat, /BIN/);
+  s.post({ action: 'daftar', pin: '1234', peranan: ['quran'], profil: { nama: ' ali  bin abu ', kp: '900101010011', telefon: '0121111111' } });
+  assert.equal(s.helaian.Guru.d.at(-1)[1], 'ALI BIN ABU');
+  const id = s.helaian.Guru.d.at(-1)[0];
+  assert.equal(s.post({ action: 'namaGuru', token: admin, id, nama: 'abu' }).ok, false);
+  assert.equal(s.post({ action: 'namaGuru', token: admin, id, nama: 'abu bin ali' }).ok, true);
+  assert.equal(s.helaian.Guru.d.find(r => r[0] === id)[1], 'ABU BIN ALI');
 });
 
 test('login: PIN betul dapat token; salah 5 kali dikunci; admin boleh guna PIN', () => {
@@ -135,7 +148,7 @@ test('daftar: baris baharu ikut lajur A walaupun lajur formula terisi sampai baw
   const sebelum = guru.d.length;
   for (let i = 0; i < 20; i++) guru.appendRow(['', '', '', '', '', '', '', '', '', '', '']);
   assert.equal(daftar(1).ok, true);
-  assert.equal(guru.d[sebelum][1], 'Cikgu 1');
+  assert.equal(guru.d[sebelum][1], 'CIKGU BIN 1');
 });
 
 test('rekod: jam dikira pelayan, masa luar julat dan pendua ditolak', () => {

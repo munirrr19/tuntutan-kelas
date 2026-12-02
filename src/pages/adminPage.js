@@ -81,7 +81,7 @@ export function lukisAdmin() {
        </div>` +
       (tapis.length
         ? tapis.map(({ g, senarai, s }) => `<details class="lipat" data-id="${esc(g.id)}"${buka.includes(g.id) ? ' open' : ''}>
-            <summary><b>${esc(g.nama) || '(tiada nama)'}</b>${s ? '<span class="lencana lencana-hijau">Selesai</span>' : ''}</summary>
+            <summary><b>${esc(g.nama) || '(tiada nama)'}</b>${s ? '<span class="lencana lencana-hijau">Selesai</span>' : `<span class="lencana ${senarai.length ? 'lencana-kuning' : 'lencana-merah'}">${senarai.length ? 'Draf' : 'Belum diisi'}</span>`}</summary>
             <div class="item"><div class="item-isi">
             <small class="tabular">${senarai.length ? `${senarai.length} kelas · ${jamTeks(jumlah(senarai))} jam · RM${rm(jumlahBayaran(g.id, senarai, jenis))}` : 'Tiada rekod'}</small></div>
             ${senarai.length ? `<button type="button" class="btn btn-cetak" data-cetak-guru="${esc(g.id)}">${iOS() ? 'Kongsi' : 'Cetak'}</button>` : ''}</div></details>`).join('')

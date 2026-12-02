@@ -150,6 +150,7 @@ label.pilih input { width: 20px; height: 20px; min-height: 0; flex: none; accent
 .chips-kelas .chip { min-width: 52px; }
 .banner-ujian { background: #7c2d12; color: #fff; border-radius: var(--jejari-s); padding: var(--r2); margin-bottom: var(--r3); text-align: center; font-size: var(--fs-s); font-weight: 700; }
 .guru-aksi { display: flex; flex-wrap: wrap; gap: var(--r2); width: 100%; }
+.huruf-besar, #daftarNama, #lengkapNama, #tNama { text-transform: uppercase; }
 .guru-aksi select { width: auto; flex: 1 1 130px; min-height: var(--sentuh); }
 #kadGuru .item { flex-wrap: wrap; }
 
@@ -197,6 +198,7 @@ label.pilih input { width: 20px; height: 20px; min-height: 0; flex: none; accent
 .lencana { display: inline-block; padding: 3px 10px; border-radius: var(--jejari-s); font-size: var(--fs-xs); line-height: 1.4; font-weight: 700; }
 .lencana-hijau { background: #d1fae5; color: #065f46; }
 .lencana-merah { background: var(--merah-muda); color: var(--merah); }
+.lencana-kuning { background: #fef3c7; color: #92400e; }
 .lencana-draf { background: rgba(255,255,255,.2); color: #fff; }
 
 /* ---------- Senarai item ---------- */
