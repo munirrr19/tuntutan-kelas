@@ -242,12 +242,14 @@
       <button type="button" class="btn" id="btnCetakRingkasan">Senarai penerima imbuhan</button>
       <button type="button" class="btn" id="btnSuratClaim">Surat tuntutan (PDF)</button>
     </div>
+    <div class="kad tiada-cetak" id="ringkasAdmin"></div>
+    <div class="kad tiada-cetak" id="kadGuru" hidden></div>
+    <details class="tetapan-admin tiada-cetak"><summary>Tetapan admin</summary>
     <div class="kad tiada-cetak" id="kadJadual">
       <b>Jadual kelas bulanan</b>
       <div class="label-petunjuk" id="statusJadual" style="margin:4px 0 10px"></div>
       <label class="btn" style="margin:0">Muat naik jadual baharu<input type="file" id="inputJadual" class="sr-only" accept="image/*,application/pdf"></label>
     </div>
-    <div class="kad tiada-cetak" id="ringkasAdmin"></div>
     <form class="kad tiada-cetak" id="fTtd">
       <b>Penandatangan surat tuntutan</b>
       <label for="ttdNama">Nama</label><input id="ttdNama" maxlength="80">
@@ -263,7 +265,7 @@
       <label for="lantikGuru">Guru</label><select id="lantikGuru" required></select>
       <button type="submit" class="btn penuh">Lantik</button>
     </form>
-    <div class="kad tiada-cetak" id="kadGuru" hidden></div>
+    </details>
     <div class="pratonton" id="borangAdmin"></div>
   </section>
 </main>

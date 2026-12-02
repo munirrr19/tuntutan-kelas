@@ -311,3 +311,11 @@ label.pilih input { width: 20px; height: 20px; min-height: 0; flex: none; accent
   .bulan-papar { font-size: .86rem; }
   .kpi-kotak b { font-size: 1rem; }
 }
+
+/* Tetapan admin: jarang digunakan, tertutup secara lalai */
+.tetapan-admin { margin-bottom: var(--r3); }
+.tetapan-admin > summary { display: flex; align-items: center; justify-content: space-between; min-height: var(--sentuh); padding: 0 var(--r4); background: var(--kad); border: 1px solid var(--garis); border-radius: var(--jejari-l); font-size: var(--fs-s); font-weight: 600; color: var(--teks-2); cursor: pointer; list-style: none; }
+.tetapan-admin > summary::-webkit-details-marker { display: none; }
+.tetapan-admin > summary::after { content: "▾"; color: var(--kelabu); }
+.tetapan-admin[open] > summary::after { content: "▴"; }
+.tetapan-admin[open] > summary { margin-bottom: var(--r3); }

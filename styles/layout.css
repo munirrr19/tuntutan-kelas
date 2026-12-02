@@ -131,11 +131,8 @@ section.aktif { display: block; }
 }
 @media (min-width: 1280px) {
   /* Admin: kerja harian (kiri) + pratonton (kanan); kad tetapan sekali-sekala di baris bawah */
-  #tab-admin.aktif { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  #tab-admin > .pratonton { grid-column: 2 / span 2; grid-row: 1 / span 6; }
-  #tab-admin > #kadJadual, #tab-admin > #fTtd, #tab-admin > #fLantik { grid-row: 10; margin-top: var(--r4); }
-  #tab-admin > #fTtd { grid-column: 2; }
-  #tab-admin > #fLantik { grid-column: 3; }
+  #tab-admin.aktif { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(6, auto) 1fr; }
+  #tab-admin > .pratonton { grid-column: 2 / span 2; grid-row: 1 / span 7; }
 }
 #borangAdmin:empty { min-height: 240px; display: grid; place-items: center; }
 #borangAdmin:empty::before { content: "Tiada borang untuk dipaparkan bulan ini"; color: var(--kelabu); font-size: var(--fs-s); }
