@@ -105,7 +105,7 @@ export function initUrusGuru({ onMuat }) {
     }
     if (aksi === 'namaGuru') {
       const nama = btn.parentElement.querySelector('[data-nama]').value.trim().replace(/\s+/g, ' ').toUpperCase();
-      if (nama.split(' ').length < 2 || !/(^| )(BIN|BINTI|BT?\.?)( |$)/.test(nama)) return mesej('Sila isi nama penuh dengan BIN/B. (atau BINTI/BT.)', true);
+      if (nama.split(' ').length < 2) return mesej('Sila isi nama penuh', true);
       return jalankan({ action: aksi, id, nama }, 'Nama dikemas kini');
     }
     const reset = aksi === 'resetPin';

@@ -58,10 +58,15 @@ test('nama: wajib nama penuh HURUF BESAR; admin boleh edit nama guru', () => {
   const r = s.post({ action: 'daftar', pin: '1234', peranan: ['quran'], profil: { nama: 'Ali', kp: '900101010011', telefon: '0121111111' } });
   assert.match(r.ralat, /nama penuh/);
   assert.match(s.post({ action: 'daftar', pin: '1234', peranan: ['quran'], profil: { nama: 'Ali Abu', kp: '900101010011', telefon: '0121111111' } }).ralat, /BIN/);
-  s.post({ action: 'daftar', pin: '1234', peranan: ['quran'], profil: { nama: ' ali  bin abu ', kp: '900101010011', telefon: '0121111111' } });
+  const r2 = s.post({ action: 'daftar', pin: '1234', peranan: ['quran'], profil: { nama: ' ali  bin abu ', kp: '900101010011', telefon: '0121111111' } });
   assert.equal(s.helaian.Guru.d.at(-1)[1], 'ALI BIN ABU');
   const id = s.helaian.Guru.d.at(-1)[0];
   assert.equal(s.post({ action: 'namaGuru', token: admin, id, nama: 'abu' }).ok, false);
+  assert.equal(s.post({ action: 'namaGuru', token: admin, id, nama: 'abu al-ali' }).ok, true);
+  assert.equal(s.helaian.Guru.d.find(r => r[0] === id)[1], 'ABU AL-ALI');
+  // nama asing sedia ada boleh kekal tanpa BIN semasa kemas kini profil
+  assert.equal(s.post({ action: 'profil', token: r2.token, profil: { nama: 'abu ali', kp: '900101010011', telefon: '0121111111' } }).ok, false);
+  assert.equal(s.post({ action: 'profil', token: r2.token, profil: { nama: 'abu al-ali', kp: '900101010011', telefon: '0121111111' } }).ok, true);
   assert.equal(s.post({ action: 'namaGuru', token: admin, id, nama: 'abu bin ali' }).ok, true);
   assert.equal(s.helaian.Guru.d.find(r => r[0] === id)[1], 'ABU BIN ALI');
 });

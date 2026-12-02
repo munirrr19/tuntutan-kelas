@@ -201,14 +201,16 @@ function pinSah_(pin) {
 
 // Semak nama, KP dan telefon serta pastikan KP/telefon tidak digunakan oleh guru lain
 // Nama penuh wajib: sekurang-kurangnya dua perkataan, disimpan HURUF BESAR
-function namaSah_(v) {
+// BIN/B. dikecualikan jika nama tidak berubah daripada yang tersimpan (nama asing) atau admin yang menyimpan (bebasBin)
+function namaSah_(v, lama, bebasBin) {
   const n = teks_(v, 80).replace(/\s+/g, ' ').toUpperCase();
-  if (n.split(' ').length < 2 || !/(^| )(BIN|BINTI|BT?\.?)( |$)/.test(n)) throw new Error('Sila isi nama penuh dengan BIN/B. (atau BINTI/BT.)');
+  if (n.split(' ').length < 2) throw new Error('Sila isi nama penuh');
+  if (!bebasBin && n !== String(lama || '').toUpperCase() && !/(^| )(BIN|BINTI|BT?\.?)( |$)/.test(n)) throw new Error('Sila isi nama penuh dengan BIN/B. (atau BINTI/BT.)');
   return n;
 }
 
 function profilBaharu_(p, idSendiri) {
-  const r = { nama: namaSah_(p.nama), kp: teks_(p.kp, 20), telefon: teks_(p.telefon, 20) };
+  const r = { nama: namaSah_(p.nama, (baris_(GURU).find(g => String(g[0]) === idSendiri) || [])[1]), kp: teks_(p.kp, 20), telefon: teks_(p.telefon, 20) };
   // Format bebas (KP atau passport); cuma tidak boleh kosong kerana digunakan untuk elak akaun pendua
   if (!noKp_(r.kp)) throw new Error('Sila isi No. kad pengenalan');
   if (!/^0\d{8,10}$/.test(noTel_(r.telefon))) throw new Error('No. telefon tidak sah');
@@ -496,7 +498,7 @@ const TINDAKAN = {
 
   namaGuru(b, guru) {
     const s = sasaran_(b, guru);
-    setGuru_(s.baris, 'nama', namaSah_(b.nama));
+    setGuru_(s.baris, 'nama', namaSah_(b.nama, '', true));
     return {};
   },
 
