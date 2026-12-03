@@ -10,6 +10,8 @@ export const state = {
   selesai: [],        // { guru, bulan, masa }: bulan yang ditanda SELESAI
   kadarSejam: 30,
   intensif: 0,
+  syahadah: [],       // admin Al-Quran: klaim panel penilai syahadah
+  kadarJuzuk: 10,
   lain: [],           // { guru, bulan, keterangan, rm }: tuntutan lain kelas tambahan
   ttd: {},            // admin: penandatangan surat ikut jenis
   lantikan: [],       // admin utama: { tahun, jenis, guru }

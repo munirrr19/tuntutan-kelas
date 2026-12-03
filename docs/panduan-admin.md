@@ -57,6 +57,11 @@ Nota:
 - **Senarai penerima imbuhan:** satu halaman senarai nama, No. KP, jam dan RM semua guru.
 - **Surat tuntutan (PDF):** surat permohonan kepada Pengetua bersama lampiran senarai penerima. Pilih **Save as PDF** dalam tetingkap cetak.
 
+### Tab Syahadah (admin Al-Quran dan admin utama)
+- Buka tab **Syahadah** (telefon: butang **Lagi**, kemudian Syahadah). Pilih bulan di atas, isi nama pelajar, kategori (5/10/20 juz), guru syahadah, muka surat, tarikh, masa dan jenis bayaran, kemudian **Simpan**. Bacaan boleh diubah atau dipadam dalam senarai di bawahnya.
+- **Waktu PDP:** RM10 × bilangan juz. **Luar PDP:** RM30 × jam. Kadar juzuk boleh ditukar dengan kunci `kadar_juzuk` dalam tab Tetapan.
+- **Jadual syahadah:** satu muka A4 mendatar dengan catatan dan ringkasan jumlah setiap guru. **Surat syahadah (PDF):** surat permohonan kepada Pengetua (ditandatangani Penolong Kanan Al-Quran seperti surat Al-Quran) dan jadual sebagai lampiran.
+
 ## Aliran hujung bulan
 1. Ingatkan guru menekan **SELESAI** di tab Borang.
 2. Di tab Admin, pastikan semua guru berstatus Selesai.

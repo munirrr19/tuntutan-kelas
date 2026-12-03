@@ -32,6 +32,10 @@ export const TINGKATAN = [1, 2, 3, 4, 5, 6]
   .flatMap(t => [t + 'A', t + 'B'])
   .concat('Syahadah', 'Tahsin', 'Sanad');
 
+// Klaim syahadah: muka surat lalai bagi setiap kategori juz (mushaf Madinah), boleh diubah semasa isi
+export const MUKA_SYAHADAH = { 5: '1 – 101 (JUZ 1 – 5)', 10: '1 – 221 (JUZ 1 – 10)', 20: '1 – 401 (JUZ 1 – 20)' };
+export const BARIS_SYAHADAH = 8; // baris setiap muka jadual (A4 mendatar, ruang ringkasan di bawah)
+
 export const BARIS_SEHALAMAN = 20;
 // Senarai penerima dan lampiran surat: baris setiap muka A4 (ada ruang untuk nama dua baris)
 export const BARIS_PENERIMA = 20;

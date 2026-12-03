@@ -2,6 +2,9 @@
 
 Butiran penuh: `git log`.
 
+## 2026-12-03
+- Klaim syahadah (admin Al-Quran dan admin utama sahaja): tab baharu **Syahadah** (telefon: di bawah butang Lagi bersama Tetapan). Isi bacaan syahadah, cetak jadual A4 mendatar (jadual, catatan dan ringkasan guru dalam satu muka) dan surat permohonan imbuhan panel penilai. Tab Sheet baharu `Syahadah` dicipta automatik; Code.gs perlu dipasang semula.
+
 ## 2026-12-01
 - Getaran pendek bila rekod disimpan (Android sahaja).
 - Tab Admin: senarai guru dan Akaun guru dilipat; tekan nama untuk butiran dan butang.

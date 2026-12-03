@@ -169,3 +169,25 @@ test('rekod: jam dikira pelayan, masa luar julat dan pendua ditolak', () => {
   assert.equal(rekod(token, { id: 'r2', tingkatan: '4A' }).ok, true);
   assert.equal(rekod(token, { id: 'r2' }).kod, 'tolak'); // ubah menjadi pendua
 });
+
+test('syahadah: admin sahaja boleh simpan, ubah, padam dan lihat; input disahkan', () => {
+  const { s, admin, daftar, lihat } = sediakan();
+  const guru = daftar(1).token;
+  const x = { id: 's1', tarikh: bulan + '-03', pelajar: 'ali bin abu', kategori: '5', guru: 'us fikri', muka: '1 – 101 (JUZ 1 – 5)', mula: '07:45', tamat: '10:30', jenis: 'pdp' };
+  assert.match(s.post({ action: 'syahadah', token: guru, entri: x }).ralat, /admin Al-Quran/);
+  assert.equal(lihat(guru).syahadah, undefined);
+
+  assert.equal(s.post({ action: 'syahadah', token: admin, entri: x }).ok, true);
+  assert.equal(s.post({ action: 'syahadah', token: admin, entri: { ...x, guru: 'us ikram', jenis: 'luar' } }).ok, true); // ubah id sama
+  const d = lihat(admin);
+  assert.equal(d.syahadah.length, 1);
+  assert.deepEqual([d.syahadah[0].pelajar, d.syahadah[0].guru, d.syahadah[0].jenis], ['ALI BIN ABU', 'US IKRAM', 'luar']);
+  assert.equal(d.kadarJuzuk, 10);
+
+  for (const salah of [{ kategori: '7' }, { jenis: 'lain' }, { tamat: '07:00' }, { mula: '07:10' }, { tarikh: '3/11' }, { pelajar: '' }]) {
+    assert.ok(s.post({ action: 'syahadah', token: admin, entri: { ...x, id: 's2', ...salah } }).ralat, JSON.stringify(salah));
+  }
+  assert.match(s.post({ action: 'padamSyahadah', token: guru, id: 's1' }).ralat, /admin Al-Quran/);
+  assert.equal(s.post({ action: 'padamSyahadah', token: admin, id: 's1' }).ok, true);
+  assert.equal(lihat(admin).syahadah.length, 0);
+});

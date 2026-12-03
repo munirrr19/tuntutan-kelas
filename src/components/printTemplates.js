@@ -1,6 +1,6 @@
-import { BARIS_PENERIMA, BARIS_SEHALAMAN, BULAN, KATEGORI } from '../config/appConfig.js';
+import { BARIS_PENERIMA, BARIS_SEHALAMAN, BARIS_SYAHADAH, BULAN, KATEGORI } from '../config/appConfig.js';
 import { state } from '../state/store.js';
-import { hariTeks, masaTeks, namaBulan, tarikhHijri, tarikhTeks } from '../utils/dateTime.js';
+import { hariTeks, kiraJam, masaTeks, namaBulan, tarikhHijri, tarikhTeks } from '../utils/dateTime.js';
 import { $, esc, jamTeks, jumlah, namaSurat, pecah, rm } from '../utils/format.js';
 
 const KEPALA = `<div class="kepala"><img src="assets/logo.png" alt=""><div>
@@ -151,32 +151,10 @@ export function ringkasanHTML() {
   </div>`).join('');
 }
 
-export function suratHTML() {
-  const jenis = state.jenisAdmin;
-  const t = TEKS[jenis];
-  const ttd = penandatangan(jenis);
-  const ada = senaraiBayaran(jenis);
-  const kini = new Date();
-  const bln = namaBulan(state.bulan).toUpperCase();
-  const kadar = state.kadarSejam;
-  const jumlahRM = jumlahSemua(ada, jenis);
-  const ribu = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const MTAQ = 'Maahad Tahfiz Al-Quran Wal Qiraat,<br>16600 Pulai Chondong,<br>Kelantan.';
-  const halaman = pecah(ada, BARIS_PENERIMA);
-  const lampiran = halaman.map((h, hi) => `<div class="halaman surat">
-    <div class="tajuk" style="font-size:14pt;margin-top:6mm">${t.tajuk}<br>BULAN ${bln}</div>
-    <table class="penerima"><thead><tr><th style="width:6%">BIL</th><th>NAMA</th><th style="width:${jenis === 'tambahan' ? 34 : 25}%">KEKERAPAN</th><th style="width:19%">JUMLAH (RM)</th></tr></thead>
-    <tbody>${Array.from({ length: halaman.length > 1 ? h.length : Math.max(23 - h.filter(x => x.lain || x.g.nama.length > 30).length, h.length) }, (_, i) => {
-      const x = h[i];
-      const j = x && jumlah(x.senarai);
-      const lain = x?.lain ? `<span class="lain">+ RM${rm(x.lain)} (lain)</span>` : '';
-      return `<tr><td>${hi * BARIS_PENERIMA + i + 1}</td><td class="catatan">${x ? esc(namaSurat(x.g.nama)) : ''}</td>
-        <td>${x ? `<div class="kekerapan"><span>${jamTeks(j)} Jam</span><span>x</span><span>RM${kadar}</span>${lain}</div>` : ''}</td><td>${x ? ribu(jumlahBayaran(x.g.id, x.senarai, jenis)) : ''}</td></tr>`;
-    }).join('')}
-    ${hi < halaman.length - 1 ? '</tbody></table><p style="text-align:right"><i>bersambung...</i></p>' : `<tr><td colspan="3"><b>Jumlah</b></td><td><b>${ribu(jumlahRM)}</b></td></tr></tbody></table>
-    <p>Jumlah imbuhan bagi setiap jam bertugas ialah sebanyak RM${rm(kadar)} ***</p>`}
-  </div>`).join('');
+const MTAQ = 'Maahad Tahfiz Al-Quran Wal Qiraat,<br>16600 Pulai Chondong,<br>Kelantan.';
 
+function mukaSurat(t, ttd, bln, jumlahRM) {
+  const kini = new Date();
   return `<div class="halaman surat">
     <p>${t.kepala},<br>${MTAQ}</p><hr>
     <div class="alamat"><p>Ke majlis,<br><br>YBrs Pengetua,<br>${MTAQ}</p>
@@ -194,15 +172,95 @@ export function suratHTML() {
     <p><b><i>“SEMOGA ALLAH MELINDUNGI TUANKU DUNIA DAN AKHIRAT”</i></b></p>
     <p>Saya Yang Menjalankan Amanah,</p>
     <p style="margin-top:18mm"><b>(${ttd.nama ? esc(ttd.nama.toUpperCase()) : '.'.repeat(50)})</b><br>${esc(ttd.jawatan)},<br>Maahad Tahfiz Al-Quran Wal Qiraat</p>
-  </div>
-  ${lampiran}`;
+  </div>`;
+}
+
+export function suratHTML() {
+  const jenis = state.jenisAdmin;
+  const t = TEKS[jenis];
+  const ttd = penandatangan(jenis);
+  const ada = senaraiBayaran(jenis);
+  const bln = namaBulan(state.bulan).toUpperCase();
+  const kadar = state.kadarSejam;
+  const jumlahRM = jumlahSemua(ada, jenis);
+  const ribu = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const halaman = pecah(ada, BARIS_PENERIMA);
+  const lampiran = halaman.map((h, hi) => `<div class="halaman surat">
+    <div class="tajuk" style="font-size:14pt;margin-top:6mm">${t.tajuk}<br>BULAN ${bln}</div>
+    <table class="penerima"><thead><tr><th style="width:6%">BIL</th><th>NAMA</th><th style="width:${jenis === 'tambahan' ? 34 : 25}%">KEKERAPAN</th><th style="width:19%">JUMLAH (RM)</th></tr></thead>
+    <tbody>${Array.from({ length: halaman.length > 1 ? h.length : Math.max(23 - h.filter(x => x.lain || x.g.nama.length > 30).length, h.length) }, (_, i) => {
+      const x = h[i];
+      const j = x && jumlah(x.senarai);
+      const lain = x?.lain ? `<span class="lain">+ RM${rm(x.lain)} (lain)</span>` : '';
+      return `<tr><td>${hi * BARIS_PENERIMA + i + 1}</td><td class="catatan">${x ? esc(namaSurat(x.g.nama)) : ''}</td>
+        <td>${x ? `<div class="kekerapan"><span>${jamTeks(j)} Jam</span><span>x</span><span>RM${kadar}</span>${lain}</div>` : ''}</td><td>${x ? ribu(jumlahBayaran(x.g.id, x.senarai, jenis)) : ''}</td></tr>`;
+    }).join('')}
+    ${hi < halaman.length - 1 ? '</tbody></table><p style="text-align:right"><i>bersambung...</i></p>' : `<tr><td colspan="3"><b>Jumlah</b></td><td><b>${ribu(jumlahRM)}</b></td></tr></tbody></table>
+    <p>Jumlah imbuhan bagi setiap jam bertugas ialah sebanyak RM${rm(kadar)} ***</p>`}
+  </div>`).join('');
+
+  return mukaSurat(t, ttd, bln, jumlahRM) + lampiran;
+}
+
+// ---- Klaim syahadah: jadual A4 mendatar (satu muka) dan surat permohonan ----
+export const syahadahBulan = () =>
+  state.syahadah
+    .filter(x => x.tarikh.startsWith(state.bulan))
+    .sort((a, b) => (a.tarikh + a.mula).localeCompare(b.tarikh + b.mula));
+
+const jamSyahadah = x => kiraJam(x.mula, x.tamat);
+// Waktu PDP: RM10 sejuzuk; luar PDP: RM30 sejam
+export const imbuhanSyahadah = x => (x.jenis === 'luar' ? jamSyahadah(x) * state.kadarSejam : Number(x.kategori) * state.kadarJuzuk);
+export const formulaSyahadah = x =>
+  x.jenis === 'luar' ? `RM ${state.kadarSejam} × ${jamTeks(jamSyahadah(x))}` : `RM ${state.kadarJuzuk} × ${x.kategori}`;
+
+// Jumlah mengikut panel penilai, dengan pecahan jika bertugas lebih sekali
+const ringkasSyahadah = senarai => {
+  const kumpul = new Map();
+  senarai.forEach(x => kumpul.set(x.guru, [...(kumpul.get(x.guru) || []), imbuhanSyahadah(x)]));
+  return [...kumpul].sort((a, b) => a[0].localeCompare(b[0], 'ms')).map(([guru, v]) => ({ guru, v, jumlah: v.reduce((s, n) => s + n, 0) }));
+};
+const jumlahSyahadah = senarai => senarai.reduce((s, x) => s + imbuhanSyahadah(x), 0);
+
+export function syahadahHTML() {
+  const senarai = syahadahBulan();
+  const halaman = pecah(senarai, BARIS_SYAHADAH);
+  const jumlahRM = jumlahSyahadah(senarai);
+  return halaman.map((h, hi) => {
+    const akhir = hi === halaman.length - 1;
+    return `<div class="halaman mendatar syahadah">
+    <div class="tajuk">JADUAL BACAAN SYAHADAH MTAQ BULAN ${namaBulan(state.bulan).toUpperCase()}</div>
+    <table><thead><tr><th style="width:4%">BIL</th><th style="width:21%">NAMA PELAJAR</th><th style="width:8%">KATEGORI</th><th style="width:11%">GURU SYAHADAH</th><th style="width:13%">MUKA SURAT</th><th style="width:13%">WAKTU BACAAN</th><th style="width:10%">TARIKH BACAAN</th><th style="width:11%">IMBUHAN</th><th>JUMLAH</th></tr></thead>
+    <tbody>${h.map((x, i) => `<tr><td>${hi * BARIS_SYAHADAH + i + 1}</td><td class="catatan">${esc(x.pelajar)}</td><td>${esc(x.kategori)}</td><td>${esc(x.guru)}</td>
+      <td>${esc(x.muka).replace(' (', '<br>(')}</td><td>${masaTeks(x.mula)} –<br>${masaTeks(x.tamat)}</td><td>${tarikhTeks(x.tarikh)}</td><td>${formulaSyahadah(x)}</td><td>RM${rm(imbuhanSyahadah(x))}</td></tr>`).join('')}
+    ${akhir ? `<tr class="jumlah"><td colspan="8"><b>JUMLAH</b></td><td><b>RM${rm(jumlahRM)}</b></td></tr>` : ''}</tbody></table>
+    ${!akhir ? '<p style="text-align:right"><i>bersambung...</i></p>' : `<div class="syahadah-bawah">
+      <div class="catatan-syahadah"><b>CATATAN;</b><br>1. BAYARAN WAKTU PDP 1 JUZUK = RM ${state.kadarJuzuk}<br>2. BAYARAN LUAR PDP 1 JAM = RM ${state.kadarSejam}</div>
+      <div class="ringkas-syahadah"><b>CLAIM BULAN ${BULAN[state.bulan.slice(5) - 1].toUpperCase()} (GURU):</b>
+        ${ringkasSyahadah(senarai).map(g => `<div><span>${esc(g.guru)}</span><span>${g.v.length > 1 ? g.v.map(rm).join(' + ') + ' = ' : ''}RM ${rm(g.jumlah)}</span></div>`).join('')}
+        <div class="jum-akhir"><span>JUMLAH</span><span>RM ${rm(jumlahRM)}</span></div></div></div>`}
+  </div>`;
+  }).join('');
+}
+
+export function suratSyahadahHTML() {
+  const senarai = syahadahBulan();
+  const tahun = state.bulan.slice(0, 4);
+  const t = {
+    kepala: 'Panitia Al-Quran',
+    perkara: 'PANEL PENILAI UJIAN SYAHADAH',
+    makluman: `Untuk makluman pihak tuan bahawa Unit Al-Quran dan Qiraat MTAQWQ telah menyusun jadual bertugas bagi guru Al-Quran yang terpilih untuk memantau Ujian Syahadah 5 juz, 10 juz dan 20 juz bagi melayakkan pelajar mendapat sijil penghargaan di majlis graduasi YIK ${tahun}.`,
+    bertugas: 'yang bertugas ujian syahadah sebagaimana senarai yang dilampirkan',
+  };
+  return mukaSurat(t, penandatangan('quran'), namaBulan(state.bulan).toUpperCase(), jumlahSyahadah(senarai)) + syahadahHTML();
 }
 
 export function skalaBorang() {
-  for (const kotak of [$('borang'), $('borangAdmin')]) {
+  for (const kotak of [$('borang'), $('borangAdmin'), $('borangSyahadah')]) {
     const lebar = kotak.clientWidth - 16;
     if (lebar <= 0) continue;
-    const z = Math.min(1, lebar / (210 * 96 / 25.4));
-    kotak.querySelectorAll('.halaman').forEach(h => { h.style.zoom = z; });
+    kotak.querySelectorAll('.halaman').forEach(h => {
+      h.style.zoom = Math.min(1, lebar / ((h.classList.contains('mendatar') ? 297 : 210) * 96 / 25.4));
+    });
   }
 }

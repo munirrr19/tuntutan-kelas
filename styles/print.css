@@ -1,6 +1,6 @@
 /* Borang: susunan meniru borang kertas, A4 (TIDAK DIUBAH untuk cetakan) */
 .pratonton { overflow-x: auto; background: #e5e7eb; padding: 12px; border-radius: 12px; }
-#borang, #borangAdmin { padding: 8px; }
+#borang, #borangAdmin, #borangSyahadah { padding: 8px; }
 .halaman { width: 210mm; min-height: 297mm; background: #fff; color: #000; padding: 9mm 14mm; margin: 0 auto 12px; font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; }
 .kepala { display: flex; align-items: center; gap: 14px; }
 .kepala img { width: 18mm; }
@@ -44,14 +44,28 @@
 .tandatangan .penuh { grid-column: 1 / -1; }
 .tandatangan .ruang { height: 8mm; }
 
+/* Jadual syahadah: A4 mendatar, jadual dan ringkasan guru dalam satu muka */
+.halaman.mendatar { width: 297mm; min-height: 210mm; padding: 9mm 12mm; line-height: 1.25; }
+.syahadah .tajuk { font-size: 15pt; margin: 0 0 4mm; text-decoration: underline; }
+.halaman.syahadah table { margin-top: 0; }
+.halaman.syahadah th, .halaman.syahadah td { height: 8mm; font-size: 10pt; padding: 0.5mm 1.5mm; line-height: 1.15; }
+.halaman.syahadah th { height: 7mm; }
+.syahadah tr.jumlah td { height: 7mm; text-align: right; }
+.syahadah tr.jumlah td:last-child { text-align: center; }
+.syahadah-bawah { display: grid; grid-template-columns: 1fr 105mm; gap: 8mm; margin-top: 4mm; font-size: 10pt; align-items: start; }
+.ringkas-syahadah > div { display: flex; justify-content: space-between; gap: 6mm; margin-top: 0.8mm; }
+.ringkas-syahadah .jum-akhir { border-top: 1px solid #000; padding-top: 1mm; font-weight: 700; }
+
 @media print {
   @page { size: A4; margin: 0; }
+  @page mendatar { size: A4 landscape; margin: 0; }
+  .halaman.mendatar { page: mendatar; height: 209mm; }
   body { background: #fff; }
   header, nav, .tiada-cetak, .mesej, .modal-latar { display: none !important; }
   main { max-width: none; padding: 0 !important; }
   section:not(.aktif) { display: none !important; }
   section.aktif { display: block !important; max-width: none !important; }
-  .pratonton, #borang, #borangAdmin { background: none; padding: 0; overflow: visible; }
+  .pratonton, #borang, #borangAdmin, #borangSyahadah { background: none; padding: 0; overflow: visible; }
   .halaman { margin: 0; page-break-after: always; zoom: 1 !important; min-height: 0; height: 296mm; overflow: hidden; }
   .halaman:last-child { page-break-after: auto; }
   .halaman.tambahan { min-height: 0; }

@@ -50,6 +50,10 @@
     <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>
     <span>Borang</span>
   </button>
+  <button data-tab="syahadah" id="navSyahadah" hidden>
+    <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 15l-3.5 2 1-4L6 10.2l4-.3L12 6l2 3.9 4 .3-3.5 2.8 1 4z"/><circle cx="12" cy="11" r="9"/></svg>
+    <span>Syahadah</span>
+  </button>
   <button data-tab="tetapan">
     <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     <span>Tetapan</span>
@@ -58,7 +62,15 @@
     <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
     <span>Admin</span>
   </button>
+  <button type="button" id="navLagi" aria-haspopup="true" aria-expanded="false">
+    <svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+    <span>Lagi</span>
+  </button>
 </nav>
+<div class="menu-lagi tiada-cetak" id="menuLagi" hidden>
+  <button type="button" data-tab="syahadah">Syahadah</button>
+  <button type="button" data-tab="tetapan">Tetapan</button>
+</div>
 
 <main>
   <div class="banner-ujian tiada-cetak" id="bannerUjian" hidden>LAMAN UJIAN – guna data rekaan sahaja</div>
@@ -234,6 +246,35 @@
     </div>
   </section>
 
+  <section id="tab-syahadah">
+    <h2 class="sr-only">Syahadah</h2>
+    <div class="bulan tiada-cetak" data-month-picker></div>
+    <form class="kad tiada-cetak" id="fSyahadah">
+      <b id="tajukSyahadah">Tambah bacaan syahadah</b>
+      <label for="syPelajar">Nama pelajar</label><input id="syPelajar" class="huruf-besar" maxlength="80" required>
+      <div class="dua">
+        <div><label for="syKategori">Kategori</label><select id="syKategori"><option value="5">5 juz</option><option value="10">10 juz</option><option value="20">20 juz</option></select></div>
+        <div><label for="syGuru">Guru syahadah</label><input id="syGuru" class="huruf-besar" maxlength="40" list="syGuruSenarai" placeholder="US ..." required><datalist id="syGuruSenarai"></datalist></div>
+      </div>
+      <label for="syMuka">Muka surat</label><input id="syMuka" maxlength="40" required>
+      <label for="syTarikh">Tarikh bacaan</label><input id="syTarikh" type="date" required>
+      <div class="dua">
+        <div><label for="syMula">Mula</label><select id="syMula"></select></div>
+        <div><label for="syTamat">Tamat</label><select id="syTamat"></select></div>
+      </div>
+      <label for="syJenis">Bayaran</label>
+      <select id="syJenis"><option value="pdp">Waktu PDP (sejuzuk)</option><option value="luar">Luar PDP (sejam)</option></select>
+      <div class="label-petunjuk" id="syKira" style="margin:6px 0 0"></div>
+      <button type="submit" class="btn utama penuh" id="syHantar">Simpan</button>
+      <button type="button" class="btn penuh" id="syBatal" hidden>Batal ubah</button>
+    </form>
+    <div class="kad tiada-cetak" id="senaraiSyahadah"></div>
+    <div class="pantas tiada-cetak" style="margin:0 0 12px">
+      <button type="button" class="btn" id="btnJadualSyahadah">Jadual syahadah</button>
+      <button type="button" class="btn" id="btnSuratSyahadah">Surat syahadah (PDF)</button>
+    </div>
+    <div class="pratonton" id="borangSyahadah"></div>
+  </section>
   <section id="tab-admin">
     <h2 class="sr-only">Admin</h2>
     <div class="pilih-jenis tiada-cetak" id="pilihJenisAdmin" role="group" aria-label="Bahagian" hidden></div>

@@ -9,6 +9,7 @@ const TETAPAN = 'Tetapan';
 const SELESAI = 'Selesai'; // bulan yang guru tanda siap untuk dituntut, berasingan ikut jenis
 const LAIN = 'Lain'; // tuntutan lain kelas tambahan: satu baris bagi setiap guru setiap bulan
 const LANTIKAN = 'Lantikan'; // S/U (PIC) ikut tahun dan jenis
+const SYAHADAH = 'Syahadah'; // klaim panel penilai ujian syahadah (5/10/20 juz)
 // Lajur baharu sentiasa ditambah di hujung supaya data lama kekal betul (jenis kosong = quran)
 const LAJUR = ['id', 'tarikh', 'tingkatan', 'mula', 'tamat', 'jam', 'catatan', 'guru', 'jenis', 'kategori', 'subjek'];
 const LAJUR_GURU = ['id', 'nama', 'kp', 'telefon', 'token', 'admin', 'link', 'peranan', 'status', 'pin'];
@@ -16,7 +17,10 @@ const LAJUR_HELAI = {
   Selesai: ['guru', 'bulan', 'masa', 'jenis'],
   Lain: ['guru', 'bulan', 'keterangan', 'rm'],
   Lantikan: ['tahun', 'jenis', 'guru'],
+  // Klaim syahadah: jenis = pdp (RM10 sejuzuk) atau luar (RM30 sejam); guru ialah nama panel penilai
+  Syahadah: ['id', 'tarikh', 'pelajar', 'kategori', 'guru', 'muka', 'mula', 'tamat', 'jenis'],
 };
+const KATEGORI_SYAHADAH = ['5', '10', '20'];
 const JENIS = ['quran', 'tambahan'];
 const KATEGORI = ['STAM/STTQ', 'SPM', 'SMTQ', 'Men. Ren'];
 const STATUS = ['baru', 'sah', 'tangguh', 'sekat'];
@@ -321,6 +325,15 @@ function doGet(e) {
       }).filter(p => guru.utama || p.id === guru.id ||
         guru.urus.some(j => p.peranan.indexOf(j) >= 0) || entri.some(x => x.guru === p.id));
     }
+    // Klaim syahadah: admin Al-Quran sahaja
+    if (guru.urus.indexOf('quran') >= 0) {
+      res.kadarJuzuk = Number(t.kadar_juzuk) || 10;
+      res.syahadah = barisHelai_(SYAHADAH).filter(r => r[0] && String(r[1]).startsWith(tahun)).map(r => {
+        const o = {};
+        LAJUR_HELAI.Syahadah.forEach((k, i) => o[k] = String(r[i] == null ? '' : r[i]));
+        return o;
+      });
+    }
     if (guru.utama) {
       res.lantikan = barisHelai_(LANTIKAN).filter(r => r[0])
         .map(r => ({ tahun: String(r[0]), jenis: String(r[1]), guru: String(r[2]) }));
@@ -526,6 +539,36 @@ const TINDAKAN = {
     const i = sh.getDataRange().getValues().findIndex((r, n) => n > 0 && String(r[0]) === String(b.tahun) && String(r[1]) === jenis);
     if (i > 0) sh.getRange(i + 1, 3).setNumberFormat('@').setValue(String(s.data[0]));
     else tambah_(sh, [String(b.tahun), jenis, String(s.data[0])]);
+    return {};
+  },
+
+  // Klaim syahadah: tambah atau ubah (id sama), admin Al-Quran sahaja
+  syahadah(b, guru) {
+    if (guru.urus.indexOf('quran') < 0) throw new Error('Untuk admin Al-Quran sahaja');
+    const x = b.entri || {};
+    const r = {
+      id: teks_(x.id, 60), tarikh: String(x.tarikh), pelajar: teks_(x.pelajar, 80).toUpperCase(),
+      kategori: String(x.kategori), guru: teks_(x.guru, 40).toUpperCase(), muka: teks_(x.muka, 40),
+      mula: teks_(x.mula, 5), tamat: teks_(x.tamat, 5), jenis: String(x.jenis),
+    };
+    if (!r.id || !/^\d{4}-\d{2}-\d{2}$/.test(r.tarikh) || !r.pelajar || !r.guru || !r.muka ||
+      KATEGORI_SYAHADAH.indexOf(r.kategori) < 0 || ['pdp', 'luar'].indexOf(r.jenis) < 0) {
+      throw new Error('Lengkapkan maklumat syahadah');
+    }
+    if (!MASA.test(r.mula) || !MASA.test(r.tamat) || r.tamat <= r.mula) throw new Error('Masa bacaan tidak sah');
+    const sh = helai_(SYAHADAH);
+    const i = sh.getDataRange().getValues().findIndex((v, n) => n > 0 && String(v[0]) === r.id);
+    const nilai = LAJUR_HELAI.Syahadah.map(k => r[k]);
+    if (i > 0) sh.getRange(i + 1, 1, 1, nilai.length).setNumberFormat('@').setValues([nilai]);
+    else tambah_(sh, nilai);
+    return {};
+  },
+
+  padamSyahadah(b, guru) {
+    if (guru.urus.indexOf('quran') < 0) throw new Error('Untuk admin Al-Quran sahaja');
+    const sh = helai_(SYAHADAH);
+    const i = sh.getDataRange().getValues().findIndex((v, n) => n > 0 && String(v[0]) === String(b.id));
+    if (i > 0) sh.deleteRow(i + 1);
     return {};
   },
 

@@ -25,6 +25,7 @@ import { initSenaraiPage, lukisSenarai } from './pages/senaraiPage.js';
 import { initBorangPage, lukisBorang } from './pages/borangPage.js';
 import { initTetapanPage, isiTetapan } from './pages/tetapanPage.js';
 import { cetakGuru, initAdminPage, kemasJadual, lukisAdmin } from './pages/adminPage.js';
+import { initSyahadahPage, lukisSyahadah } from './pages/syahadahPage.js';
 
 // Jenis kelas yang dipaparkan: peranan guru, ditambah jenis yang ada rekod lama (selepas peranan dibuang)
 function jenisGuru() {
@@ -39,7 +40,7 @@ function lukisPilihJenis() {
   // Sebelum profil dimuat, kekalkan pilihan terakhir
   if (state.guru.id && !senarai.includes(state.jenis)) state.jenis = senarai[0];
   const aktif = document.querySelector('section.aktif')?.id;
-  $('pilihJenis').hidden = !token() || senarai.length < 2 || perluLengkap() || ['tab-admin', 'tab-tetapan'].includes(aktif);
+  $('pilihJenis').hidden = !token() || senarai.length < 2 || perluLengkap() || ['tab-admin', 'tab-tetapan', 'tab-syahadah'].includes(aktif);
   $('pilihJenis').innerHTML = senarai
     .map(j => `<button type="button" class="chip${j === state.jenis ? ' aktif' : ''}" aria-pressed="${j === state.jenis}" data-jenis="${j}">${NAMA_JENIS[j]}</button>`)
     .join('');
@@ -61,8 +62,13 @@ function tukarTab(nama) {
     else b.removeAttribute('aria-current');
   });
   document.querySelectorAll('section').forEach(s => s.classList.toggle('aktif', s.id === 'tab-' + nama));
+  const dalamLagi = ['syahadah', 'tetapan'].includes(nama);
+  $('navLagi').classList.toggle('aktif', dalamLagi);
+  $('menuLagi').hidden = true;
+  $('navLagi').setAttribute('aria-expanded', 'false');
+  $('menuLagi').querySelectorAll('button').forEach(b => b.classList.toggle('aktif', b.dataset.tab === nama));
   lukisPilihJenis();
-  if (nama === 'borang' || nama === 'admin') skalaBorang();
+  if (['borang', 'admin', 'syahadah'].includes(nama)) skalaBorang();
   localStorage.setItem('tabAkhir', nama);
 }
 
@@ -92,6 +98,7 @@ function lukis() {
   lukisSenarai();
   lukisBorang();
   if (state.guru.admin) lukisAdmin();
+  lukisSyahadah();
   kemasRingkas();
   skalaBorang();
 }
@@ -115,6 +122,8 @@ function gunaData(d) {
   state.semuaGuru = d.semuaGuru || [];
   state.selesai = (d.selesai || []).map(berjenis);
   state.lain = d.lain || [];
+  state.syahadah = d.syahadah || [];
+  state.kadarJuzuk = d.kadarJuzuk || 10;
   state.ttd = d.ttd || {};
   state.lantikan = d.lantikan || [];
   state.ralatAkaun = '';
@@ -192,9 +201,16 @@ function mula() {
 
   $('btnJadual').onclick = bukaJadual;
   $('syncPill').onclick = () => hantar(lukis);
-  document.querySelectorAll('nav button').forEach(b => {
+  document.querySelectorAll('nav button[data-tab], #menuLagi button').forEach(b => {
     b.onclick = () => tukarTab(b.dataset.tab);
   });
+  $('navLagi').onclick = e => {
+    e.stopPropagation();
+    const buka = $('menuLagi').hidden;
+    $('menuLagi').hidden = !buka;
+    $('navLagi').setAttribute('aria-expanded', String(buka));
+  };
+  document.addEventListener('click', () => { $('menuLagi').hidden = true; $('navLagi').setAttribute('aria-expanded', 'false'); });
 
   initMonthPickers(tukarBulan);
   // iOS: butang Cetak menjadi Kongsi PDF
@@ -212,6 +228,7 @@ function mula() {
   initBorangPage({ onRender: lukis });
   initTetapanPage({ onRender: lukis, onMuat: muat });
   initAdminPage({ onMuat: muat });
+  initSyahadahPage();
   initAkaunPage({ onRender: lukis, onMuat: muat });
   $('pilihJenis').onclick = e => {
     const btn = e.target.closest('[data-jenis]');
@@ -220,6 +237,7 @@ function mula() {
 
   new ResizeObserver(skalaBorang).observe($('borang'));
   new ResizeObserver(skalaBorang).observe($('borangAdmin'));
+  new ResizeObserver(skalaBorang).observe($('borangSyahadah'));
 
   addEventListener('online', () => { kemasSync(); hantar(lukis); });
   addEventListener('offline', kemasSync);

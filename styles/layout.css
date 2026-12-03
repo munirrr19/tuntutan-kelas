@@ -74,6 +74,7 @@ nav button svg { width: 20px; height: 20px; flex: none; }
 nav button.aktif { color: var(--hijau); border-bottom-color: var(--hijau); font-weight: 600; }
 nav button[hidden], nav[hidden] { display: none; }
 
+#navLagi, .menu-lagi { display: none; }
 @media (min-width: 768px) {
   nav { justify-content: center; gap: 4px; padding: 0 16px; }
   nav button { flex: 0 1 160px; }
@@ -103,6 +104,16 @@ nav button[hidden], nav[hidden] { display: none; }
   }
   nav button svg { width: 24px; height: 24px; }
   nav button.aktif { background: var(--hijau-muda); }
+  /* Admin Al-Quran: Syahadah dan Tetapan disimpan di bawah butang Lagi supaya bar bawah tidak sesak */
+  nav.ada-lagi #navLagi { display: flex; }
+  nav.ada-lagi [data-tab="syahadah"], nav.ada-lagi [data-tab="tetapan"] { display: none; }
+  .menu-lagi:not([hidden]) {
+    display: flex; flex-direction: column; position: fixed; z-index: 21; right: var(--r2);
+    bottom: calc(76px + env(safe-area-inset-bottom)); min-width: 160px; padding: var(--r1);
+    background: #fff; border: 1px solid var(--garis); border-radius: var(--jejari-m); box-shadow: 0 6px 24px rgba(0,0,0,.18);
+  }
+  .menu-lagi button { min-height: var(--sentuh); padding: 0 var(--r4); border: 0; border-radius: var(--jejari-s); background: none; font: inherit; font-size: var(--fs-s); font-weight: 600; text-align: left; color: var(--teks-2); cursor: pointer; }
+  .menu-lagi button.aktif { background: var(--hijau-muda); color: var(--hijau-teks); }
   main { padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
 }
 

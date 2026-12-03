@@ -17,7 +17,8 @@ const CDN = {
   html2canvas: 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
   jspdf: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
 };
-const SAIZ_PX = { lebar: 210 * 96 / 25.4, tinggi: 297 * 96 / 25.4 };
+const px = mm => mm * 96 / 25.4;
+const A4 = { tegak: [210, 297], mendatar: [297, 210] };
 
 const muatSkrip = src => new Promise((ok, gagal) => {
   if (document.querySelector(`script[src="${src}"]`)) return ok();
@@ -31,27 +32,32 @@ const muatSkrip = src => new Promise((ok, gagal) => {
 async function janaPdf(html) {
   await Promise.all([muatSkrip(CDN.html2canvas), muatSkrip(CDN.jspdf)]);
   const { jsPDF } = window.jspdf;
-  const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+  let pdf;
 
   // Salin halaman ke bekas luar skrin pada saiz sebenar A4 (tanpa zoom pratonton)
   const bekas = document.createElement('div');
-  bekas.style.cssText = 'position:fixed;left:-10000px;top:0;width:210mm;';
+  bekas.style.cssText = 'position:fixed;left:-10000px;top:0;';
   bekas.innerHTML = html;
   bekas.querySelectorAll('.halaman').forEach(h => {
+    const [l, t] = A4[h.classList.contains('mendatar') ? 'mendatar' : 'tegak'];
     h.style.zoom = '1';
     h.style.margin = '0';
-    h.style.height = '297mm';
+    h.style.height = t + 'mm';
   });
   document.body.appendChild(bekas);
   try {
     const halaman = [...bekas.querySelectorAll('.halaman')];
     for (let i = 0; i < halaman.length; i++) {
+      const arah = halaman[i].classList.contains('mendatar') ? 'mendatar' : 'tegak';
+      const [l, t] = A4[arah];
       const canvas = await window.html2canvas(halaman[i], {
         scale: 2, backgroundColor: '#ffffff', useCORS: true,
-        width: SAIZ_PX.lebar, height: SAIZ_PX.tinggi, windowWidth: SAIZ_PX.lebar,
+        width: px(l), height: px(t), windowWidth: px(l),
       });
-      if (i) pdf.addPage();
-      pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, 297);
+      const orientation = arah === 'mendatar' ? 'landscape' : 'portrait';
+      if (i) pdf.addPage('a4', orientation);
+      else pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation });
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, l, t);
     }
   } finally {
     bekas.remove();
