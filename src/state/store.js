@@ -12,6 +12,7 @@ export const state = {
   intensif: 0,
   syahadah: [],       // admin Al-Quran: klaim panel penilai syahadah
   kadarJuzuk: 10,
+  kadarJuzukLuar: 15,
   lain: [],           // { guru, bulan, keterangan, rm }: tuntutan lain kelas tambahan
   ttd: {},            // admin: penandatangan surat ikut jenis
   lantikan: [],       // admin utama: { tahun, jenis, guru }

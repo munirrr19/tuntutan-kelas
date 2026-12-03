@@ -59,7 +59,7 @@ Nota:
 
 ### Tab Syahadah (admin Al-Quran dan admin utama)
 - Buka tab **Syahadah** (telefon: butang **Lagi**, kemudian Syahadah). Pilih bulan di atas, isi nama pelajar, kategori (5/10/20 juz), guru syahadah, muka surat, tarikh, masa dan jenis bayaran, kemudian **Simpan**. Bacaan boleh diubah atau dipadam dalam senarai di bawahnya.
-- **Waktu PDP:** RM10 × bilangan juz. **Luar PDP:** RM30 × jam. Kadar juzuk boleh ditukar dengan kunci `kadar_juzuk` dalam tab Tetapan.
+- **Waktu PDP:** RM10 × bilangan juz. **Luar PDP:** RM15 × bilangan juz (masa tidak mempengaruhi bayaran). Kadar boleh ditukar dengan kunci `kadar_juzuk` dan `kadar_juzuk_luar` dalam tab Tetapan.
 - **Jadual syahadah:** satu muka A4 mendatar dengan catatan dan ringkasan jumlah setiap guru. **Surat syahadah (PDF):** surat permohonan kepada Pengetua (ditandatangani Penolong Kanan Al-Quran seperti surat Al-Quran) dan jadual sebagai lampiran.
 
 ## Aliran hujung bulan

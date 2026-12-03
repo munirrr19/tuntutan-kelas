@@ -1,6 +1,6 @@
 import { BARIS_PENERIMA, BARIS_SEHALAMAN, BARIS_SYAHADAH, BULAN, KATEGORI } from '../config/appConfig.js';
 import { state } from '../state/store.js';
-import { hariTeks, kiraJam, masaTeks, namaBulan, tarikhHijri, tarikhTeks } from '../utils/dateTime.js';
+import { hariTeks, masaTeks, namaBulan, tarikhHijri, tarikhTeks } from '../utils/dateTime.js';
 import { $, esc, jamTeks, jumlah, namaSurat, pecah, rm } from '../utils/format.js';
 
 const KEPALA = `<div class="kepala"><img src="assets/logo.png" alt=""><div>
@@ -208,11 +208,10 @@ export const syahadahBulan = () =>
     .filter(x => x.tarikh.startsWith(state.bulan))
     .sort((a, b) => (a.tarikh + a.mula).localeCompare(b.tarikh + b.mula));
 
-const jamSyahadah = x => kiraJam(x.mula, x.tamat);
-// Waktu PDP: RM10 sejuzuk; luar PDP: RM30 sejam
-export const imbuhanSyahadah = x => (x.jenis === 'luar' ? jamSyahadah(x) * state.kadarSejam : Number(x.kategori) * state.kadarJuzuk);
-export const formulaSyahadah = x =>
-  x.jenis === 'luar' ? `RM ${state.kadarSejam} × ${jamTeks(jamSyahadah(x))}` : `RM ${state.kadarJuzuk} × ${x.kategori}`;
+// Waktu PDP: RM10 sejuzuk; luar PDP: RM15 sejuzuk
+const kadarSyahadah = x => (x.jenis === 'luar' ? state.kadarJuzukLuar : state.kadarJuzuk);
+export const imbuhanSyahadah = x => Number(x.kategori) * kadarSyahadah(x);
+export const formulaSyahadah = x => `RM ${kadarSyahadah(x)} × ${x.kategori}`;
 
 // Jumlah mengikut panel penilai, dengan pecahan jika bertugas lebih sekali
 const ringkasSyahadah = senarai => {
@@ -235,7 +234,7 @@ export function syahadahHTML() {
       <td>${esc(x.muka).replace(' (', '<br>(')}</td><td>${masaTeks(x.mula)} –<br>${masaTeks(x.tamat)}</td><td>${tarikhTeks(x.tarikh)}</td><td>${formulaSyahadah(x)}</td><td>RM${rm(imbuhanSyahadah(x))}</td></tr>`).join('')}
     ${akhir ? `<tr class="jumlah"><td colspan="8"><b>JUMLAH</b></td><td><b>RM${rm(jumlahRM)}</b></td></tr>` : ''}</tbody></table>
     ${!akhir ? '<p style="text-align:right"><i>bersambung...</i></p>' : `<div class="syahadah-bawah">
-      <div class="catatan-syahadah"><b>CATATAN;</b><br>1. BAYARAN WAKTU PDP 1 JUZUK = RM ${state.kadarJuzuk}<br>2. BAYARAN LUAR PDP 1 JAM = RM ${state.kadarSejam}</div>
+      <div class="catatan-syahadah"><b>CATATAN;</b><br>1. BAYARAN WAKTU PDP 1 JUZUK = RM ${state.kadarJuzuk}<br>2. BAYARAN LUAR PDP 1 JUZUK = RM ${state.kadarJuzukLuar}</div>
       <div class="ringkas-syahadah"><b>CLAIM BULAN ${BULAN[state.bulan.slice(5) - 1].toUpperCase()} (GURU):</b>
         ${ringkasSyahadah(senarai).map(g => `<div><span>${esc(g.guru)}</span><span>${g.v.length > 1 ? g.v.map(rm).join(' + ') + ' = ' : ''}RM ${rm(g.jumlah)}</span></div>`).join('')}
         <div class="jum-akhir"><span>JUMLAH</span><span>RM ${rm(jumlahRM)}</span></div></div></div>`}

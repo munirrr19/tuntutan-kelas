@@ -328,6 +328,7 @@ function doGet(e) {
     // Klaim syahadah: admin Al-Quran sahaja
     if (guru.urus.indexOf('quran') >= 0) {
       res.kadarJuzuk = Number(t.kadar_juzuk) || 10;
+      res.kadarJuzukLuar = Number(t.kadar_juzuk_luar) || 15;
       res.syahadah = barisHelai_(SYAHADAH).filter(r => r[0] && String(r[1]).startsWith(tahun)).map(r => {
         const o = {};
         LAJUR_HELAI.Syahadah.forEach((k, i) => o[k] = String(r[i] == null ? '' : r[i]));

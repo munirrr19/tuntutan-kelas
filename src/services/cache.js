@@ -21,9 +21,9 @@ export function tulisCache(tahun, d) {
  */
 export function kemasCacheDariState() {
   if (!token() || !state.guru.id) return;
-  const { guru, intensif, entri, semuaGuru, selesai, jadual, lain, ttd, lantikan, syahadah, kadarJuzuk } = state;
+  const { guru, intensif, entri, semuaGuru, selesai, jadual, lain, ttd, lantikan, syahadah, kadarJuzuk, kadarJuzukLuar } = state;
   tulisCache(state.tahunDimuat, {
-    ok: true, guru, kadar: state.kadarSejam, intensif, entri, semuaGuru, selesai, jadual, lain, ttd, lantikan, syahadah, kadarJuzuk,
+    ok: true, guru, kadar: state.kadarSejam, intensif, entri, semuaGuru, selesai, jadual, lain, ttd, lantikan, syahadah, kadarJuzuk, kadarJuzukLuar,
   });
 }
 

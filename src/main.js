@@ -124,6 +124,7 @@ function gunaData(d) {
   state.lain = d.lain || [];
   state.syahadah = d.syahadah || [];
   state.kadarJuzuk = d.kadarJuzuk || 10;
+  state.kadarJuzukLuar = d.kadarJuzukLuar || 15;
   state.ttd = d.ttd || {};
   state.lantikan = d.lantikan || [];
   state.ralatAkaun = '';
