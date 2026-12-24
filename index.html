@@ -12,8 +12,8 @@
 <meta name="theme-color" content="#0f6b4f">
 <meta name="apple-mobile-web-app-title" content="eTuntutan MTAQ">
 <link rel="stylesheet" href="styles/tokens.css?v=20261224e">
-<link rel="stylesheet" href="styles/layout.css?v=20261224e">
-<link rel="stylesheet" href="styles/components.css?v=20261224e">
+<link rel="stylesheet" href="styles/layout.css?v=20261225a">
+<link rel="stylesheet" href="styles/components.css?v=20261225a">
 <link rel="stylesheet" href="styles/print.css?v=20261224e">
 </head>
 <body>
@@ -312,6 +312,10 @@
         <button type="button" class="btn" id="btnSuratClaim">Surat tuntutan</button>
       </div>
     </div>
+    <div class="kad tiada-cetak" id="kadJadual">
+      <div><b>Jadual kelas bulanan</b><div class="label-petunjuk" id="statusJadual"></div></div>
+      <label class="btn">Muat naik<span class="sr-only"> jadual kelas</span><input type="file" id="inputJadual" class="sr-only" accept="image/*,application/pdf"></label>
+    </div>
     <div class="kad tiada-cetak" id="ringkasAdmin"></div>
     <details class="tetapan-admin tiada-cetak" id="kadGuru" hidden><summary>Akaun guru<span class="lencana lencana-kuning" id="kiraanBaru" hidden></span></summary>
     <div class="kad">
@@ -320,11 +324,6 @@
     </div>
     </details>
     <details class="tetapan-admin tiada-cetak"><summary>Tetapan admin</summary>
-    <div class="kad tiada-cetak" id="kadJadual">
-      <b>Jadual kelas bulanan</b>
-      <div class="label-petunjuk" id="statusJadual" style="margin:4px 0 10px"></div>
-      <label class="btn" style="margin:0">Muat naik jadual baharu<input type="file" id="inputJadual" class="sr-only" accept="image/*,application/pdf"></label>
-    </div>
     <form class="kad tiada-cetak" id="fTtd">
       <b>Penandatangan surat tuntutan</b>
       <label for="ttdNama">Nama</label><input id="ttdNama" maxlength="80">

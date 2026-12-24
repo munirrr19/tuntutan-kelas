@@ -41,7 +41,7 @@ Guru nampak butang **Jadual** (ikon kalendar) di bahagian atas. Apabila ditekan,
 **Untuk SU Quran (setiap bulan):**
 1. Buka pautan peribadi SU (SU mesti sudah dilantik, atau admin utama).
 2. Tekan tab **Admin**.
-3. Buka **Tetapan admin**. Dalam kad **Jadual kelas bulanan**, tekan **Muat naik jadual baharu** dan pilih PDF atau gambar.
+3. Dalam kad **Jadual kelas bulanan**, tekan **Muat naik** dan pilih PDF atau gambar.
 4. Siap. Fail baru menggantikan yang lama serta-merta.
 
 Nota:

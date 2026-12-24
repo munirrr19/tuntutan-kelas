@@ -26,8 +26,8 @@ export function kemasJadual() {
   $('btnJadual').hidden = !state.jadual;
   $('statusJadual').textContent =
     state.jadual
-      ? `Jadual semasa dimuat naik ${tarikhTeks(state.jadual.masa)}. Muat naik PDF atau gambar baharu untuk menggantikannya.`
-      : 'Belum ada jadual. Muat naik PDF atau gambar.';
+      ? `Dimuat naik ${tarikhTeks(state.jadual.masa)}. Fail baharu akan menggantikannya.`
+      : 'Belum ada jadual. PDF atau gambar.';
 }
 
 // Satu guru: jumlah RM terus kelihatan; tekan untuk butang cetak
