@@ -26,6 +26,8 @@ Tarikh, Tingkatan dan masa mula terakhir diingati untuk catatan seterusnya. Sist
 ## Senarai
 Tab **Senarai** memaparkan rekod anda. Rekod boleh diubah atau dipadam selagi bulan itu belum ditandakan SELESAI.
 
+**Belum dihantar:** rekod masih dalam telefon kerana tiada internet. Ia dihantar sendiri apabila talian pulih; jangan log keluar sebelum tanda itu hilang.
+
 **Gagal dihantar:** rekod yang tidak diterima pelayan kekal dalam Senarai bersama sebabnya. Tekan **Ubah** untuk membetulkannya, atau **Buang**. Jika bulan itu sudah SELESAI, buka semula dahulu untuk mengubah.
 
 ## Tetapan

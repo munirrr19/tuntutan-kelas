@@ -70,6 +70,7 @@ function tukarTab(nama) {
   lukisPilihJenis();
   if (['borang', 'admin', 'syahadah'].includes(nama)) skalaBorang();
   localStorage.setItem('tabAkhir', nama);
+  scrollTo(0, 0);
 }
 
 // Selepas refresh, kembali ke tab terakhir (sekali sahaja, dan hanya jika tab itu dibenarkan)
@@ -211,7 +212,13 @@ function mula() {
     $('menuLagi').hidden = !buka;
     $('navLagi').setAttribute('aria-expanded', String(buka));
   };
-  document.addEventListener('click', () => { $('menuLagi').hidden = true; $('navLagi').setAttribute('aria-expanded', 'false'); });
+  const tutupLagi = () => { $('menuLagi').hidden = true; $('navLagi').setAttribute('aria-expanded', 'false'); };
+  document.addEventListener('click', tutupLagi);
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || $('menuLagi').hidden) return;
+    tutupLagi();
+    $('navLagi').focus();
+  });
 
   initMonthPickers(tukarBulan);
   // iOS: butang Cetak menjadi Kongsi PDF

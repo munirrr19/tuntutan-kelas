@@ -3,7 +3,7 @@ import { masaTeks, namaBulan, tarikhTeks, teksSelesai } from '../utils/dateTime.
 import { $, esc, jamTeks, jumlah, rm } from '../utils/format.js';
 import { api, token } from '../services/api.js';
 import { kemasCacheDariState } from '../services/cache.js';
-import { gilir, setGilir } from '../services/syncQueue.js';
+import { gilir, menunggu, setGilir } from '../services/syncQueue.js';
 import { sahkan } from '../components/modal.js';
 import { mesej } from '../components/toast.js';
 import { entriBulan, jumlahBayaran, statusSelesai } from '../components/printTemplates.js';
@@ -14,6 +14,7 @@ export function lukisSenarai() {
   const jumlahJam = jumlah(senarai);
   const s = statusSelesai(state.guru.id);
   const bln = namaBulan(state.bulan);
+  const belum = new Set(menunggu().map(q => q.id));
 
   $('kpiSenarai').innerHTML = `<div class="kpi-kad tabular">
     <div class="kpi-atas"><span>${bln}</span><span class="lencana ${s ? 'lencana-hijau' : 'lencana-draf'}">${s ? 'Selesai' : 'Draf'}</span></div>
@@ -37,7 +38,8 @@ export function lukisSenarai() {
             ${x.subjek ? `<small>${esc(x.subjek)}</small>` : ''}
             <small class="tabular">${masaTeks(x.mula)} – ${masaTeks(x.tamat)}</small>
             <small class="tabular"><b>${jamTeks(x.jam)} jam</b>${x.catatan ? ' · ' + esc(x.catatan) : ''}</small>
-            ${x.gagal ? `<small><span class="lencana lencana-merah">Gagal dihantar</span> ${esc(x.gagal)}</small>` : ''}</div>
+            ${x.gagal ? `<small><span class="lencana lencana-merah">Gagal dihantar</span> ${esc(x.gagal)}</small>` : ''}
+            ${belum.has(x.id) ? '<small><span class="lencana lencana-kuning">Belum dihantar</span></small>' : ''}</div>
             ${s && !x.gagal ? '' : `<div class="item-tindakan">${s ? '' : `<button type="button" class="btn" data-ubah="${esc(x.id)}">Ubah</button>`}
             <button type="button" class="btn bahaya" data-padam="${esc(x.id)}">${x.gagal ? 'Buang' : 'Padam'}</button></div>`}</div>`).join('')
         : `<div class="kosong">Tiada rekod untuk ${bln}.${s ? '' : '<br><button type="button" class="btn" data-catat-bulan>+ Catat kelas</button>'}</div>`);

@@ -1,10 +1,11 @@
 import { state } from '../state/store.js';
 import { $ } from '../utils/format.js';
 
-export function mesej(teks, ralat = false) {
+export function mesej(teks, ralat = false, amaran = false) {
   const m = $('mesej');
   $('mesejTeks').textContent = teks;
   m.classList.toggle('err', ralat);
+  m.classList.toggle('amaran', amaran);
   m.setAttribute('role', ralat ? 'alert' : 'status');
   m.style.display = 'flex';
   clearTimeout(mesej.t);
@@ -31,13 +32,17 @@ export function kemasSync() {
   const q = semua.length - gagal;
   pill.className = 'sync-pill' + (!navigator.onLine || gagal ? ' offline' : (state.menghantar || q || state.menyegar) ? ' sibuk' : '');
   $('syncTeks').textContent = !navigator.onLine
-    ? 'Luar talian'
-    : (state.menghantar || q)
+    ? `Luar talian${q ? ` (${q})` : ''}`
+    : state.menghantar
       ? `Menghantar (${q || 1})`
-      : gagal
-        ? `Gagal dihantar (${gagal})`
-        : state.menyegar
-        ? 'Menyegerakkan...'
-        : 'Disegerakkan';
+      : q
+        ? `${q} belum dihantar`
+        : gagal
+          ? `Gagal dihantar (${gagal})`
+          : state.menyegar
+            ? 'Menyegerakkan...'
+            : 'Disegerakkan';
+  // Teks kelihatan hanya apabila guru perlu tahu; keadaan biasa kekal titik sahaja
+  $('syncTeks').classList.toggle('sr-only', navigator.onLine && !gagal && (state.menghantar || !q));
   pill.title = $('syncTeks').textContent;
 }

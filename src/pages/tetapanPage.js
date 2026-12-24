@@ -9,6 +9,7 @@ import { bacaPeranan, bacaPin, bacaProfil, isiPeranan } from './akaunPage.js';
 function kunciKad(id, terkunci) {
   const kad = $(id);
   kad.querySelectorAll('input, [type=submit]').forEach(el => { el.disabled = terkunci; });
+  kad.querySelector('[type=submit]').hidden = terkunci;
   kad.querySelector('[data-buka-kad]').hidden = !terkunci;
 }
 

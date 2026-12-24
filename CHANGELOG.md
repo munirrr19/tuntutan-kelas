@@ -2,6 +2,12 @@
 
 Butiran penuh: `git log`.
 
+## 2026-12-24
+- Senarai: rekod yang belum sampai ke pelayan ditanda **Belum dihantar**; status luar talian, belum dihantar dan gagal dipaparkan sebagai teks di header.
+- Catat: butang Simpan dilumpuhkan bagi bulan yang sudah SELESAI; tarikh akan datang perlu disahkan sebelum disimpan.
+- Tukar tab atau tekan Ubah sentiasa bermula di atas halaman.
+- Kemasan: jarak label, dialog telefon, kad terkunci di Tetapan, petunjuk BIN/BINTI, menu Lagi ditutup dengan Esc.
+
 ## 2026-12-03
 - Klaim syahadah (admin Al-Quran dan admin utama sahaja): tab baharu **Syahadah** (telefon: di bawah butang Lagi bersama Tetapan). Isi bacaan syahadah, cetak jadual A4 mendatar (jadual, catatan dan ringkasan guru dalam satu muka) dan surat permohonan imbuhan panel penilai. Tab Sheet baharu `Syahadah` dicipta automatik; Code.gs perlu dipasang semula.
 

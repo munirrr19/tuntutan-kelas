@@ -62,15 +62,18 @@ export function kemasMedanJenis() {
   lukisTambahan();
 }
 
+// Bulan bagi tarikh pada borang sudah SELESAI
+const dikunci = () => !!statusSelesai(state.guru.id, $('tarikh').value.slice(0, 7));
+
 export function kemasBannerKunci() {
-  const t = $('tarikh').value;
-  $('bannerKunci').style.display = t && state.guru.id && statusSelesai(state.guru.id, t.slice(0, 7)) ? 'flex' : 'none';
+  $('bannerKunci').style.display = dikunci() ? 'flex' : 'none';
 }
 
 export function paparTarikh() {
   const v = $('tarikh').value;
   $('tarikhPapar').textContent = v ? `${tarikhTeks(v)} (${hariTeks(v)})` : 'Pilih tarikh';
   kemasBannerKunci();
+  kemasRingkas();
 }
 
 function setTamat(minitTambah) {
@@ -103,6 +106,7 @@ export function kemasRingkas() {
 
 // Sebab borang belum boleh disimpan, atau '' jika lengkap
 function apaKurang() {
+  if (dikunci()) return 'Bulan ini telah ditandakan SELESAI. Buka semula di tab Borang.';
   const peranan = state.guru.peranan?.length ? state.guru.peranan : ['quran'];
   if (state.guru.id && !state.idUbah && !peranan.includes(state.jenis)) {
     return `${NAMA_JENIS[state.jenis]} tiada dalam jenis kelas anda. Ubah di Tetapan.`;
@@ -232,8 +236,11 @@ export function initCatatPage(opts) {
       subjek: tambahan ? $('subjek').value.trim() : '',
     };
     r.jam = kiraJam(r.mula, r.tamat);
-    if (statusSelesai(state.guru.id, r.tarikh.slice(0, 7), r.jenis)) {
-      return mesej('Bulan ini telah ditandakan SELESAI. Buka semula di tab Borang.', true);
+    if (
+      r.tarikh > new Date().toLocaleDateString('en-CA') &&
+      !(await sahkan('Tarikh akan datang', `${tarikhTeks(r.tarikh)} (${hariTeks(r.tarikh)}) belum tiba. Simpan juga?`, 'Simpan juga'))
+    ) {
+      return;
     }
     const tindih = state.entri.find(
       x => x.guru === state.guru.id && x.id !== r.id && x.tarikh === r.tarikh && bertindih(x, r)

@@ -30,7 +30,7 @@ export async function hantar(onChange) {
         if (err.kod === 'akaun') return mesej(err.message, true);
         // Gangguan rangkaian atau pelayan: cuba semula, rekod tidak sekali-kali dibuang
         if (err.kod !== 'tolak') {
-          mesej(`${menunggu().length} rekod belum dihantar. ${err.message} Akan dicuba semula.`);
+          mesej(`${menunggu().length} rekod belum dihantar. ${err.message} Akan dicuba semula.`, false, true);
           clearTimeout(hantar.t);
           hantar.t = setTimeout(() => hantar(onChange), 30000);
           return;
