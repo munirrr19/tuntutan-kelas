@@ -10,6 +10,7 @@ Butiran penuh: `git log`.
 - Catat: jumlah RM dan butang Simpan sentiasa kelihatan (telefon); jumlah bulan semasa dipaparkan; masa dan tempoh dipilih melalui chip; tempoh terakhir diingati; tajuk "Mengubah rekod", dan kembali ke Senarai selepas kemas kini atau batal.
 - Senarai: baris padat dengan jumlah RM setiap kelas; tekan baris untuk Ubah atau Padam.
 - Borang: tiga langkah (Semak, Selesai, Cetak); butang cetak berada di langkah 3; pratonton boleh dibesarkan.
+- Borang: catatan dan mata pelajaran yang panjang dicetak dengan huruf kecil, dan baris kosong dikurangkan jika perlu, supaya blok tandatangan tidak terpotong.
 
 ## 2026-12-03
 - Klaim syahadah (admin Al-Quran dan admin utama sahaja): tab baharu **Syahadah** (telefon: di bawah butang Lagi bersama Tetapan). Isi bacaan syahadah, cetak jadual A4 mendatar (jadual, catatan dan ringkasan guru dalam satu muka) dan surat permohonan imbuhan panel penilai. Tab Sheet baharu `Syahadah` dicipta automatik; Code.gs perlu dipasang semula.

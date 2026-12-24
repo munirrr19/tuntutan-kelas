@@ -12,6 +12,8 @@
 .halaman table { width: 100%; border-collapse: collapse; margin-top: 3mm; }
 .halaman th, .halaman td { border: 1px solid #000; padding: 0 2mm; height: 5.8mm; text-align: center; }
 .halaman td.catatan { text-align: left; }
+/* padding bawah: html2canvas (Kongsi PDF) melukis teks sedikit ke bawah */
+.halaman td.panjang, .halaman.tambahan td.panjang { font-size: 7.5pt; line-height: 1; padding-bottom: 0.6mm; overflow-wrap: anywhere; }
 .halaman p { margin: 3mm 0; }
 .kotak { border: 1px solid #000; width: 125mm; padding: 2.5mm 4mm; margin-top: 1mm; line-height: 1.6; }
 .tt { margin-top: 3mm; display: flex; justify-content: space-between; align-items: flex-end; }

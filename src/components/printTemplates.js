@@ -1,7 +1,7 @@
 import { BARIS_PENERIMA, BARIS_SEHALAMAN, BARIS_SYAHADAH, BULAN, KATEGORI } from '../config/appConfig.js';
 import { state } from '../state/store.js';
 import { hariTeks, masaTeks, namaBulan, tarikhHijri, tarikhTeks } from '../utils/dateTime.js';
-import { $, esc, jamTeks, jumlah, namaSurat, pecah, rm } from '../utils/format.js';
+import { $, esc, jamTeks, jumlah, lebarTeks, namaSurat, pecah, pecahBorang, rm } from '../utils/format.js';
 
 const KEPALA = `<div class="kepala"><img src="assets/logo.png" alt=""><div>
       <div class="ar">معهد تحفيظ القرءان والقراءات</div>
@@ -40,9 +40,12 @@ const medanKepala = profil => {
     <div class="medan"><b>NO KAD PENGENALAN :</b><span>${esc(profil.kp)}</span><b>NO TELEFON :</b><span>${esc(profil.telefon)}</span></div>`;
 };
 
+// Teks yang tidak muat sebaris dicetak dengan huruf kecil supaya blok tandatangan kekal dalam muka A4
+const selTeks = (s, had) => `<td${lebarTeks(s) > had ? ' class="panjang"' : ''}>${esc(s)}</td>`;
+
 function quranHTML(profil, senarai) {
   const jumlahJam = jumlah(senarai);
-  const halaman = pecah(senarai, BARIS_SEHALAMAN);
+  const halaman = pecahBorang(senarai, BARIS_SEHALAMAN);
   const selesaiPada = statusSelesai(profil.id, state.bulan, 'quran');
   const kadar = state.kadarSejam;
 
@@ -51,11 +54,11 @@ function quranHTML(profil, senarai) {
     ${medanKepala(profil)}
     <p>Dengan ini, saya menuntut bayaran mengajar kelas Al Quran di Maahad Tahfiz Al Quran Wal Qiraat sebagaimana kenyataan berikut:</p>
     <table><thead><tr><th style="width:6%">BIL</th><th style="width:13%">TARIKH</th><th style="width:11%">HARI</th><th style="width:12%">TINGKATAN</th><th style="width:25%">MASA</th><th style="width:11%">JUMLAH JAM</th><th>CATATAN</th></tr></thead>
-    <tbody>${Array.from({ length: BARIS_SEHALAMAN }, (_, i) => {
-      const x = h[i];
-      const bil = hi * BARIS_SEHALAMAN + i + 1;
+    <tbody>${Array.from({ length: h.baris }, (_, i) => {
+      const x = h.rekod[i];
+      const bil = h.mula + i + 1;
       return x
-        ? `<tr><td>${bil}</td><td>${tarikhTeks(x.tarikh)}</td><td>${hariTeks(x.tarikh)}</td><td>${esc(x.tingkatan)}</td><td>${masaTeks(x.mula)} – ${masaTeks(x.tamat)}</td><td>${jamTeks(x.jam)}</td><td>${esc(x.catatan)}</td></tr>`
+        ? `<tr><td>${bil}</td><td>${tarikhTeks(x.tarikh)}</td><td>${hariTeks(x.tarikh)}</td><td>${esc(x.tingkatan)}</td><td>${masaTeks(x.mula)} – ${masaTeks(x.tamat)}</td><td>${jamTeks(x.jam)}</td>${selTeks(x.catatan, 15.9)}</tr>`
         : `<tr><td>${bil}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
     }).join('')}</tbody></table>
     ${hi < halaman.length - 1 ? '<p style="text-align:right"><i>bersambung...</i></p>' : `
@@ -87,7 +90,7 @@ function tambahanHTML(profil, senarai) {
       const x = h[i];
       const bil = hi * BARIS_SEHALAMAN + i + 1;
       return x
-        ? `<tr><td>${bil}</td><td>${tarikhTeks(x.tarikh)}</td><td>${esc(x.tingkatan.replaceAll(' + ', '+'))}</td><td>${masaTeks(x.mula)} – ${masaTeks(x.tamat)}</td><td>${esc(x.subjek)}</td><td>${jamTeks(x.jam)}</td></tr>`
+        ? `<tr><td>${bil}</td><td>${tarikhTeks(x.tarikh)}</td><td>${esc(x.tingkatan.replaceAll(' + ', '+'))}</td><td>${masaTeks(x.mula)} – ${masaTeks(x.tamat)}</td>${selTeks(x.subjek, 24)}<td>${jamTeks(x.jam)}</td></tr>`
         : `<tr><td>${bil}</td><td></td><td></td><td></td><td></td><td></td></tr>`;
     }).join('')}
     ${akhir ? `<tr><td colspan="5" class="catatan"><b>JUMLAH JAM MENGAJAR</b></td><td><b>${jamTeks(jam)}</b></td></tr>` : ''}</tbody></table>

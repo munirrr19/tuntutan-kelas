@@ -12,7 +12,7 @@ import {
   tarikhTeks,
   teksSelesai,
 } from '../src/utils/dateTime.js';
-import { esc, jamTeks, jumlah, namaSurat, pecah, rm } from '../src/utils/format.js';
+import { esc, jamTeks, jumlah, namaSurat, pecah, pecahBorang, rm } from '../src/utils/format.js';
 
 test('kiraJam dan pemformatan masa berfungsi tepat', () => {
   assert.equal(minit('08:30'), 510);
@@ -54,4 +54,19 @@ test('pecah, rm, jumlah, esc dan namaSurat', () => {
   assert.equal(esc(`<script>'test' & "ok"</script>`), '&lt;script&gt;&#39;test&#39; &amp; &quot;ok&quot;&lt;/script&gt;');
   assert.equal(namaSurat('MAGED AHMED ALI AL-QAIFI'), 'Maged Ahmed Ali Al-Qaifi');
   assert.equal(namaSurat('AHMAD MUNIR BIN RAHMAN'), 'Ahmad Munir bin Rahman');
+});
+
+test('pecahBorang mengurangkan baris kosong bagi catatan panjang tanpa membuang rekod', () => {
+  const rekod = (n, k = 0, catatan = '') => Array.from({ length: n }, (_, i) => ({ catatan: i < k ? catatan : '' }));
+  const baris = s => pecahBorang(s, 20).map(h => [h.mula, h.rekod.length, h.baris]);
+  assert.deepEqual(baris([]), [[0, 0, 20]]);
+  assert.deepEqual(baris(rekod(20)), [[0, 20, 20]]);
+  assert.deepEqual(baris(rekod(21)), [[0, 20, 20], [20, 1, 20]]);
+  for (const k of [1, 2, 5]) assert.deepEqual(baris(rekod(20, k, 'Ganti Ustaz Ali kerana mesyuarat guru')), [[0, 20, 20]]);
+
+  const panjang = 'a'.repeat(100); // 5 baris teks = 2.5 baris jadual
+  assert.deepEqual(baris(rekod(8, 2, panjang)), [[0, 8, 18]]);
+  const penuh = pecahBorang(rekod(20, 20, panjang), 20);
+  assert.deepEqual(penuh.map(h => h.mula), [0, 8, 16]);
+  assert.equal(penuh.flatMap(h => h.rekod).length, 20);
 });
