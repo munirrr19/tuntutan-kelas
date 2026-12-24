@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="eTuntutan MTAQ">
 <link rel="stylesheet" href="styles/tokens.css?v=20261224e">
 <link rel="stylesheet" href="styles/layout.css?v=20261225a">
-<link rel="stylesheet" href="styles/components.css?v=20261225a">
+<link rel="stylesheet" href="styles/components.css?v=20261225b">
 <link rel="stylesheet" href="styles/print.css?v=20261224e">
 </head>
 <body>
@@ -133,7 +133,6 @@
         <h3 class="tajuk-kad">Mengubah rekod</h3>
         <button type="button" class="btn" id="btnBatal">Batal ubah</button>
       </div>
-      <div class="ringkas-bulan tabular" id="ringkasBulan" hidden></div>
       <div class="catat-grid">
         <div class="catat-lajur">
           <label for="tarikh">Tarikh</label>
@@ -143,11 +142,9 @@
           </div>
 
           <div id="medanQuran">
-            <label id="labelTingkatan">Tingkatan</label>
-            <div class="chips" role="group" aria-labelledby="labelTingkatan">
-              <div class="chips-dalam" id="chipsTingkatan"></div>
-              <span class="chip pilih-lain">Lain<select id="tingkatan" aria-label="Tingkatan lain"></select></span>
-            </div>
+            <label for="tingkatan">Tingkatan</label>
+            <div class="chips chips-rata" id="chipsTingkatan" role="group" aria-label="Tingkatan kerap digunakan"></div>
+            <select id="tingkatan"></select>
           </div>
           <div id="medanTambahan" hidden>
             <label id="labelKategori">Kategori</label>
@@ -160,27 +157,30 @@
           </div>
         </div>
         <div class="catat-lajur">
-          <label id="labelMula">Masa mula</label>
-          <div class="chips" role="group" aria-labelledby="labelMula">
-            <button type="button" class="chip" data-preset="20:00">8.00 mlm</button>
-            <button type="button" class="chip" data-preset="21:00">9.00 mlm</button>
-            <span class="chip pilih-lain"><span id="mulaLain">Lain</span><select id="mula" aria-label="Masa mula lain"></select></span>
+          <div class="label-baris">
+            <label id="labelMasa">Masa mengajar</label>
+            <div class="preset" role="group" aria-label="Masa mula pantas">
+              <button type="button" class="chip" data-preset="20:00">8.00 mlm</button>
+              <button type="button" class="chip" data-preset="21:00">9.00 mlm</button>
+            </div>
           </div>
-          <label id="labelTempoh">Tempoh</label>
-          <div class="chips" role="group" aria-labelledby="labelTempoh">
-            <button type="button" class="chip" data-minit="30">30 minit</button>
-            <button type="button" class="chip" data-minit="60">1 jam</button>
+          <div class="dua" role="group" aria-labelledby="labelMasa">
+            <div class="masa-kad"><small>Masa mula</small><select id="mula" aria-label="Masa mula"></select></div>
+            <div class="masa-kad"><small>Masa tamat</small><select id="tamat" aria-label="Masa tamat"></select></div>
+          </div>
+          <div class="chips chips-rata chips-tempoh" role="group" aria-label="Tempoh">
             <button type="button" class="chip" data-minit="120">2 jam</button>
-            <span class="chip pilih-lain"><span id="tamatPapar"></span><select id="tamat" aria-label="Masa tamat"></select></span>
+            <button type="button" class="chip" data-minit="60">1 jam</button>
+            <button type="button" class="chip" data-minit="30">30 minit</button>
           </div>
-          <details class="lipat" id="medanCatatan">
-            <summary><b>Catatan (pilihan)</b></summary>
-            <input id="catatan" aria-label="Catatan" placeholder="Contoh: Ganti Ustaz Ali">
-          </details>
+          <div class="ringkas tabular" id="ringkasCatat"></div>
         </div>
       </div>
       <div class="catat-bawah">
-        <div class="tabular" id="ringkasCatat"></div>
+        <div id="medanCatatan">
+          <label for="catatan">Catatan (pilihan)</label>
+          <input id="catatan" placeholder="Contoh: Ganti Ustaz Ali">
+        </div>
         <button type="submit" class="btn utama" id="btnSimpan" aria-describedby="petunjukSimpan">Simpan</button>
         <div class="label-petunjuk" id="petunjukSimpan" hidden></div>
       </div>

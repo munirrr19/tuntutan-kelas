@@ -2,6 +2,9 @@
 
 Butiran penuh: `git log`.
 
+## 2026-12-25
+- Catat: susunan borang kembali seperti versi asal (senarai Tingkatan, Masa mula, Masa tamat dan Catatan sentiasa kelihatan; Simpan di bawah). Butang pantas yang dipilih kini ditanda hijau.
+
 ## 2026-12-24
 - Senarai: rekod yang belum sampai ke pelayan ditanda **Belum dihantar**; status luar talian, belum dihantar dan gagal dipaparkan sebagai teks di header.
 - Catat: butang Simpan dilumpuhkan bagi bulan yang sudah SELESAI; tarikh akan datang perlu disahkan sebelum disimpan.

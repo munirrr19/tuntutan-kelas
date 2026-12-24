@@ -40,28 +40,18 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--h
 .catat-grid { display: grid; grid-template-columns: 1fr; gap: 0; }
 .catat-lajur > :first-child { margin-top: 0; }
 .catat-lajur + .catat-lajur { margin-top: var(--r4); }
-.ringkas-bulan { display: flex; justify-content: space-between; gap: var(--r3); padding-bottom: var(--r3); margin-bottom: var(--r4); border-bottom: 1px solid var(--garis); font-size: var(--fs-s); color: var(--kelabu); }
-.ringkas-bulan b { color: var(--teks); font-weight: 600; }
 #kepalaUbah { margin-top: 0; }
 #kepalaUbah .tajuk-kad { margin: 0; }
-/* Bar jumlah dan Simpan: sentiasa kelihatan di atas navigasi bawah (telefon) */
-.catat-bawah { display: grid; grid-template-columns: 1fr minmax(136px, auto); gap: var(--r1) var(--r3); align-items: center; margin-top: var(--r4); padding-top: var(--r3); border-top: 1px solid var(--garis); background: var(--kad); }
-.catat-bawah button.utama { margin: 0; }
-.catat-bawah .label-petunjuk { grid-column: 1 / -1; }
-#ringkasCatat small { display: block; font-size: var(--fs-xs); color: var(--kelabu); }
-#ringkasCatat b { display: block; font-size: 1.25rem; line-height: 1.25; }
-#ringkasCatat.ralat { color: var(--merah); font-size: var(--fs-s); font-weight: 600; line-height: 1.35; }
-#medanCatatan { border: 0; margin-top: var(--r2); }
-#medanCatatan summary b { flex: none; font-size: var(--fs-s); font-weight: 600; color: var(--teks-2); }
-@media (max-width: 767px) {
-  .catat-bawah { position: sticky; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 2; margin: var(--r3) calc(-1 * var(--r4)) calc(-1 * var(--r4)); padding: var(--r3) var(--r4); border-radius: 0 0 var(--jejari-l) var(--jejari-l); }
-  /* Papan kekunci terbuka: jangan ambil ruang medan yang sedang ditaip */
-  #fCatat:has(#subjek:focus, #catatan:focus) .catat-bawah { position: static; }
-}
+.catat-bawah { margin-top: var(--r4); }
+#petunjukSimpan { margin-top: var(--r2); text-align: center; }
+#ringkasCatat { margin-top: var(--r3); }
+#ringkasCatat span { font-size: var(--fs-s); font-weight: 600; }
+#ringkasCatat b { font-size: 1.375rem; line-height: 1.2; }
+#ringkasCatat.ralat { background: var(--merah-muda); border-color: #fecaca; color: var(--merah); font-size: var(--fs-s); justify-content: center; }
 @media (min-width: 768px) {
   .catat-grid { grid-template-columns: 1fr 1fr; column-gap: var(--r5); }
   .catat-lajur + .catat-lajur { margin-top: 0; }
-  .catat-bawah { grid-template-columns: 1fr 240px; padding-top: var(--r4); }
+  .catat-bawah { padding-top: var(--r4); border-top: 1px solid var(--garis); }
 }
 
 /* Tarikh */
@@ -78,6 +68,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--h
   justify-content: space-between;
   transition: background .15s, border-color .15s, box-shadow .15s, color .15s, transform .1s;
 }
+#tarikhPapar::after { content: "▾"; font-size: var(--fs-s); color: var(--kelabu); }
 #tarikh { position: absolute; inset: 0; opacity: 0; cursor: pointer; min-height: 0; }
 
 /* Chips */
@@ -90,15 +81,17 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--h
   cursor: pointer; transition: all .15s; white-space: nowrap;
 }
 .chip.aktif { background: var(--hijau); color: #fff; border-color: transparent; }
-.chips-dalam { display: contents; }
-#medanQuran .chips { gap: 6px; }
-#medanQuran .chip { padding: 8px; }
-@media (max-width: 374px) { #medanQuran .chip { padding: 8px 6px; } }
-/* Chip "Lain": select asli di atas chip supaya pemilih telefon tetap digunakan */
-.pilih-lain { position: relative; gap: 6px; }
-.pilih-lain::after { content: "▾"; font-size: var(--fs-xs); }
-.pilih-lain select { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; padding: 0; opacity: 0; cursor: pointer; }
-.pilih-lain:has(select:focus-visible) { outline: 2px solid var(--hijau); outline-offset: 2px; }
+.chips-rata { gap: 6px; }
+.chips-rata .chip { flex: 1 1 auto; padding: 8px; }
+.chips-tempoh { margin: var(--r3) 0 0; }
+.chips-tempoh .chip { flex-basis: 0; }
+.preset { display: flex; gap: 6px; }
+.preset .chip { padding: 8px 10px; }
+
+/* Masa: label kecil di dalam kotak, seluruh kotak boleh ditekan */
+.masa-kad { position: relative; }
+.masa-kad small { position: absolute; top: 8px; left: 13px; font-size: var(--fs-xs); line-height: 1.2; color: var(--kelabu); pointer-events: none; }
+.masa-kad select { min-height: 64px; padding: 24px var(--r2) 6px 9px; font-weight: 600; cursor: pointer; }
 
 .dua { display: grid; grid-template-columns: 1fr 1fr; gap: var(--r3); }
 

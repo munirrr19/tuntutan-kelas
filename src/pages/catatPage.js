@@ -1,12 +1,12 @@
 import { KATEGORI, KELAS_TAMBAHAN, NAMA_JENIS, PILIHAN_MASA, TINGKATAN } from '../config/appConfig.js';
 import { state } from '../state/store.js';
-import { bertindih, hariTeks, hhmm, kiraJam, masaTeks, minit, namaBulan, tarikhTeks } from '../utils/dateTime.js';
+import { bertindih, hariTeks, hhmm, kiraJam, masaTeks, minit, tarikhTeks } from '../utils/dateTime.js';
 import { $, esc, jamTeks, rm } from '../utils/format.js';
 import { kemasCacheDariState } from '../services/cache.js';
 import { gilir, hantar, setGilir } from '../services/syncQueue.js';
 import { sahkan } from '../components/modal.js';
 import { mesej } from '../components/toast.js';
-import { entriBulan, jumlahBayaran, statusSelesai } from '../components/printTemplates.js';
+import { statusSelesai } from '../components/printTemplates.js';
 
 let tempoh = 120;
 let callbacks = { onTukartab: () => {}, onBulanTukar: () => {}, onRender: () => {} };
@@ -92,41 +92,23 @@ export function kemasRingkas() {
   const j = kiraJam($('mula').value, $('tamat').value);
   const el = $('ringkasCatat');
   el.classList.toggle('ralat', !(j > 0));
-  if (j > 0) el.innerHTML = `<small>${jamTeks(j)} jam × RM${state.kadarSejam}</small><b>RM${rm(j * state.kadarSejam)}</b>`;
+  if (j > 0) el.innerHTML = `<span>${jamTeks(j)} jam × RM${state.kadarSejam}</span><b>RM${rm(j * state.kadarSejam)}</b>`;
   else el.textContent = 'Masa tamat mesti selepas masa mula';
   kemasChipsMasa(j * 60);
-  kemasRingkasBulan();
   const kurang = apaKurang();
   $('btnSimpan').disabled = !(j > 0 && !kurang);
   $('petunjukSimpan').hidden = !kurang;
   $('petunjukSimpan').textContent = kurang;
 }
 
-// Chip masa yang sepadan ditanda; masa di luar pilihan pantas dipaparkan pada chip "Lain"
+// Tanda butang pantas yang sepadan dengan masa semasa
 function kemasChipsMasa(minitSemasa) {
-  const tanda = (el, aktif) => { el.classList.toggle('aktif', aktif); return aktif; };
-  const pilih = (senarai, padan) => [...senarai].filter(b => {
+  const tanda = (pilih, padan) => document.querySelectorAll(pilih).forEach(b => {
+    b.classList.toggle('aktif', padan(b));
     b.setAttribute('aria-pressed', padan(b));
-    return tanda(b, padan(b));
-  }).length > 0;
-  const mula = $('mula').value;
-  const pantas = pilih(document.querySelectorAll('[data-preset]'), b => b.dataset.preset === mula);
-  $('mulaLain').textContent = pantas ? 'Lain' : masaTeks(mula);
-  tanda($('mulaLain').parentElement, !pantas);
-  const tempohPantas = pilih(document.querySelectorAll('[data-minit]'), b => Number(b.dataset.minit) === minitSemasa);
-  $('tamatPapar').textContent = `Tamat ${masaTeks($('tamat').value)}`;
-  tanda($('tamatPapar').parentElement, !tempohPantas);
-}
-
-// Jumlah setakat ini bagi bulan pada borang; hanya tahun yang dimuat ada datanya
-function kemasRingkasBulan() {
-  const b = $('tarikh').value.slice(0, 7);
-  const ada = !!state.guru.id && !state.idUbah && b.slice(0, 4) === state.tahunDimuat;
-  $('ringkasBulan').hidden = !ada;
-  if (!ada) return;
-  const senarai = entriBulan(state.guru.id, state.jenis, false, b);
-  $('ringkasBulan').innerHTML =
-    `<span>${namaBulan(b)}</span><b>${senarai.length} kelas · RM${rm(jumlahBayaran(state.guru.id, senarai, state.jenis, b))}</b>`;
+  });
+  tanda('[data-preset]', b => b.dataset.preset === $('mula').value);
+  tanda('[data-minit]', b => Number(b.dataset.minit) === minitSemasa);
 }
 
 // Sebab borang belum boleh disimpan, atau '' jika lengkap
@@ -147,7 +129,6 @@ export function resetCatat() {
   if (!$('tingkatan').value) $('tingkatan').value = '';
   $('mula').value = localStorage.getItem('mulaAkhir') || '20:00';
   $('catatan').value = '';
-  $('medanCatatan').open = false;
   kategori = '';
   kelas = [];
   $('subjek').value = '';
@@ -176,7 +157,6 @@ export function mulaUbah(id) {
   kemasMedanJenis();
   $('btnSimpan').textContent = 'Kemas kini';
   $('kepalaUbah').hidden = false;
-  $('medanCatatan').open = !!x.catatan;
   paparTarikh();
   lukisChipsTingkatan();
   callbacks.onTukartab('catat');

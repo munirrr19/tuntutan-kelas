@@ -14,8 +14,8 @@ Cara merekod kelas Al-Quran atau Kelas Tambahan dan menghantar borang tuntutan s
 Tab **Catat**, selepas setiap kelas:
 1. Pilih **tarikh**.
 2. Pilih **Tingkatan** (1A hingga 6B, Syahadah, Tahsin atau Sanad). Semasa musim intensif, pilihan **Kelas 1**, **Kelas 2** dan seterusnya juga muncul.
-3. Pilih **masa mula** dan **tempoh**. Untuk masa lain, tekan **Lain** atau **Tamat** (setiap 15 minit). Jumlah jam dan RM dikira secara automatik.
-4. Tekan **Catatan** untuk mengisinya jika perlu, kemudian simpan.
+3. Pilih **Masa mula** dan **Masa tamat** (setiap 15 minit), atau guna butang pantas **8.00 mlm**, **9.00 mlm**, **2 jam**, **1 jam** dan **30 minit**. Jumlah jam dan RM dikira secara automatik.
+4. Isi **Catatan** jika perlu, kemudian tekan **Simpan**.
 
 Tarikh, Tingkatan, masa mula dan tempoh terakhir diingati untuk catatan seterusnya. Sistem memberi amaran jika masa bertindih dengan kelas lain.
 
