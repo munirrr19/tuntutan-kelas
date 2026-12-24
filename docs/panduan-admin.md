@@ -19,7 +19,7 @@ Guru boleh mendaftar sendiri di laman (had 20 sehari; kunci `had_daftar` dalam T
 Sesiapa yang perlu menambah guru dalam Sheet mesti diberi akses **Editor** melalui butang Share.
 
 ## Urus akaun guru (admin utama, tab Admin)
-Tekan nama guru untuk memaparkan butirannya.
+Tekan **Akaun guru** untuk membuka senarai (bilangan akaun baharu ditunjukkan di situ), kemudian tekan nama guru untuk memaparkan butirannya.
 - **Status:** Baru, Disahkan, Ditangguh (tidak boleh masuk) atau Disekat (tidak boleh masuk atau daftar semula).
 - **Jenis kelas**, **Salin pautan**, **Reset PIN**, dan **Padam** (hanya akaun tanpa rekod).
 - **Pautan terdedah atau telefon hilang:** kosongkan sel **token** guru itu dan jana semula, kemudian hantar pautan baharu.
@@ -41,7 +41,7 @@ Guru nampak butang **Jadual** (ikon kalendar) di bahagian atas. Apabila ditekan,
 **Untuk SU Quran (setiap bulan):**
 1. Buka pautan peribadi SU (SU mesti sudah dilantik, atau admin utama).
 2. Tekan tab **Admin**.
-3. Dalam kad **Jadual kelas bulanan**, tekan **Muat naik jadual baharu** dan pilih PDF atau gambar.
+3. Buka **Tetapan admin**. Dalam kad **Jadual kelas bulanan**, tekan **Muat naik jadual baharu** dan pilih PDF atau gambar.
 4. Siap. Fail baru menggantikan yang lama serta-merta.
 
 Nota:
@@ -50,20 +50,22 @@ Nota:
 - Fail disimpan dalam folder Drive **Jadual Kelas (e-Tuntutan)** milik pemilik Sheet, dikongsi sebagai *sesiapa yang ada pautan boleh lihat* supaya guru boleh melihatnya tanpa log masuk Google.
 
 ## Tab Admin
-- Senarai menunjukkan nama dan tanda **Selesai**. Tekan nama untuk melihat jumlah jam, RM dan butang cetak. Senarai disusun mengikut nama; gunakan penapis **Belum** untuk melihat guru yang belum selesai.
-- Cetak borang setiap guru, atau semua sekali.
+- Kad atas menunjukkan jumlah RM bulan itu, bilangan guru yang selesai dan butang cetak.
+- Senarai menunjukkan nama, bilangan kelas, jam, RM dan status setiap guru. Tekan nama untuk butang cetak. Senarai disusun mengikut nama; gunakan penapis **Belum** untuk melihat guru yang belum selesai.
+- Cetak borang setiap guru, atau semua sekali dengan **Cetak semua**.
+- Telefon dan tablet: tekan **Tunjuk pratonton borang** untuk melihat borang.
 
 ### Urusan tuntutan
-- **Senarai penerima imbuhan:** satu halaman senarai nama, No. KP, jam dan RM semua guru.
-- **Surat tuntutan (PDF):** surat permohonan kepada Pengetua bersama lampiran senarai penerima. Pilih **Save as PDF** dalam tetingkap cetak.
+- **Senarai penerima:** satu halaman senarai nama, No. KP, jam dan RM semua guru.
+- **Surat tuntutan:** surat permohonan kepada Pengetua bersama lampiran senarai penerima. Pilih **Save as PDF** dalam tetingkap cetak.
 
 ### Tab Syahadah (admin Al-Quran dan admin utama)
-- Buka tab **Syahadah** (telefon: butang **Lagi**, kemudian Syahadah). Pilih bulan di atas, isi nama pelajar, kategori (5/10/20 juz), guru syahadah, muka surat, tarikh, masa dan jenis bayaran, kemudian **Simpan**. Bacaan boleh diubah atau dipadam dalam senarai di bawahnya.
+- Buka tab **Syahadah** (telefon: butang **Lagi**, kemudian Syahadah). Pilih bulan di atas, tekan **Tambah bacaan syahadah**, isi nama pelajar, kategori (5/10/20 juz), guru syahadah, muka surat, tarikh, masa dan jenis bayaran, kemudian **Simpan**. Tekan satu bacaan dalam senarai untuk **Ubah** atau **Padam**.
 - **Waktu PDP:** RM10 × bilangan juz. **Luar PDP:** RM15 × bilangan juz (masa tidak mempengaruhi bayaran). Kadar boleh ditukar dengan kunci `kadar_juzuk` dan `kadar_juzuk_luar` dalam tab Tetapan.
-- **Jadual syahadah:** satu muka A4 mendatar dengan catatan dan ringkasan jumlah setiap guru. **Surat syahadah (PDF):** surat permohonan kepada Pengetua (ditandatangani Penolong Kanan Al-Quran seperti surat Al-Quran) dan jadual sebagai lampiran.
+- **Jadual syahadah:** satu muka A4 mendatar dengan catatan dan ringkasan jumlah setiap guru. **Surat syahadah:** surat permohonan kepada Pengetua (ditandatangani Penolong Kanan Al-Quran seperti surat Al-Quran) dan jadual sebagai lampiran.
 
 ## Aliran hujung bulan
 1. Ingatkan guru menekan **SELESAI** di tab Borang.
 2. Di tab Admin, pastikan semua guru berstatus Selesai.
-3. Cetak senarai penerima dan surat tuntutan. Amaran akan menyenaraikan akaun belum disahkan dan guru belum SELESAI.
+3. Cetak borang, senarai penerima dan surat tuntutan. Amaran akan menyenaraikan akaun belum disahkan dan guru belum SELESAI.
 4. Jika ada pembetulan, guru menekan **Buka semula untuk ubah**, betulkan, kemudian SELESAI semula.

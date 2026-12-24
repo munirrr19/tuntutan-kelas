@@ -30,6 +30,19 @@ export function kemasJadual() {
       : 'Belum ada jadual. Muat naik PDF atau gambar.';
 }
 
+// Satu guru: jumlah RM terus kelihatan; tekan untuk butang cetak
+function barisGuru({ g, senarai, s }, jenis, buka) {
+  const bayaran = jumlahBayaran(g.id, senarai, jenis);
+  const adaBorang = senarai.length || bayaran;
+  const [warna, status] = s ? ['hijau', 'Selesai'] : adaBorang ? ['kuning', 'Draf'] : ['merah', 'Belum diisi'];
+  const isi = `<span class="item-isi"><b>${esc(g.nama) || '(tiada nama)'}</b>
+      <small>${adaBorang ? `${senarai.length} kelas · ${jamTeks(jumlah(senarai))} jam` : 'Tiada rekod'}</small></span>
+    <span class="kanan-rekod">${adaBorang ? `<span class="rm-rekod">RM${rm(bayaran)}</span>` : ''}<span class="lencana lencana-${warna}">${status}</span></span>`;
+  if (!adaBorang) return `<div class="baris-rekod tabular">${isi}</div>`;
+  return `<details class="lipat tabular" data-id="${esc(g.id)}"${buka ? ' open' : ''}><summary class="baris-rekod">${isi}</summary>
+    <div class="item-tindakan"><button type="button" class="btn" data-cetak-guru="${esc(g.id)}">${iOS() ? 'Kongsi' : 'Cetak'} borang</button></div></details>`;
+}
+
 export function lukisAdmin() {
   const urus = state.guru.urus || [];
   if (!urus.includes(state.jenisAdmin)) state.jenisAdmin = urus[0] || 'quran';
@@ -67,25 +80,18 @@ export function lukisAdmin() {
   // Nama yang sedang dibuka kekal terbuka selepas paparan dilukis semula
   const buka = [...$('ringkasAdmin').querySelectorAll('details[open]')].map(d => d.dataset.id);
 
+  $('statusAdmin').innerHTML = `<div class="jumlah-bulan tabular">
+      <div><small>Jumlah tuntutan</small><b>RM${rm(jumlahRm)}</b><small>${ada.length} guru · ${jamTeks(jam)} jam</small></div>
+      <span class="lencana ${semua.length && siap === semua.length ? 'lencana-hijau' : 'lencana-kuning'}">${siap}/${semua.length} selesai</span>
+    </div>
+    <div class="progress-wrap" role="progressbar" aria-label="Guru selesai" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${peratus}"><div class="progress-bar" style="width:${peratus}%"></div></div>`;
+
+  const chipTapis = (nilai, teks) =>
+    `<button type="button" class="chip${state.adminTapis === nilai ? ' aktif' : ''}" data-tapis="${nilai}" aria-pressed="${state.adminTapis === nilai}">${teks}</button>`;
   $('ringkasAdmin').innerHTML = semua.length
-    ?`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
-         <b class="tabular">${siap}/${semua.length} guru selesai</b>
-         <b class="tabular" style="color:var(--hijau)">${jamTeks(jam)} jam · RM${rm(jumlahRm)}</b>
-       </div>
-       <div class="progress-wrap" role="progressbar" aria-label="Guru selesai" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${peratus}"><div class="progress-bar" style="width:${peratus}%"></div></div>
-       <input type="search" id="adminCariInput" aria-label="Cari nama guru" placeholder="Cari nama guru..." value="${esc(state.adminCari)}" style="margin-bottom:8px">
-       <div class="chips" style="margin-bottom:10px">
-         <button type="button" class="chip${state.adminTapis === 'semua' ? ' aktif' : ''}" data-tapis="semua" aria-pressed="${state.adminTapis === 'semua'}">Semua (${semua.length})</button>
-         <button type="button" class="chip${state.adminTapis === 'belum' ? ' aktif' : ''}" data-tapis="belum" aria-pressed="${state.adminTapis === 'belum'}">Belum (${semua.length - siap})</button>
-         <button type="button" class="chip${state.adminTapis === 'selesai' ? ' aktif' : ''}" data-tapis="selesai" aria-pressed="${state.adminTapis === 'selesai'}">Selesai (${siap})</button>
-       </div>` +
-      (tapis.length
-        ? tapis.map(({ g, senarai, s }) => `<details class="lipat" data-id="${esc(g.id)}"${buka.includes(g.id) ? ' open' : ''}>
-            <summary><b>${esc(g.nama) || '(tiada nama)'}</b>${s ? '<span class="lencana lencana-hijau">Selesai</span>' : `<span class="lencana ${senarai.length ? 'lencana-kuning' : 'lencana-merah'}">${senarai.length ? 'Draf' : 'Belum diisi'}</span>`}</summary>
-            <div class="item"><div class="item-isi">
-            <small class="tabular">${senarai.length ? `${senarai.length} kelas · ${jamTeks(jumlah(senarai))} jam · RM${rm(jumlahBayaran(g.id, senarai, jenis))}` : 'Tiada rekod'}</small></div>
-            ${senarai.length ? `<button type="button" class="btn btn-cetak" data-cetak-guru="${esc(g.id)}">${iOS() ? 'Kongsi' : 'Cetak'}</button>` : ''}</div></details>`).join('')
-        : '<div class="kosong">Tiada guru yang sepadan</div>')
+    ? `<input type="search" id="adminCariInput" aria-label="Cari nama guru" placeholder="Cari nama guru..." value="${esc(state.adminCari)}">
+       <div class="chips">${chipTapis('semua', `Semua (${semua.length})`)}${chipTapis('belum', `Belum (${semua.length - siap})`)}${chipTapis('selesai', `Selesai (${siap})`)}</div>` +
+      (tapis.map(x => barisGuru(x, jenis, buka.includes(x.g.id))).join('') || '<div class="kosong">Tiada guru yang sepadan</div>')
     : '<div class="kosong">Tiada guru</div>';
 
   $('borangAdmin').innerHTML = ada
@@ -119,7 +125,7 @@ function cetakKemudianPulih(pulih, nama) {
   print();
 }
 
-export function cetakGuru(id) {
+function cetakGuru(id) {
   state.pilihCetak = id;
   lukisAdmin();
   const nama = state.semuaGuru.find(g => g.id === id)?.nama || 'semua';
@@ -188,6 +194,19 @@ export function initAdminPage({ onMuat }) {
       inp.focus();
       inp.setSelectionRange(pos, pos);
     }
+  };
+
+  if (iOS()) $('btnCetakSemua').textContent = 'Kongsi semua';
+  $('btnCetakSemua').onclick = async () => {
+    if (!senaraiBayaran().length) return mesej('Tiada rekod untuk bulan ini', true);
+    if (await semakSebelumCetak()) cetakGuru(null);
+  };
+
+  $('btnPratontonAdmin').onclick = () => {
+    const buka = $('borangAdmin').classList.toggle('buka');
+    $('btnPratontonAdmin').textContent = buka ? 'Sembunyikan pratonton' : 'Tunjuk pratonton borang';
+    $('btnPratontonAdmin').setAttribute('aria-expanded', String(buka));
+    skalaBorang();
   };
 
   $('btnCetakRingkasan').onclick = async () => {

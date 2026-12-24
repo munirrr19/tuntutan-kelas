@@ -31,7 +31,7 @@ Tab **Senarai** memaparkan rekod anda. Tekan satu rekod untuk melihat butang **U
 **Gagal dihantar:** rekod yang tidak diterima pelayan kekal dalam Senarai bersama sebabnya. Tekan **Ubah** untuk membetulkannya, atau **Buang**. Jika bulan itu sudah SELESAI, buka semula dahulu untuk mengubah.
 
 ## Tetapan
-Maklumat yang sudah lengkap dikunci. Tekan **Ubah**, betulkan, kemudian simpan.
+Maklumat yang sudah lengkap dikunci. Tekan **Ubah**, betulkan, kemudian simpan (atau **Batal**).
 
 ## Hujung bulan: Borang
 1. Buka tab **Borang** dan pilih bulan.

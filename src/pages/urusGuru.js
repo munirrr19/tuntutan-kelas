@@ -56,13 +56,9 @@ export function lukisUrusGuru() {
     if (semasa) $('lantikGuru').value = semasa;
   }
 
-  // Bina rangka sekali supaya fokus kotak carian kekal semasa menaip
-  if (!$('senaraiGuru')) {
-    $('kadGuru').innerHTML = '<b>Akaun guru</b><div class="label-petunjuk" id="kiraanBaru"></div><input type="search" id="cariGuru" aria-label="Cari akaun guru" placeholder="Cari nama guru..."><div id="senaraiGuru"></div>';
-    $('cariGuru').oninput = e => { cari = e.target.value; lukisSenaraiGuru(); };
-  }
   const baru = state.semuaGuru.filter(g => g.status === 'baru').length;
-  $('kiraanBaru').textContent = baru ? `${baru} akaun baharu menunggu semakan anda.` : 'Tiada akaun baharu.';
+  $('kiraanBaru').hidden = !baru;
+  $('kiraanBaru').textContent = `${baru} baharu untuk disemak`;
   lukisSenaraiGuru();
 }
 
@@ -78,6 +74,8 @@ export function initUrusGuru({ onMuat }) {
     document.activeElement?.blur();
     await onMuat();
   };
+
+  $('cariGuru').oninput = e => { cari = e.target.value; lukisSenaraiGuru(); };
 
   $('kadGuru').onchange = async e => {
     const el = e.target.closest('[data-tukar]');

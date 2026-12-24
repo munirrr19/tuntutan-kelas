@@ -1,6 +1,6 @@
 import { MUKA_SYAHADAH, PILIHAN_MASA } from '../config/appConfig.js';
 import { state } from '../state/store.js';
-import { masaTeks, namaBulan, tarikhTeks } from '../utils/dateTime.js';
+import { hariTeks, masaTeks, namaBulan, tarikhTeks } from '../utils/dateTime.js';
 import { $, esc, rm } from '../utils/format.js';
 import { api } from '../services/api.js';
 import { kemasCacheDariState } from '../services/cache.js';
@@ -11,9 +11,19 @@ import { formulaSyahadah, imbuhanSyahadah, skalaBorang, suratSyahadahHTML, syaha
 
 // Klaim syahadah: admin Al-Quran (dan admin utama) sahaja. Disimpan terus ke pelayan, tanpa gilir luar talian.
 let idUbah = null;
+let bulanDilukis = '';
 
 const boleh = () => !!state.guru.urus?.includes('quran');
-const ringkas = x => `${esc(x.pelajar)} · ${esc(x.guru)} · ${tarikhTeks(x.tarikh)}`;
+
+// Satu bacaan: baris ringkas; tekan untuk membuka Ubah dan Padam
+const barisBacaan = (x, buka) => `<details class="lipat tabular" data-id="${esc(x.id)}"${buka ? ' open' : ''}><summary class="baris-rekod">
+    <span class="hari" aria-hidden="true"><b>${Number(x.tarikh.slice(8))}</b><small>${hariTeks(x.tarikh)}</small></span>
+    <span class="item-isi"><span class="sr-only">${tarikhTeks(x.tarikh)}</span><b>${esc(x.pelajar)}</b>
+      <small>${esc(x.guru)} · ${esc(x.kategori)} juz · ${x.jenis === 'luar' ? 'Luar PDP' : 'Waktu PDP'}</small>
+      <small>${masaTeks(x.mula)} – ${masaTeks(x.tamat)}</small></span>
+    <span class="rm-rekod">RM${rm(imbuhanSyahadah(x))}</span></summary>
+    <div class="item-tindakan"><button type="button" class="btn" data-ubah="${esc(x.id)}">Ubah</button>
+    <button type="button" class="btn bahaya" data-padam="${esc(x.id)}">Padam</button></div></details>`;
 
 function kira() {
   const x = baca();
@@ -66,13 +76,15 @@ export function lukisSyahadah() {
   if (!idUbah && !$('syTarikh').value.startsWith(state.bulan)) $('syTarikh').value = $('syTarikh').min;
   const senarai = syahadahBulan();
   const jumlah = senarai.reduce((s, x) => s + imbuhanSyahadah(x), 0);
-  $('senaraiSyahadah').innerHTML = senarai.length
-    ? `<b class="tabular">${senarai.length} bacaan · RM${rm(jumlah)} (${namaBulan(state.bulan)})</b>` +
-      senarai.map(x => `<div class="item"><div class="item-isi"><b>${ringkas(x)}</b>
-        <small class="tabular">${esc(x.kategori)} juz · ${masaTeks(x.mula)} – ${masaTeks(x.tamat)} · ${formulaSyahadah(x)} = RM${rm(imbuhanSyahadah(x))}</small></div>
-        <button type="button" class="btn" data-ubah="${esc(x.id)}">Ubah</button>
-        <button type="button" class="btn bahaya" data-padam="${esc(x.id)}">Padam</button></div>`).join('')
-    : `<div class="kosong">Tiada bacaan syahadah bagi ${namaBulan(state.bulan)}</div>`;
+  // Bulan tanpa bacaan: borang terus dibuka
+  if (bulanDilukis !== state.bulan) {
+    bulanDilukis = state.bulan;
+    $('lipatSyahadah').open = !!idUbah || !senarai.length;
+  }
+  $('jumlahSyahadah').innerHTML = `<div><small>Jumlah imbuhan</small><b>RM${rm(jumlah)}</b><small>${senarai.length} bacaan</small></div>`;
+  const buka = [...$('senaraiSyahadah').querySelectorAll('details[open]')].map(d => d.dataset.id);
+  $('senaraiSyahadah').innerHTML = senarai.map(x => barisBacaan(x, buka.includes(x.id))).join('') ||
+    `<div class="kosong">Tiada bacaan syahadah bagi ${namaBulan(state.bulan)}</div>`;
   // Cadangan nama guru daripada rekod terdahulu
   $('syGuruSenarai').innerHTML = [...new Set(state.syahadah.map(x => x.guru))].map(g => `<option value="${esc(g)}">`).join('');
 }
@@ -112,7 +124,7 @@ export function initSyahadahPage() {
 
   $('syKategori').onchange = () => { $('syMuka').value = MUKA_SYAHADAH[$('syKategori').value]; kira(); };
   ['syMula', 'syTamat', 'syJenis'].forEach(id => { $(id).onchange = kira; });
-  $('syBatal').onclick = () => tetapBorang(null);
+  $('syBatal').onclick = () => { tetapBorang(null); $('lipatSyahadah').open = false; };
 
   $('fSyahadah').onsubmit = async e => {
     e.preventDefault();
@@ -124,6 +136,7 @@ export function initSyahadahPage() {
       state.syahadah = [...state.syahadah.filter(y => y.id !== x.id), x];
       simpanState();
       mesej(idUbah ? 'Bacaan dikemas kini' : 'Bacaan disimpan');
+      if (idUbah) $('lipatSyahadah').open = false;
       tetapBorang(null);
     } catch (err) {
       mesej(err.message, true);
@@ -136,11 +149,12 @@ export function initSyahadahPage() {
     const ubah = e.target.closest('[data-ubah]');
     if (ubah) {
       tetapBorang(state.syahadah.find(x => x.id === ubah.dataset.ubah));
-      return $('fSyahadah').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      $('lipatSyahadah').open = true;
+      return scrollTo(0, 0);
     }
     const padam = e.target.closest('[data-padam]');
     const x = padam && state.syahadah.find(y => y.id === padam.dataset.padam);
-    if (!x || !(await sahkan('Padam bacaan?', ringkas(x), 'Padam', true))) return;
+    if (!x || !(await sahkan('Padam bacaan?', `${x.pelajar} · ${x.guru} · ${tarikhTeks(x.tarikh)}`, 'Padam', true))) return;
     try {
       await api({ action: 'padamSyahadah', id: x.id });
       state.syahadah = state.syahadah.filter(y => y.id !== x.id);

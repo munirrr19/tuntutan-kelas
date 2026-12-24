@@ -127,7 +127,8 @@ section.aktif { display: block; }
 @media (min-width: 1280px) {
   /* Halaman satu-lajur dipusatkan; amaran/pilihan jenis ikut lebar yang sama */
   #tab-catat.aktif { max-width: 880px; margin-inline: auto; }
-  main:has(#tab-catat.aktif) > .pilih-jenis, main:has(#tab-catat.aktif) > .banner-ujian, main:has(#tab-tetapan.aktif) > .banner-ujian { max-width: 880px; margin-inline: auto; }
+  main:has(#tab-catat.aktif) > .pilih-jenis, main:has(#tab-catat.aktif) > .banner-ujian, main:has(#tab-tetapan.aktif, #tab-syahadah.aktif) > .banner-ujian { max-width: 880px; margin-inline: auto; }
+  #tab-syahadah.aktif { max-width: 880px; margin-inline: auto; }
   #tab-tetapan.aktif { max-width: 880px; margin-inline: auto; column-count: 2; column-gap: var(--r5); }
   #tab-tetapan > .kad { break-inside: avoid; }
 
@@ -145,8 +146,11 @@ section.aktif { display: block; }
   #tab-admin.aktif { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(6, auto) 1fr; }
   #tab-admin > .pratonton { grid-column: 2 / span 2; grid-row: 1 / span 7; }
 }
+#borangSyahadah:empty { display: none; }
 #borangAdmin:empty { min-height: 240px; display: grid; place-items: center; }
 #borangAdmin:empty::before { content: "Tiada borang untuk dipaparkan bulan ini"; color: var(--kelabu); font-size: var(--fs-s); }
+/* Telefon/tablet: pratonton semua borang terlalu panjang, dibuka dengan butang. Cetakan tidak terjejas (screen sahaja) */
+@media screen and (max-width: 1279px) { #borangAdmin:not(.buka) { display: none; } }
 @media (max-width: 380px) {
   main { padding-left: 12px; padding-right: 12px; }
 }

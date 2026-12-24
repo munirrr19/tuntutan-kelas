@@ -1,3 +1,4 @@
+import { NAMA_JENIS } from '../config/appConfig.js';
 import { state } from '../state/store.js';
 import { $ } from '../utils/format.js';
 import { api, token } from '../services/api.js';
@@ -5,25 +6,27 @@ import { kemasCacheDariState } from '../services/cache.js';
 import { mesej, salinPautan } from '../components/toast.js';
 import { bacaPeranan, bacaPin, bacaProfil, isiPeranan } from './akaunPage.js';
 
-// Kad yang sudah lengkap dikunci sehingga guru tekan Ubah
+// Kad yang sudah lengkap dipaparkan sebagai teks sehingga guru tekan Ubah
 function kunciKad(id, terkunci) {
   const kad = $(id);
-  kad.querySelectorAll('input, [type=submit]').forEach(el => { el.disabled = terkunci; });
-  kad.querySelector('[type=submit]').hidden = terkunci;
-  kad.querySelector('[data-buka-kad]').hidden = !terkunci;
+  kad.querySelector('[data-medan]').hidden = terkunci;
+  kad.querySelector('[data-papar]').hidden = !terkunci;
+  kad.querySelector('[data-batal-kad]').hidden = !kad.dataset.ubah;
 }
 
 export function isiTetapan() {
   const g = state.guru;
   // Kad yang sedang diubah tidak ditimpa apabila data dimuat semula
   if (!$('fTetapan').dataset.ubah) {
-    $('tNama').value = g.nama || '';
-    $('tKp').value = g.kp || '';
-    $('tTel').value = g.telefon || '';
+    for (const [medan, nilai] of [['tNama', g.nama], ['tKp', g.kp], ['tTel', g.telefon]]) {
+      $(medan).value = nilai || '';
+      $(medan + 'Papar').textContent = nilai || '';
+    }
     kunciKad('fTetapan', !!(g.nama && g.kp && g.telefon));
   }
   if (!$('fPeranan').dataset.ubah) {
     isiPeranan('tetapanPeranan', g.peranan);
+    $('perananPapar').textContent = (g.peranan || []).map(j => NAMA_JENIS[j]).join(', ');
     kunciKad('fPeranan', !!g.peranan?.length);
   }
 }
@@ -34,6 +37,11 @@ export function initTetapanPage({ onRender, onMuat }) {
       $(id).dataset.ubah = '1';
       kunciKad(id, false);
       $(id).querySelector('input').focus();
+    };
+    $(id).querySelector('[data-batal-kad]').onclick = () => {
+      delete $(id).dataset.ubah;
+      isiTetapan();
+      $(id).querySelector('[data-buka-kad]').focus();
     };
   }
 
@@ -79,13 +87,13 @@ export function initTetapanPage({ onRender, onMuat }) {
       state.semuaGuru.filter(g => g.id === state.guru.id).forEach(g => Object.assign(g, profil));
       kemasCacheDariState();
       $('namaHeader').textContent = state.guru.nama ? `${state.guru.nama} · MTAQ` : 'MTAQ Pulai Chondong';
-      mesej('Tetapan disimpan');
+      mesej('Profil disimpan');
       onRender();
     } catch (err) {
       mesej(err.message, true);
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Simpan tetapan';
+      btn.textContent = 'Simpan profil';
       isiTetapan();
     }
   };

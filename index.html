@@ -11,10 +11,10 @@
 <link rel="preconnect" href="https://script.googleusercontent.com">
 <meta name="theme-color" content="#0f6b4f">
 <meta name="apple-mobile-web-app-title" content="eTuntutan MTAQ">
-<link rel="stylesheet" href="styles/tokens.css?v=20261224c">
-<link rel="stylesheet" href="styles/layout.css?v=20261224c">
-<link rel="stylesheet" href="styles/components.css?v=20261224c">
-<link rel="stylesheet" href="styles/print.css?v=20261224d">
+<link rel="stylesheet" href="styles/tokens.css?v=20261224e">
+<link rel="stylesheet" href="styles/layout.css?v=20261224e">
+<link rel="stylesheet" href="styles/components.css?v=20261224e">
+<link rel="stylesheet" href="styles/print.css?v=20261224e">
 </head>
 <body>
 <header>
@@ -191,13 +191,13 @@
     <h2 class="sr-only">Senarai</h2>
     <div class="bulan" data-month-picker></div>
     <div id="kpiSenarai"></div>
-    <div class="kad" id="senarai"></div>
+    <div class="kad senarai-rekod" id="senarai"></div>
   </section>
 
   <section id="tab-borang">
     <h2 class="sr-only">Borang</h2>
     <div class="bulan tiada-cetak" data-month-picker></div>
-    <form class="kad tiada-cetak" id="fLain" hidden>
+    <form class="kad kad-lipat tiada-cetak" id="fLain" hidden>
       <details class="lipat">
       <summary><b>Tuntutan lain</b><span class="label-petunjuk tabular" id="lainRingkas"></span></summary>
       <label for="lainKet">Keterangan</label><input id="lainKet" maxlength="60">
@@ -222,28 +222,45 @@
   <section id="tab-tetapan">
     <h2 class="sr-only">Tetapan</h2>
     <form id="fTetapan" class="kad">
-      <label for="tNama">Nama</label><input id="tNama" placeholder="CONTOH: AHMAD BIN ALI" aria-describedby="tNamaPetunjuk"><div class="label-petunjuk" id="tNamaPetunjuk">Nama penuh seperti dalam kad pengenalan, dengan BIN/B. atau BINTI/BT.</div>
-      <label for="tKp">No. Kad Pengenalan</label><input id="tKp" maxlength="20" placeholder="Contoh: 900101-03-5123" class="tabular">
-      <label for="tTel">No. Telefon</label><input id="tTel" placeholder="Contoh: 012-3456789" inputmode="tel" class="tabular">
-      <button type="submit" class="btn utama">Simpan tetapan</button>
-      <button type="button" class="btn penuh" data-buka-kad hidden>Ubah</button>
+      <h3 class="tajuk-kad">Profil</h3>
+      <div data-papar hidden>
+        <dl class="papar"><dt>Nama</dt><dd id="tNamaPapar"></dd><dt>No. Kad Pengenalan</dt><dd class="tabular" id="tKpPapar"></dd><dt>No. Telefon</dt><dd class="tabular" id="tTelPapar"></dd></dl>
+        <button type="button" class="btn penuh" data-buka-kad aria-label="Ubah profil">Ubah</button>
+      </div>
+      <div data-medan>
+        <label for="tNama">Nama</label><input id="tNama" placeholder="CONTOH: AHMAD BIN ALI" aria-describedby="tNamaPetunjuk"><div class="label-petunjuk" id="tNamaPetunjuk">Nama penuh seperti dalam kad pengenalan, dengan BIN/B. atau BINTI/BT.</div>
+        <label for="tKp">No. Kad Pengenalan</label><input id="tKp" maxlength="20" placeholder="Contoh: 900101-03-5123" class="tabular">
+        <label for="tTel">No. Telefon</label><input id="tTel" placeholder="Contoh: 012-3456789" inputmode="tel" class="tabular">
+        <button type="submit" class="btn utama">Simpan profil</button>
+        <button type="button" class="btn penuh" data-batal-kad hidden>Batal</button>
+      </div>
     </form>
     <form id="fPeranan" class="kad">
-      <fieldset class="peranan" id="tetapanPeranan">
-          <legend>Jenis kelas yang diajar</legend>
+      <h3 class="tajuk-kad">Jenis kelas</h3>
+      <div data-papar hidden>
+        <div id="perananPapar"></div>
+        <button type="button" class="btn penuh" data-buka-kad aria-label="Ubah jenis kelas">Ubah</button>
+      </div>
+      <div data-medan>
+        <fieldset class="peranan" id="tetapanPeranan">
+          <legend class="sr-only">Jenis kelas yang diajar</legend>
           <label class="pilih"><input type="checkbox" value="quran"> Al-Quran</label>
           <label class="pilih"><input type="checkbox" value="tambahan"> Kelas Tambahan (SMTQ, SPM, STAM/STTQ, Men. Ren)</label>
         </fieldset>
-      <button type="submit" class="btn penuh">Simpan jenis kelas</button>
-      <button type="button" class="btn penuh" data-buka-kad hidden>Ubah</button>
+        <button type="submit" class="btn utama">Simpan jenis kelas</button>
+        <button type="button" class="btn penuh" data-batal-kad hidden>Batal</button>
+      </div>
     </form>
-    <form id="fPin" class="kad">
+    <form id="fPin" class="kad kad-lipat">
+      <details class="lipat">
+      <summary><b class="tajuk-pin">Tukar PIN</b></summary>
       <label for="tPin">PIN baharu (4 digit)</label><input id="tPin" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="new-password" required class="tabular">
       <label for="tPin2">Ulang PIN</label><input id="tPin2" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="new-password" required class="tabular">
       <button type="submit" class="btn penuh">Tukar PIN</button>
+      </details>
     </form>
     <div class="kad">
-      <b>Pautan peribadi</b>
+      <h3 class="tajuk-kad">Pautan peribadi</h3>
       <div class="label-petunjuk">Simpan pautan ini untuk masuk tanpa PIN. Jangan kongsi dengan sesiapa.</div>
       <button type="button" class="btn penuh" id="btnSalinPautan">Salin pautan</button>
     </div>
@@ -252,8 +269,9 @@
   <section id="tab-syahadah">
     <h2 class="sr-only">Syahadah</h2>
     <div class="bulan tiada-cetak" data-month-picker></div>
-    <form class="kad tiada-cetak" id="fSyahadah">
-      <b id="tajukSyahadah">Tambah bacaan syahadah</b>
+    <form class="kad kad-lipat tiada-cetak" id="fSyahadah">
+      <details class="lipat" id="lipatSyahadah">
+      <summary><b id="tajukSyahadah">Tambah bacaan syahadah</b></summary>
       <label for="syPelajar">Nama pelajar</label><input id="syPelajar" class="huruf-besar" maxlength="80" required>
       <div class="dua">
         <div><label for="syKategori">Kategori</label><select id="syKategori"><option value="5">5 juz</option><option value="10">10 juz</option><option value="20">20 juz</option></select></div>
@@ -270,24 +288,37 @@
       <div class="label-petunjuk" id="syKira" style="margin:6px 0 0"></div>
       <button type="submit" class="btn utama penuh" id="syHantar">Simpan</button>
       <button type="button" class="btn penuh" id="syBatal" hidden>Batal ubah</button>
+      </details>
     </form>
-    <div class="kad tiada-cetak" id="senaraiSyahadah"></div>
-    <div class="pantas tiada-cetak" style="margin:0 0 12px">
-      <button type="button" class="btn" id="btnJadualSyahadah">Jadual syahadah</button>
-      <button type="button" class="btn" id="btnSuratSyahadah">Surat syahadah (PDF)</button>
+    <div class="kad tiada-cetak">
+      <div class="jumlah-bulan tabular" id="jumlahSyahadah"></div>
+      <div class="pantas">
+        <button type="button" class="btn" id="btnJadualSyahadah">Jadual syahadah</button>
+        <button type="button" class="btn" id="btnSuratSyahadah">Surat syahadah</button>
+      </div>
     </div>
+    <div class="kad tiada-cetak senarai-rekod" id="senaraiSyahadah"></div>
     <div class="pratonton" id="borangSyahadah"></div>
   </section>
   <section id="tab-admin">
     <h2 class="sr-only">Admin</h2>
     <div class="pilih-jenis tiada-cetak" id="pilihJenisAdmin" role="group" aria-label="Bahagian" hidden></div>
-    <div class="bulan tiada-cetak" data-month-picker data-cetak-label="Cetak semua" data-cetak-action="admin"></div>
-    <div class="pantas tiada-cetak" style="margin:0 0 12px">
-      <button type="button" class="btn" id="btnCetakRingkasan">Senarai penerima imbuhan</button>
-      <button type="button" class="btn" id="btnSuratClaim">Surat tuntutan (PDF)</button>
+    <div class="bulan tiada-cetak" data-month-picker></div>
+    <div class="kad tiada-cetak">
+      <div id="statusAdmin"></div>
+      <div class="pantas cetak-tiga" role="group" aria-label="Cetak">
+        <button type="button" class="btn" id="btnCetakSemua">Cetak semua</button>
+        <button type="button" class="btn" id="btnCetakRingkasan">Senarai penerima</button>
+        <button type="button" class="btn" id="btnSuratClaim">Surat tuntutan</button>
+      </div>
     </div>
     <div class="kad tiada-cetak" id="ringkasAdmin"></div>
-    <div class="kad tiada-cetak" id="kadGuru" hidden></div>
+    <details class="tetapan-admin tiada-cetak" id="kadGuru" hidden><summary>Akaun guru<span class="lencana lencana-kuning" id="kiraanBaru" hidden></span></summary>
+    <div class="kad">
+      <input type="search" id="cariGuru" aria-label="Cari akaun guru" placeholder="Cari nama guru...">
+      <div id="senaraiGuru"></div>
+    </div>
+    </details>
     <details class="tetapan-admin tiada-cetak"><summary>Tetapan admin</summary>
     <div class="kad tiada-cetak" id="kadJadual">
       <b>Jadual kelas bulanan</b>
@@ -310,6 +341,7 @@
       <button type="submit" class="btn penuh">Lantik</button>
     </form>
     </details>
+    <button type="button" class="btn penuh tiada-cetak" id="btnPratontonAdmin" aria-expanded="false" aria-controls="borangAdmin">Tunjuk pratonton borang</button>
     <div class="pratonton" id="borangAdmin"></div>
   </section>
 </main>

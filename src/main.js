@@ -24,7 +24,7 @@ import {
 import { initSenaraiPage, lukisSenarai } from './pages/senaraiPage.js';
 import { initBorangPage, lukisBorang } from './pages/borangPage.js';
 import { initTetapanPage, isiTetapan } from './pages/tetapanPage.js';
-import { cetakGuru, initAdminPage, kemasJadual, lukisAdmin } from './pages/adminPage.js';
+import { initAdminPage, kemasJadual, lukisAdmin } from './pages/adminPage.js';
 import { initSyahadahPage, lukisSyahadah } from './pages/syahadahPage.js';
 
 // Jenis kelas yang dipaparkan: peranan guru, ditambah jenis yang ada rekod lama (selepas peranan dibuang)
@@ -225,10 +225,6 @@ function mula() {
   document.querySelectorAll('[data-cetak="borang"]').forEach(btn => {
     if (iOS()) initKongsiPdf(btn);
     else btn.onclick = () => print();
-  });
-  document.querySelectorAll('[data-cetak="admin"]').forEach(btn => {
-    if (iOS()) btn.textContent = 'Kongsi semua';
-    btn.onclick = () => cetakGuru(null);
   });
 
   initCatatPage({ onTukartab: tukarTab, onBulanTukar: tukarBulan, onRender: lukis });
