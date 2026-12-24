@@ -1,6 +1,6 @@
 /* ---------- Header ---------- */
 header {
-  background: linear-gradient(180deg, #0f6b4f 0%, #094a36 100%);
+  background: var(--hijau);
   color: #fff;
   padding: calc(8px + env(safe-area-inset-top)) max(var(--gutter), calc((100% - var(--lebar)) / 2 + var(--gutter))) 8px;
   min-height: var(--header-h);

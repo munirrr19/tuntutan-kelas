@@ -11,10 +11,10 @@
 <link rel="preconnect" href="https://script.googleusercontent.com">
 <meta name="theme-color" content="#0f6b4f">
 <meta name="apple-mobile-web-app-title" content="eTuntutan MTAQ">
-<link rel="stylesheet" href="styles/tokens.css?v=20261224">
-<link rel="stylesheet" href="styles/layout.css?v=20261224">
-<link rel="stylesheet" href="styles/components.css?v=20261224">
-<link rel="stylesheet" href="styles/print.css?v=20261224">
+<link rel="stylesheet" href="styles/tokens.css?v=20261224c">
+<link rel="stylesheet" href="styles/layout.css?v=20261224c">
+<link rel="stylesheet" href="styles/components.css?v=20261224c">
+<link rel="stylesheet" href="styles/print.css?v=20261224c">
 </head>
 <body>
 <header>
@@ -129,6 +129,11 @@
       <button type="button" id="btnKeBorang">Ke Borang</button>
     </div>
     <form id="fCatat" class="kad">
+      <div class="label-baris" id="kepalaUbah" hidden>
+        <h3 class="tajuk-kad">Mengubah rekod</h3>
+        <button type="button" class="btn" id="btnBatal">Batal ubah</button>
+      </div>
+      <div class="ringkas-bulan tabular" id="ringkasBulan" hidden></div>
       <div class="catat-grid">
         <div class="catat-lajur">
           <label for="tarikh">Tarikh</label>
@@ -138,12 +143,11 @@
           </div>
 
           <div id="medanQuran">
-            <div class="label-baris">
-              <label for="tingkatan">Tingkatan</label>
-              <span class="label-petunjuk">Pilihan pantas</span>
+            <label id="labelTingkatan">Tingkatan</label>
+            <div class="chips" role="group" aria-labelledby="labelTingkatan">
+              <div class="chips-dalam" id="chipsTingkatan"></div>
+              <span class="chip pilih-lain">Lain<select id="tingkatan" aria-label="Tingkatan lain"></select></span>
             </div>
-            <div class="chips" id="chipsTingkatan"></div>
-            <select id="tingkatan"></select>
           </div>
           <div id="medanTambahan" hidden>
             <label id="labelKategori">Kategori</label>
@@ -156,41 +160,29 @@
           </div>
         </div>
         <div class="catat-lajur">
-          <div class="label-baris">
-            <label>Masa mengajar</label>
-            <div class="preset">
-              <button type="button" class="chip-kecil" data-preset="20:00">8.00 mlm</button>
-              <button type="button" class="chip-kecil" data-preset="21:00">9.00 mlm</button>
-            </div>
+          <label id="labelMula">Masa mula</label>
+          <div class="chips" role="group" aria-labelledby="labelMula">
+            <button type="button" class="chip" data-preset="20:00">8.00 mlm</button>
+            <button type="button" class="chip" data-preset="21:00">9.00 mlm</button>
+            <span class="chip pilih-lain"><span id="mulaLain">Lain</span><select id="mula" aria-label="Masa mula lain"></select></span>
           </div>
-          <div class="dua">
-            <div class="masa-kad">
-              <small>Masa mula</small>
-              <div class="masa-baris"><select id="mula" aria-label="Masa mula"></select></div>
-            </div>
-            <div class="masa-kad">
-              <small>Masa tamat</small>
-              <div class="masa-baris"><select id="tamat" aria-label="Masa tamat"></select></div>
-            </div>
+          <label id="labelTempoh">Tempoh</label>
+          <div class="chips" role="group" aria-labelledby="labelTempoh">
+            <button type="button" class="chip" data-minit="30">30 minit</button>
+            <button type="button" class="chip" data-minit="60">1 jam</button>
+            <button type="button" class="chip" data-minit="120">2 jam</button>
+            <span class="chip pilih-lain"><span id="tamatPapar"></span><select id="tamat" aria-label="Masa tamat"></select></span>
           </div>
-          <div class="pantas">
-            <button type="button" class="btn" data-minit="120">2 jam</button>
-            <button type="button" class="btn" data-minit="60">1 jam</button>
-            <button type="button" class="btn" data-minit="30">30 minit</button>
-          </div>
-
-          <div class="ringkas tabular" id="ringkasCatat"></div>
+          <details class="lipat" id="medanCatatan">
+            <summary><b>Catatan (pilihan)</b></summary>
+            <input id="catatan" aria-label="Catatan" placeholder="Contoh: Ganti Ustaz Ali">
+          </details>
         </div>
       </div>
       <div class="catat-bawah">
-        <div id="medanCatatan">
-          <label for="catatan">Catatan (pilihan)</label>
-          <input id="catatan" placeholder="Contoh: Ganti Ustaz Ali">
-        </div>
-
+        <div class="tabular" id="ringkasCatat"></div>
         <button type="submit" class="btn utama" id="btnSimpan" aria-describedby="petunjukSimpan">Simpan</button>
-        <div class="label-petunjuk" id="petunjukSimpan" style="text-align:center;margin-top:8px" hidden></div>
-        <button type="button" class="btn" id="btnBatal" style="display:none;width:100%;margin-top:8px">Batal ubah</button>
+        <div class="label-petunjuk" id="petunjukSimpan" hidden></div>
       </div>
     </form>
   </section>
@@ -204,15 +196,26 @@
 
   <section id="tab-borang">
     <h2 class="sr-only">Borang</h2>
-    <div class="bulan tiada-cetak" data-month-picker data-cetak-label="Cetak / PDF" data-cetak-action="borang"></div>
+    <div class="bulan tiada-cetak" data-month-picker></div>
     <form class="kad tiada-cetak" id="fLain" hidden>
-      <b>Tuntutan lain (kelas tambahan)</b>
+      <details class="lipat">
+      <summary><b>Tuntutan lain</b><span class="label-petunjuk tabular" id="lainRingkas"></span></summary>
       <label for="lainKet">Keterangan</label><input id="lainKet" maxlength="60">
       <label for="lainRm">Jumlah (RM)</label><input id="lainRm" type="number" min="0" max="100000" step="0.01" inputmode="decimal" class="tabular">
       <button type="submit" class="btn penuh">Simpan tuntutan lain</button>
       <div class="label-petunjuk">Kosongkan jumlah untuk membuang tuntutan lain.</div>
+      </details>
     </form>
-    <div class="kad tiada-cetak" id="kotakSelesai"></div>
+    <ol class="kad langkah tiada-cetak">
+      <li id="langkahSemak"><b>Semak rekod</b><small class="tabular" id="ringkasBorang"></small></li>
+      <li id="langkahSelesai"><b>Tandakan selesai</b><div id="kotakSelesai"></div></li>
+      <li><b>Cetak dan tandatangan</b><small id="sebabCetak"></small>
+        <button type="button" class="btn penuh" data-cetak="borang" aria-describedby="sebabCetak">Cetak / PDF</button></li>
+    </ol>
+    <div class="label-baris kepala-pratonton tiada-cetak">
+      <b>Pratonton borang</b>
+      <button type="button" class="btn" id="btnBesar" aria-pressed="false">Besarkan</button>
+    </div>
     <div class="pratonton" id="borang"></div>
   </section>
 

@@ -1,12 +1,12 @@
 import { KATEGORI, KELAS_TAMBAHAN, NAMA_JENIS, PILIHAN_MASA, TINGKATAN } from '../config/appConfig.js';
 import { state } from '../state/store.js';
-import { bertindih, hariTeks, hhmm, kiraJam, masaTeks, minit, tarikhTeks } from '../utils/dateTime.js';
+import { bertindih, hariTeks, hhmm, kiraJam, masaTeks, minit, namaBulan, tarikhTeks } from '../utils/dateTime.js';
 import { $, esc, jamTeks, rm } from '../utils/format.js';
 import { kemasCacheDariState } from '../services/cache.js';
 import { gilir, hantar, setGilir } from '../services/syncQueue.js';
 import { sahkan } from '../components/modal.js';
 import { mesej } from '../components/toast.js';
-import { statusSelesai } from '../components/printTemplates.js';
+import { entriBulan, jumlahBayaran, statusSelesai } from '../components/printTemplates.js';
 
 let tempoh = 120;
 let callbacks = { onTukartab: () => {}, onBulanTukar: () => {}, onRender: () => {} };
@@ -91,17 +91,42 @@ function setMulaPreset(t) {
 export function kemasRingkas() {
   const j = kiraJam($('mula').value, $('tamat').value);
   const el = $('ringkasCatat');
-  if (j > 0) {
-    el.className = 'ringkas tabular';
-    el.innerHTML = `<span>${jamTeks(j)} jam × RM${state.kadarSejam}</span><span>RM${rm(j * state.kadarSejam)}</span>`;
-  } else {
-    el.className = 'ringkas ralat';
-    el.textContent = 'Masa tamat mesti selepas masa mula';
-  }
+  el.classList.toggle('ralat', !(j > 0));
+  if (j > 0) el.innerHTML = `<small>${jamTeks(j)} jam × RM${state.kadarSejam}</small><b>RM${rm(j * state.kadarSejam)}</b>`;
+  else el.textContent = 'Masa tamat mesti selepas masa mula';
+  kemasChipsMasa(j * 60);
+  kemasRingkasBulan();
   const kurang = apaKurang();
   $('btnSimpan').disabled = !(j > 0 && !kurang);
   $('petunjukSimpan').hidden = !kurang;
   $('petunjukSimpan').textContent = kurang;
+}
+
+// Chip masa yang sepadan ditanda; masa di luar pilihan pantas dipaparkan pada chip "Lain"
+function kemasChipsMasa(minitSemasa) {
+  const tanda = (el, aktif) => { el.classList.toggle('aktif', aktif); return aktif; };
+  const pilih = (senarai, padan) => [...senarai].filter(b => {
+    b.setAttribute('aria-pressed', padan(b));
+    return tanda(b, padan(b));
+  }).length > 0;
+  const mula = $('mula').value;
+  const pantas = pilih(document.querySelectorAll('[data-preset]'), b => b.dataset.preset === mula);
+  $('mulaLain').textContent = pantas ? 'Lain' : masaTeks(mula);
+  tanda($('mulaLain').parentElement, !pantas);
+  const tempohPantas = pilih(document.querySelectorAll('[data-minit]'), b => Number(b.dataset.minit) === minitSemasa);
+  $('tamatPapar').textContent = `Tamat ${masaTeks($('tamat').value)}`;
+  tanda($('tamatPapar').parentElement, !tempohPantas);
+}
+
+// Jumlah setakat ini bagi bulan pada borang; hanya tahun yang dimuat ada datanya
+function kemasRingkasBulan() {
+  const b = $('tarikh').value.slice(0, 7);
+  const ada = !!state.guru.id && !state.idUbah && b.slice(0, 4) === state.tahunDimuat;
+  $('ringkasBulan').hidden = !ada;
+  if (!ada) return;
+  const senarai = entriBulan(state.guru.id, state.jenis, false, b);
+  $('ringkasBulan').innerHTML =
+    `<span>${namaBulan(b)}</span><b>${senarai.length} kelas · RM${rm(jumlahBayaran(state.guru.id, senarai, state.jenis, b))}</b>`;
 }
 
 // Sebab borang belum boleh disimpan, atau '' jika lengkap
@@ -122,15 +147,16 @@ export function resetCatat() {
   if (!$('tingkatan').value) $('tingkatan').value = '';
   $('mula').value = localStorage.getItem('mulaAkhir') || '20:00';
   $('catatan').value = '';
+  $('medanCatatan').open = false;
   kategori = '';
   kelas = [];
   $('subjek').value = '';
   lukisTambahan();
   $('btnSimpan').textContent = 'Simpan';
-  $('btnBatal').style.display = 'none';
+  $('kepalaUbah').hidden = true;
   paparTarikh();
   lukisChipsTingkatan();
-  setTamat(120);
+  setTamat(Number(localStorage.getItem('tempohAkhir')) || 120);
 }
 
 export function mulaUbah(id) {
@@ -149,7 +175,8 @@ export function mulaUbah(id) {
   $('subjek').value = tambahan ? x.subjek : '';
   kemasMedanJenis();
   $('btnSimpan').textContent = 'Kemas kini';
-  $('btnBatal').style.display = 'block';
+  $('kepalaUbah').hidden = false;
+  $('medanCatatan').open = !!x.catatan;
   paparTarikh();
   lukisChipsTingkatan();
   callbacks.onTukartab('catat');
@@ -205,7 +232,7 @@ export function initCatatPage(opts) {
   $('tarikh').onchange = paparTarikh;
   $('tarikh').onclick = () => { try { $('tarikh').showPicker(); } catch {} };
 
-  document.querySelectorAll('.preset [data-preset]').forEach(btn => {
+  document.querySelectorAll('[data-preset]').forEach(btn => {
     btn.onclick = () => setMulaPreset(btn.dataset.preset);
   });
   document.querySelectorAll('[data-minit]').forEach(b => {
@@ -215,7 +242,10 @@ export function initCatatPage(opts) {
   $('mula').onfocus = () => { tempoh = Math.max(minit($('tamat').value) - minit($('mula').value), 15); };
   $('mula').onchange = () => setTamat(tempoh);
   $('tamat').onchange = kemasRingkas;
-  $('btnBatal').onclick = resetCatat;
+  $('btnBatal').onclick = () => {
+    resetCatat();
+    callbacks.onTukartab('senarai');
+  };
   $('btnKeBorang').onclick = () => callbacks.onTukartab('borang');
 
   $('fCatat').onsubmit = async e => {
@@ -261,6 +291,7 @@ export function initCatatPage(opts) {
     kemasCacheDariState();
 
     localStorage.setItem('mulaAkhir', r.mula);
+    localStorage.setItem('tempohAkhir', r.jam * 60);
     if (tambahan) {
       localStorage.setItem('subjekKerap', JSON.stringify([r.subjek, ...subjekKerap().filter(s => s !== r.subjek)].slice(0, 8)));
     } else {
@@ -273,11 +304,13 @@ export function initCatatPage(opts) {
     }
 
     navigator.vibrate?.(60); // getaran pendek; iPhone tidak menyokongnya
-    mesej(state.idUbah ? 'Dikemas kini' : 'Disimpan');
+    const ubah = !!state.idUbah;
+    mesej(ubah ? 'Dikemas kini' : 'Disimpan');
     resetCatat();
     callbacks.onBulanTukar(r.tarikh.slice(0, 7));
     $('tarikh').value = r.tarikh;
     paparTarikh();
+    if (ubah) callbacks.onTukartab('senarai');
     hantar(callbacks.onRender);
   };
 }

@@ -1,13 +1,13 @@
 import { NAMA_JENIS } from '../config/appConfig.js';
 import { state } from '../state/store.js';
 import { namaBulan, teksSelesai } from '../utils/dateTime.js';
-import { $ } from '../utils/format.js';
+import { $, jamTeks, jumlah, rm } from '../utils/format.js';
 import { api } from '../services/api.js';
 import { kemasCacheDariState } from '../services/cache.js';
 import { gilir, hantar } from '../services/syncQueue.js';
 import { sahkan } from '../components/modal.js';
 import { mesej } from '../components/toast.js';
-import { borangHTML, entriBulan, lainBulan, statusSelesai } from '../components/printTemplates.js';
+import { borangHTML, entriBulan, jumlahBayaran, lainBulan, skalaBorang, statusSelesai } from '../components/printTemplates.js';
 
 export function lukisBorang() {
   const senarai = entriBulan(state.guru.id);
@@ -22,29 +22,42 @@ export function lukisBorang() {
     $('lainKet').value = lain?.keterangan || '';
     $('lainRm').value = lain?.rm || '';
   }
+  $('lainRingkas').textContent = lain ? `RM${rm(lain.rm)}` : 'Tiada';
   $('fLain').querySelectorAll('input, button').forEach(el => { el.disabled = !!s; });
 
+  $('ringkasBorang').textContent = ada
+    ? `${senarai.length} kelas · ${jamTeks(jumlah(senarai))} jam · RM${rm(jumlahBayaran(state.guru.id, senarai, state.jenis))}${s ? '' : '. Pastikan semua kelas telah diisi.'}`
+    : `Belum ada rekod bagi ${bln}.`;
+  $('langkahSemak').classList.toggle('siap', !!s);
+  $('langkahSelesai').classList.toggle('siap', !!s);
   $('kotakSelesai').innerHTML = s
-    ? `<div class="ringkas" style="margin:0">${teksSelesai(s)}</div>
-       <button type="button" class="btn" style="width:100%;margin-top:8px" data-selesai="batal">Buka semula untuk ubah</button>`
-    : `<small style="color:var(--kelabu)">Semak borang di bawah. Apabila semua rekod ${NAMA_JENIS[state.jenis]} bagi ${bln} telah diisi, tekan SELESAI, cetak, tandatangan dan hantar kepada S/U.</small>
-       <button type="button" class="btn utama" ${ada ? '' : 'disabled aria-describedby="sebabLumpuh"'} data-selesai="sah">SELESAI</button>
-       ${ada ? '' : `<small id="sebabLumpuh" style="display:block;margin-top:8px;color:var(--kelabu);text-align:center">Belum ada rekod untuk dihantar bagi ${bln}.</small>`}`;
+    ? `<div class="ringkas">${teksSelesai(s)}</div>
+       <button type="button" class="btn penuh" data-selesai="batal">Buka semula untuk ubah</button>`
+    : `<small>Rekod ${NAMA_JENIS[state.jenis]} ${bln} akan dikunci. Boleh dibuka semula jika perlu dibetulkan.</small>
+       <button type="button" class="btn utama" ${ada ? '' : 'disabled aria-describedby="ringkasBorang"'} data-selesai="sah">SELESAI</button>`;
 
   $('borang').innerHTML = borangHTML(state.guru, senarai);
 
   // Guru hanya boleh cetak/kongsi selepas SELESAI dan tiada rekod bulan ini tertinggal di telefon
   const tertinggal = gilir().some(q => q.tarikh.startsWith(state.bulan) && q.jenis === state.jenis);
   const sebab = !s
-    ? 'Butang cetak dibuka selepas anda tekan SELESAI.'
+    ? 'Dibuka selepas anda tekan SELESAI.'
     : tertinggal ? 'Ada rekod bulan ini belum atau gagal dihantar. Buka semula dan selesaikan di tab Senarai.' : '';
   $('borang').classList.toggle('tiada-cetak', !!sebab); // sekat juga cetakan melalui menu pelayar
   const btn = document.querySelector('[data-cetak="borang"]');
-  if (btn) btn.disabled = !!sebab;
-  if (sebab) $('kotakSelesai').insertAdjacentHTML('beforeend', `<small style="display:block;margin-top:8px;text-align:center">${sebab}</small>`);
+  btn.disabled = !!sebab;
+  btn.classList.toggle('utama', !sebab);
+  $('sebabCetak').textContent = sebab || 'Tandatangan borang dan hantar kepada S/U.';
 }
 
 export function initBorangPage({ onRender }) {
+  $('btnBesar').onclick = () => {
+    const besar = $('borang').classList.toggle('besar');
+    $('btnBesar').textContent = besar ? 'Kecilkan' : 'Besarkan';
+    $('btnBesar').setAttribute('aria-pressed', besar);
+    skalaBorang();
+  };
+
   $('fLain').onsubmit = async e => {
     e.preventDefault();
     const bulan = state.bulan;

@@ -8,19 +8,19 @@ const KEPALA = `<div class="kepala"><img src="assets/logo.png" alt=""><div>
       <b>MAAHAD TAHFIZ AL QURAN WAL QIRAAT</b><b>16600 PULAI CHONDONG</b></div></div>`;
 
 // semua = termasuk rekod gagal dihantar (tab Senarai); borang dan jumlah tidak mengiranya
-export const entriBulan = (idGuru, jenis = state.jenis, semua = false) =>
+export const entriBulan = (idGuru, jenis = state.jenis, semua = false, b = state.bulan) =>
   state.entri
-    .filter(x => x.guru === idGuru && x.jenis === jenis && x.tarikh.startsWith(state.bulan) && (semua || !x.gagal))
+    .filter(x => x.guru === idGuru && x.jenis === jenis && x.tarikh.startsWith(b) && (semua || !x.gagal))
     .sort((a, b) => (a.tarikh + a.mula).localeCompare(b.tarikh + b.mula));
 
 export const statusSelesai = (idGuru, b = state.bulan, jenis = state.jenis) =>
   state.selesai.find(s => s.guru === idGuru && s.bulan === b && s.jenis === jenis);
 
-export const lainBulan = (idGuru, jenis = state.jenis) =>
-  jenis === 'tambahan' ? state.lain.find(l => l.guru === idGuru && l.bulan === state.bulan) : undefined;
+export const lainBulan = (idGuru, jenis = state.jenis, b = state.bulan) =>
+  jenis === 'tambahan' ? state.lain.find(l => l.guru === idGuru && l.bulan === b) : undefined;
 
-export const jumlahBayaran = (idGuru, senarai, jenis) =>
-  jumlah(senarai) * state.kadarSejam + (lainBulan(idGuru, jenis)?.rm || 0);
+export const jumlahBayaran = (idGuru, senarai, jenis, b) =>
+  jumlah(senarai) * state.kadarSejam + (lainBulan(idGuru, jenis, b)?.rm || 0);
 
 export const disekat = g => g.status === 'tangguh' || g.status === 'sekat';
 
@@ -259,7 +259,7 @@ export function skalaBorang() {
     const lebar = kotak.clientWidth - 16;
     if (lebar <= 0) continue;
     kotak.querySelectorAll('.halaman').forEach(h => {
-      h.style.zoom = Math.min(1, lebar / ((h.classList.contains('mendatar') ? 297 : 210) * 96 / 25.4));
+      h.style.zoom = kotak.classList.contains('besar') ? 1 : Math.min(1, lebar / ((h.classList.contains('mendatar') ? 297 : 210) * 96 / 25.4));
     });
   }
 }

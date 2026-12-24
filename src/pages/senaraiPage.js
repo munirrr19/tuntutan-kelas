@@ -1,28 +1,43 @@
 import { state } from '../state/store.js';
-import { masaTeks, namaBulan, tarikhTeks, teksSelesai } from '../utils/dateTime.js';
+import { hariTeks, masaTeks, namaBulan, tarikhTeks, teksSelesai } from '../utils/dateTime.js';
 import { $, esc, jamTeks, jumlah, rm } from '../utils/format.js';
 import { api, token } from '../services/api.js';
 import { kemasCacheDariState } from '../services/cache.js';
 import { gilir, menunggu, setGilir } from '../services/syncQueue.js';
 import { sahkan } from '../components/modal.js';
 import { mesej } from '../components/toast.js';
-import { entriBulan, jumlahBayaran, statusSelesai } from '../components/printTemplates.js';
+import { entriBulan, jumlahBayaran, lainBulan, statusSelesai } from '../components/printTemplates.js';
+
+// Satu rekod: baris ringkas; tekan untuk membuka Ubah dan Padam
+function barisRekod(x, { dikunci, belum, buka }) {
+  const id = esc(x.id);
+  const isi = `<span class="hari" aria-hidden="true"><b>${Number(x.tarikh.slice(8))}</b><small>${hariTeks(x.tarikh)}</small></span>
+    <span class="item-isi"><span class="sr-only">${tarikhTeks(x.tarikh)}</span>
+      <b>${x.kategori ? esc(x.kategori) + ' · ' : ''}${esc(x.tingkatan)}</b>
+      ${x.subjek ? `<small>${esc(x.subjek)}</small>` : ''}
+      <small>${masaTeks(x.mula)} – ${masaTeks(x.tamat)} · ${jamTeks(x.jam)} jam</small>
+      ${x.catatan ? `<small>${esc(x.catatan)}</small>` : ''}
+      ${x.gagal ? `<small><span class="lencana lencana-merah">Gagal dihantar</span> ${esc(x.gagal)}</small>` : ''}
+      ${belum ? '<small><span class="lencana lencana-kuning">Belum dihantar</span></small>' : ''}</span>
+    ${x.gagal ? '' : `<span class="rm-rekod">RM${rm(x.jam * state.kadarSejam)}</span>`}`;
+  // Bulan SELESAI: rekod tidak boleh diubah; yang gagal masih boleh dibuang
+  if (dikunci && !x.gagal) return `<div class="baris-rekod tabular">${isi}</div>`;
+  return `<details class="lipat tabular" data-id="${id}"${buka ? ' open' : ''}><summary class="baris-rekod">${isi}</summary>
+    <div class="item-tindakan">${dikunci ? '' : `<button type="button" class="btn" data-ubah="${id}">Ubah</button>`}
+    <button type="button" class="btn bahaya" data-padam="${id}">${x.gagal ? 'Buang' : 'Padam'}</button></div></details>`;
+}
 
 export function lukisSenarai() {
   const semua = entriBulan(state.guru.id, state.jenis, true);
   const senarai = semua.filter(x => !x.gagal);
-  const jumlahJam = jumlah(senarai);
   const s = statusSelesai(state.guru.id);
   const bln = namaBulan(state.bulan);
-  const belum = new Set(menunggu().map(q => q.id));
+  const lain = lainBulan(state.guru.id)?.rm;
 
-  $('kpiSenarai').innerHTML = `<div class="kpi-kad tabular">
-    <div class="kpi-atas"><span>${bln}</span><span class="lencana ${s ? 'lencana-hijau' : 'lencana-draf'}">${s ? 'Selesai' : 'Draf'}</span></div>
-    <div class="kpi-grid">
-      <div class="kpi-kotak"><small>Kelas</small><b>${senarai.length}</b></div>
-      <div class="kpi-kotak"><small>Jumlah jam</small><b>${jamTeks(jumlahJam)}</b></div>
-      <div class="kpi-kotak"><small>Jumlah (RM)</small><b>${rm(jumlahBayaran(state.guru.id, senarai, state.jenis))}</b></div>
-    </div>
+  $('kpiSenarai').innerHTML = `<div class="kad jumlah-bulan tabular">
+    <div><small>Jumlah tuntutan</small><b>RM${rm(jumlahBayaran(state.guru.id, senarai, state.jenis))}</b>
+    <small>${senarai.length} kelas · ${jamTeks(jumlah(senarai))} jam${lain ? ` · termasuk RM${rm(lain)} tuntutan lain` : ''}</small></div>
+    <span class="lencana ${s ? 'lencana-hijau' : 'lencana-kuning'}">${s ? 'Selesai' : 'Draf'}</span>
   </div>`;
 
   if (!token()) {
@@ -30,18 +45,13 @@ export function lukisSenarai() {
   } else if (state.sedangMuat) {
     $('senarai').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
   } else {
+    const belum = new Set(menunggu().map(q => q.id));
+    // Rekod yang sedang dibuka kekal terbuka selepas senarai dilukis semula
+    const buka = [...$('senarai').querySelectorAll('details[open]')].map(d => d.dataset.id);
     $('senarai').innerHTML =
       (s ? `<div class="ringkas" style="margin:0 0 8px">${teksSelesai(s)}</div>` : '') +
       (semua.length
-        ? semua.map(x => `<div class="item"><div class="item-isi">
-            <div class="item-atas sebaris"><b class="tabular">${tarikhTeks(x.tarikh)}</b><span class="tag-kelas">${x.kategori ? esc(x.kategori) + ' · ' : ''}${esc(x.tingkatan)}</span></div>
-            ${x.subjek ? `<small>${esc(x.subjek)}</small>` : ''}
-            <small class="tabular">${masaTeks(x.mula)} – ${masaTeks(x.tamat)}</small>
-            <small class="tabular"><b>${jamTeks(x.jam)} jam</b>${x.catatan ? ' · ' + esc(x.catatan) : ''}</small>
-            ${x.gagal ? `<small><span class="lencana lencana-merah">Gagal dihantar</span> ${esc(x.gagal)}</small>` : ''}
-            ${belum.has(x.id) ? '<small><span class="lencana lencana-kuning">Belum dihantar</span></small>' : ''}</div>
-            ${s && !x.gagal ? '' : `<div class="item-tindakan">${s ? '' : `<button type="button" class="btn" data-ubah="${esc(x.id)}">Ubah</button>`}
-            <button type="button" class="btn bahaya" data-padam="${esc(x.id)}">${x.gagal ? 'Buang' : 'Padam'}</button></div>`}</div>`).join('')
+        ? semua.map(x => barisRekod(x, { dikunci: !!s, belum: belum.has(x.id), buka: buka.includes(x.id) })).join('')
         : `<div class="kosong">Tiada rekod untuk ${bln}.${s ? '' : '<br><button type="button" class="btn" data-catat-bulan>+ Catat kelas</button>'}</div>`);
   }
 }

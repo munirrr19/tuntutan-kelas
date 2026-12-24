@@ -32,6 +32,6 @@ export function kemasCacheDariState() {
  */
 export function padamDataAkaun() {
   Object.keys(localStorage)
-    .filter(k => k.startsWith('cache_') || ['token', 'gilir', 'tingkatanAkhir', 'tingkatanKerap', 'mulaAkhir', 'jenisAkhir', 'subjekKerap'].includes(k))
+    .filter(k => k.startsWith('cache_') || ['token', 'gilir', 'tingkatanAkhir', 'tingkatanKerap', 'mulaAkhir', 'tempohAkhir', 'jenisAkhir', 'subjekKerap'].includes(k))
     .forEach(k => localStorage.removeItem(k));
 }

@@ -14,17 +14,17 @@ Cara merekod kelas Al-Quran atau Kelas Tambahan dan menghantar borang tuntutan s
 Tab **Catat**, selepas setiap kelas:
 1. Pilih **tarikh**.
 2. Pilih **Tingkatan** (1A hingga 6B, Syahadah, Tahsin atau Sanad). Semasa musim intensif, pilihan **Kelas 1**, **Kelas 2** dan seterusnya juga muncul.
-3. Pilih **masa mula** dan **masa tamat** (setiap 15 minit). Jam dikira secara automatik.
-4. Isi **catatan** jika perlu, kemudian simpan.
+3. Pilih **masa mula** dan **tempoh**. Untuk masa lain, tekan **Lain** atau **Tamat** (setiap 15 minit). Jumlah jam dan RM dikira secara automatik.
+4. Tekan **Catatan** untuk mengisinya jika perlu, kemudian simpan.
 
-Tarikh, Tingkatan dan masa mula terakhir diingati untuk catatan seterusnya. Sistem memberi amaran jika masa bertindih dengan kelas lain.
+Tarikh, Tingkatan, masa mula dan tempoh terakhir diingati untuk catatan seterusnya. Sistem memberi amaran jika masa bertindih dengan kelas lain.
 
 **Tiada internet?** Rekod tetap dipaparkan dan disimpan dalam telefon, kemudian dihantar sendiri apabila ada talian. Jangan kosongkan data pelayar sebelum rekod dihantar.
 
 **Kelas Tambahan:** pilih tab jenis kelas (jika anda mengajar kedua-duanya), kemudian kategori (STAM/STTQ, SPM, SMTQ, Men. Ren), tingkatan (boleh lebih satu untuk kelas gabungan) dan mata pelajaran. "Tuntutan lain" diisi di tab Borang, satu bagi setiap bulan.
 
 ## Senarai
-Tab **Senarai** memaparkan rekod anda. Rekod boleh diubah atau dipadam selagi bulan itu belum ditandakan SELESAI.
+Tab **Senarai** memaparkan rekod anda. Tekan satu rekod untuk melihat butang **Ubah** dan **Padam**. Rekod boleh diubah atau dipadam selagi bulan itu belum ditandakan SELESAI.
 
 **Belum dihantar:** rekod masih dalam telefon kerana tiada internet. Ia dihantar sendiri apabila talian pulih; jangan log keluar sebelum tanda itu hilang.
 
@@ -39,7 +39,7 @@ Maklumat yang sudah lengkap dikunci. Tekan **Ubah**, betulkan, kemudian simpan.
 3. Tekan **SELESAI**. Rekod bulan itu dikunci, dan admin dapat melihat borang anda sudah siap.
 4. Perlu ubah selepas itu? Tekan **Buka semula untuk ubah**, betulkan, kemudian tekan SELESAI semula.
 
-Butang cetak (atau Kongsi PDF) dibuka selepas anda tekan **SELESAI**. Untuk cetak, gunakan butang itu di tab Borang. Dalam tetingkap cetak, pilih **Save as PDF** untuk mendapatkan fail PDF.
+Butang cetak (atau Kongsi PDF) dibuka selepas anda tekan **SELESAI**. Untuk cetak, gunakan butang itu di langkah 3 tab Borang. Dalam tetingkap cetak, pilih **Save as PDF** untuk mendapatkan fail PDF.
 
 ## Masalah lazim
 | Gejala | Tindakan |
