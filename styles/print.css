@@ -50,7 +50,7 @@
 .halaman.mendatar { width: 297mm; min-height: 210mm; padding: 9mm 12mm; line-height: 1.25; }
 .syahadah .tajuk { font-size: 15pt; margin: 0 0 4mm; text-decoration: underline; }
 .halaman.syahadah table { margin-top: 0; }
-.halaman.syahadah th, .halaman.syahadah td { height: 7mm; font-size: 9pt; padding: 0 1.5mm; line-height: 1.1; }
+.halaman.syahadah th, .halaman.syahadah td { height: 7mm; font-size: 9pt; padding: 0.4mm 1.5mm; line-height: 1.15; }
 .syahadah tr.jumlah td { height: 6mm; text-align: right; }
 .syahadah tr.jumlah td:last-child { text-align: center; }
 .syahadah-bawah { display: grid; grid-template-columns: 1fr 105mm; gap: 8mm; margin-top: 4mm; font-size: 9pt; align-items: start; }

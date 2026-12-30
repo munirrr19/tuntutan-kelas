@@ -3,7 +3,7 @@
 Butiran penuh: `git log`.
 
 ## 2026-12-30
-- Syahadah: jadual dan ringkasan guru dicetak dalam satu muka selagi muat.
+- Syahadah: jadual dan ringkasan guru dicetak dalam satu muka selagi muat; surat syahadah kini surat sahaja (jadual dicetak berasingan).
 - Syahadah: kategori **30 juz** ditambah; setiap bacaan (satu guru, satu bahagian) dibayar 5 juz. Perlu deploy semula `backend/Code.gs`.
 
 ## 2026-12-25

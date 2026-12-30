@@ -205,7 +205,7 @@ export function suratHTML() {
   return mukaSurat(t, ttd, bln, jumlahRM) + lampiran;
 }
 
-// ---- Klaim syahadah: jadual A4 mendatar (satu muka) dan surat permohonan ----
+// ---- Klaim syahadah: jadual A4 mendatar dan surat permohonan (dicetak berasingan) ----
 export const syahadahBulan = () =>
   state.syahadah
     .filter(x => x.tarikh.startsWith(state.bulan))
@@ -226,8 +226,8 @@ const ringkasSyahadah = senarai => {
 };
 const jumlahSyahadah = senarai => senarai.reduce((s, x) => s + imbuhanSyahadah(x), 0);
 
-// Satu muka selagi muat (anggaran mm: baris 7.6, baris ringkasan 4.4, ruang tinggal 162); jika tidak, sambung
-const muatSemuka = (baris, guru) => baris * 7.6 + (guru + 2) * 4.4 <= 162;
+// Satu muka selagi muat (anggaran mm: baris 8.4, baris ringkasan 4.4, ruang tinggal 162); jika tidak, sambung
+const muatSemuka = (baris, guru) => baris * 8.4 + (guru + 2) * 4.4 <= 162;
 
 export function syahadahHTML() {
   const senarai = syahadahBulan();
@@ -261,7 +261,7 @@ export function suratSyahadahHTML() {
     makluman: `Untuk makluman pihak tuan bahawa Unit Al-Quran dan Qiraat MTAQWQ telah menyusun jadual bertugas bagi guru Al-Quran yang terpilih untuk memantau Ujian Syahadah 5 juz, 10 juz, 20 juz dan 30 juz bagi melayakkan pelajar mendapat sijil penghargaan di majlis graduasi YIK ${tahun}.`,
     bertugas: 'yang bertugas ujian syahadah sebagaimana senarai yang dilampirkan',
   };
-  return mukaSurat(t, penandatangan('quran'), namaBulan(state.bulan).toUpperCase(), jumlahSyahadah(senarai)) + syahadahHTML();
+  return mukaSurat(t, penandatangan('quran'), namaBulan(state.bulan).toUpperCase(), jumlahSyahadah(senarai));
 }
 
 export function skalaBorang() {
