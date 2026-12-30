@@ -213,8 +213,10 @@ export const syahadahBulan = () =>
 
 // Waktu PDP: RM10 sejuzuk; luar PDP: RM15 sejuzuk
 const kadarSyahadah = x => (x.jenis === 'luar' ? state.kadarJuzukLuar : state.kadarJuzuk);
-export const imbuhanSyahadah = x => Number(x.kategori) * kadarSyahadah(x);
-export const formulaSyahadah = x => `RM ${kadarSyahadah(x)} × ${x.kategori}`;
+// Pelajar 30 juz dibahagi kepada 6 bahagian: setiap panel menilai (dan dibayar) 5 juz
+const juzukDibayar = x => (x.kategori === '30' ? 5 : Number(x.kategori));
+export const imbuhanSyahadah = x => juzukDibayar(x) * kadarSyahadah(x);
+export const formulaSyahadah = x => `RM ${kadarSyahadah(x)} × ${juzukDibayar(x)}`;
 
 // Jumlah mengikut panel penilai, dengan pecahan jika bertugas lebih sekali
 const ringkasSyahadah = senarai => {
@@ -251,7 +253,7 @@ export function suratSyahadahHTML() {
   const t = {
     kepala: 'Panitia Al-Quran',
     perkara: 'PANEL PENILAI UJIAN SYAHADAH',
-    makluman: `Untuk makluman pihak tuan bahawa Unit Al-Quran dan Qiraat MTAQWQ telah menyusun jadual bertugas bagi guru Al-Quran yang terpilih untuk memantau Ujian Syahadah 5 juz, 10 juz dan 20 juz bagi melayakkan pelajar mendapat sijil penghargaan di majlis graduasi YIK ${tahun}.`,
+    makluman: `Untuk makluman pihak tuan bahawa Unit Al-Quran dan Qiraat MTAQWQ telah menyusun jadual bertugas bagi guru Al-Quran yang terpilih untuk memantau Ujian Syahadah 5 juz, 10 juz, 20 juz dan 30 juz bagi melayakkan pelajar mendapat sijil penghargaan di majlis graduasi YIK ${tahun}.`,
     bertugas: 'yang bertugas ujian syahadah sebagaimana senarai yang dilampirkan',
   };
   return mukaSurat(t, penandatangan('quran'), namaBulan(state.bulan).toUpperCase(), jumlahSyahadah(senarai)) + syahadahHTML();

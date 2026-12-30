@@ -2,6 +2,9 @@
 
 Butiran penuh: `git log`.
 
+## 2026-12-30
+- Syahadah: kategori **30 juz** ditambah; setiap bacaan (satu guru, satu bahagian) dibayar 5 juz. Perlu deploy semula `backend/Code.gs`.
+
 ## 2026-12-25
 - Catat: susunan borang kembali seperti versi asal (senarai Tingkatan, Masa mula, Masa tamat dan Catatan sentiasa kelihatan; Simpan di bawah). Butang pantas yang dipilih kini ditanda hijau.
 

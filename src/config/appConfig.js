@@ -33,7 +33,7 @@ export const TINGKATAN = [1, 2, 3, 4, 5, 6]
   .concat('Syahadah', 'Tahsin', 'Sanad');
 
 // Klaim syahadah: muka surat lalai bagi setiap kategori juz (mushaf Madinah), boleh diubah semasa isi
-export const MUKA_SYAHADAH = { 5: '1 – 101 (JUZ 1 – 5)', 10: '1 – 221 (JUZ 1 – 10)', 20: '1 – 401 (JUZ 1 – 20)' };
+export const MUKA_SYAHADAH = { 5: '1 – 101 (JUZ 1 – 5)', 10: '1 – 221 (JUZ 1 – 10)', 20: '1 – 401 (JUZ 1 – 20)', 30: '1 – 101 (JUZ 1 – 5)' };
 export const BARIS_SYAHADAH = 8; // baris setiap muka jadual (A4 mendatar, ruang ringkasan di bawah)
 
 export const BARIS_SEHALAMAN = 20;

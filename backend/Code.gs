@@ -9,7 +9,7 @@ const TETAPAN = 'Tetapan';
 const SELESAI = 'Selesai'; // bulan yang guru tanda siap untuk dituntut, berasingan ikut jenis
 const LAIN = 'Lain'; // tuntutan lain kelas tambahan: satu baris bagi setiap guru setiap bulan
 const LANTIKAN = 'Lantikan'; // S/U (PIC) ikut tahun dan jenis
-const SYAHADAH = 'Syahadah'; // klaim panel penilai ujian syahadah (5/10/20 juz)
+const SYAHADAH = 'Syahadah'; // klaim panel penilai ujian syahadah (5/10/20/30 juz)
 // Lajur baharu sentiasa ditambah di hujung supaya data lama kekal betul (jenis kosong = quran)
 const LAJUR = ['id', 'tarikh', 'tingkatan', 'mula', 'tamat', 'jam', 'catatan', 'guru', 'jenis', 'kategori', 'subjek'];
 const LAJUR_GURU = ['id', 'nama', 'kp', 'telefon', 'token', 'admin', 'link', 'peranan', 'status', 'pin'];
@@ -20,7 +20,7 @@ const LAJUR_HELAI = {
   // Klaim syahadah: jenis = pdp (RM10 sejuzuk) atau luar (RM30 sejam); guru ialah nama panel penilai
   Syahadah: ['id', 'tarikh', 'pelajar', 'kategori', 'guru', 'muka', 'mula', 'tamat', 'jenis'],
 };
-const KATEGORI_SYAHADAH = ['5', '10', '20'];
+const KATEGORI_SYAHADAH = ['5', '10', '20', '30'];
 const JENIS = ['quran', 'tambahan'];
 const KATEGORI = ['STAM/STTQ', 'SPM', 'SMTQ', 'Men. Ren'];
 const STATUS = ['baru', 'sah', 'tangguh', 'sekat'];

@@ -184,6 +184,8 @@ test('syahadah: admin sahaja boleh simpan, ubah, padam dan lihat; input disahkan
   assert.deepEqual([d.syahadah[0].pelajar, d.syahadah[0].guru, d.syahadah[0].jenis], ['ALI BIN ABU', 'US IKRAM', 'luar']);
   assert.equal(d.kadarJuzuk, 10);
   assert.equal(d.kadarJuzukLuar, 15);
+  assert.equal(s.post({ action: 'syahadah', token: admin, entri: { ...x, id: 's3', kategori: '30' } }).ok, true);
+  assert.equal(s.post({ action: 'padamSyahadah', token: admin, id: 's3' }).ok, true);
 
   for (const salah of [{ kategori: '7' }, { jenis: 'lain' }, { tamat: '07:00' }, { mula: '07:10' }, { tarikh: '3/11' }, { pelajar: '' }]) {
     assert.ok(s.post({ action: 'syahadah', token: admin, entri: { ...x, id: 's2', ...salah } }).ralat, JSON.stringify(salah));
