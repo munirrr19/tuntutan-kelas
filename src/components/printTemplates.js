@@ -226,9 +226,14 @@ const ringkasSyahadah = senarai => {
 };
 const jumlahSyahadah = senarai => senarai.reduce((s, x) => s + imbuhanSyahadah(x), 0);
 
+// Satu muka selagi muat (anggaran mm: baris 7.6, baris ringkasan 4.4, ruang tinggal 162); jika tidak, sambung
+const muatSemuka = (baris, guru) => baris * 7.6 + (guru + 2) * 4.4 <= 162;
+
 export function syahadahHTML() {
   const senarai = syahadahBulan();
-  const halaman = pecah(senarai, BARIS_SYAHADAH);
+  const guru = ringkasSyahadah(senarai).length;
+  const halaman = muatSemuka(senarai.length, guru) ? [senarai] : pecah(senarai, BARIS_SYAHADAH);
+  if (!muatSemuka(halaman.at(-1).length, guru)) halaman.push([]); // ringkasan di muka sendiri
   const jumlahRM = jumlahSyahadah(senarai);
   return halaman.map((h, hi) => {
     const akhir = hi === halaman.length - 1;

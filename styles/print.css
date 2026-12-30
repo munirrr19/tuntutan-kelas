@@ -50,12 +50,11 @@
 .halaman.mendatar { width: 297mm; min-height: 210mm; padding: 9mm 12mm; line-height: 1.25; }
 .syahadah .tajuk { font-size: 15pt; margin: 0 0 4mm; text-decoration: underline; }
 .halaman.syahadah table { margin-top: 0; }
-.halaman.syahadah th, .halaman.syahadah td { height: 8mm; font-size: 10pt; padding: 0.5mm 1.5mm; line-height: 1.15; }
-.halaman.syahadah th { height: 7mm; }
-.syahadah tr.jumlah td { height: 7mm; text-align: right; }
+.halaman.syahadah th, .halaman.syahadah td { height: 7mm; font-size: 9pt; padding: 0 1.5mm; line-height: 1.1; }
+.syahadah tr.jumlah td { height: 6mm; text-align: right; }
 .syahadah tr.jumlah td:last-child { text-align: center; }
-.syahadah-bawah { display: grid; grid-template-columns: 1fr 105mm; gap: 8mm; margin-top: 4mm; font-size: 10pt; align-items: start; }
-.ringkas-syahadah > div { display: flex; justify-content: space-between; gap: 6mm; margin-top: 0.8mm; }
+.syahadah-bawah { display: grid; grid-template-columns: 1fr 105mm; gap: 8mm; margin-top: 4mm; font-size: 9pt; align-items: start; }
+.ringkas-syahadah > div { display: flex; justify-content: space-between; gap: 6mm; margin-top: 0.3mm; }
 .ringkas-syahadah .jum-akhir { border-top: 1px solid #000; padding-top: 1mm; font-weight: 700; }
 
 @media print {
